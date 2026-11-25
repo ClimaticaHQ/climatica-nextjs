@@ -1,8 +1,8 @@
 "use client";
 
 import { INFO_PAGES } from "@/constants";
+import { scrollToSectionAfterSheetClose } from "@/utils";
 import { usePathname } from "next/navigation";
-import { scrollToSectionAfterSheetClose } from "@/utils/scroll.util";
 import { useState } from "react";
 import { useActiveSection } from "../ui/useActiveSection";
 import { useLandOnHashSection } from "../ui/useLandOnHashSection";
