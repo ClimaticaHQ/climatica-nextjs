@@ -11,7 +11,10 @@ export enum EDisplayMetric {
   CHART_TOOLTIP_VALUE = "chartTooltipValue",
   WALTER_LIETH_TOOLTIP_VALUE = "walterLiethTooltipValue",
   COUNT = "count",
-  CELL_SIZE_KM = "cellSizeKm",
+  CELL_AREA = "cellArea",
+  CELL_AREA_TENTHS = "cellAreaTenths",
+  CELL_AREA_HUNDREDTHS = "cellAreaHundredths",
+  COMPARISON_COUNT = "comparisonCount",
   ARC_MINUTES = "arcMinutes",
   ARC_SECONDS = "arcSeconds",
 }

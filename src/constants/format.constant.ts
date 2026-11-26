@@ -19,7 +19,10 @@ export const DISPLAY_PRECISION: Record<EDisplayMetric, TDisplayPrecision> = {
   [EDisplayMetric.CHART_TOOLTIP_VALUE]: { digits: 2, hasGrouping: false },
   [EDisplayMetric.WALTER_LIETH_TOOLTIP_VALUE]: { digits: 1, hasGrouping: false },
   [EDisplayMetric.COUNT]: { digits: 0, hasGrouping: false },
-  [EDisplayMetric.CELL_SIZE_KM]: { digits: 1, hasGrouping: false },
+  [EDisplayMetric.CELL_AREA]: { digits: 0, hasGrouping: true },
+  [EDisplayMetric.CELL_AREA_TENTHS]: { digits: 1, hasGrouping: false },
+  [EDisplayMetric.CELL_AREA_HUNDREDTHS]: { digits: 2, hasGrouping: false },
+  [EDisplayMetric.COMPARISON_COUNT]: { digits: 0, hasGrouping: true },
   [EDisplayMetric.ARC_MINUTES]: { digits: 1, hasGrouping: false },
   [EDisplayMetric.ARC_SECONDS]: { digits: 0, hasGrouping: false },
 };

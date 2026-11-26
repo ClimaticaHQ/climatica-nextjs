@@ -1,3 +1,6 @@
+import { EDisplayMetric } from "@/enums";
+import type { TCellArea, TCellSize } from "@/types";
+
 export const CELL_SIZES = {
   TEN_MINUTES: "10m",
   FIVE_MINUTES: "5m",
@@ -6,11 +9,39 @@ export const CELL_SIZES = {
 } as const;
 
 export const CELL_SIZE_OPTIONS = {
-  [CELL_SIZES.TEN_MINUTES]: "10 min (~324 km²)",
-  [CELL_SIZES.FIVE_MINUTES]: "5 min (~81 km²)",
-  [CELL_SIZES.TWO_POINT_FIVE_MINUTES]: "2.5 min (~20.25 km²)",
-  [CELL_SIZES.THIRTY_SECONDS]: "30 sec (~1 km²)",
+  [CELL_SIZES.TEN_MINUTES]: "10 min",
+  [CELL_SIZES.FIVE_MINUTES]: "5 min",
+  [CELL_SIZES.TWO_POINT_FIVE_MINUTES]: "2.5 min",
+  [CELL_SIZES.THIRTY_SECONDS]: "30 sec",
 } as const;
+
+// * WORLDCLIM_KM2: the rounded areas WorldClim's download page gives; the precise area is computed
+export const CELL_AREAS: Readonly<Record<TCellSize, TCellArea>> = {
+  [CELL_SIZES.TEN_MINUTES]: {
+    WORLDCLIM_KM2: 340,
+    DISPLAY_METRIC: EDisplayMetric.CELL_AREA,
+    COMPARISON: "malta",
+  },
+  [CELL_SIZES.FIVE_MINUTES]: {
+    WORLDCLIM_KM2: 86,
+    DISPLAY_METRIC: EDisplayMetric.CELL_AREA,
+    COMPARISON: "paris",
+  },
+  [CELL_SIZES.TWO_POINT_FIVE_MINUTES]: {
+    WORLDCLIM_KM2: 21,
+    DISPLAY_METRIC: EDisplayMetric.CELL_AREA_TENTHS,
+    COMPARISON: "pitches",
+  },
+  [CELL_SIZES.THIRTY_SECONDS]: {
+    WORLDCLIM_KM2: 1,
+    DISPLAY_METRIC: EDisplayMetric.CELL_AREA_HUNDREDTHS,
+    COMPARISON: "pitches",
+  },
+};
+
+// * FIFA's recommended pitch, 105 × 68 m
+export const FOOTBALL_PITCH_KM2 = (105 * 68) / 1_000_000;
+export const COMPARISON_SIGNIFICANT_DIGITS = 2;
 
 export const CLIMATE_PERIODS = {
   C1951_1980: "c1951-1980",

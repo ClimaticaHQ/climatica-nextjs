@@ -233,10 +233,10 @@
     "highlightedPlace": "Local destacado no mapa"
   },
   "cellSizes": {
-    "10m": "10 min (~324 km²)",
-    "5m": "5 min (~81 km²)",
-    "2_5m": "2.5 min (~20.25 km²)",
-    "30s": "30 seg (~1 km²)",
+    "10m": "10 min (~{area} km²)",
+    "5m": "5 min (~{area} km²)",
+    "2_5m": "2.5 min (~{area} km²)",
+    "30s": "30 seg (~{area} km²)",
     "onlyForPeriod": "Apenas para Clima {period}"
   },
   "cellSizesShort": {
@@ -646,15 +646,22 @@
         "illustrationCaption": "Células que contêm o mesmo ponto em duas resoluções (esquema, tamanhos no equador).",
         "calloutTitle": "Os valores mudam com a resolução — é o esperado.",
         "calloutText": "Cada período abre na resolução mais fina disponível para ele. Escolha uma resolução mais grosseira para ver a média de uma área maior.",
-        "cellLabel": "Célula de {size} (~{km} km)"
+        "cellLabel": "Célula de {size} (~{area} km²)"
       },
       "resolutions": {
         "intro": "As grelhas do WorldClim medem-se em minutos e segundos de arco. Uma célula é quase quadrada no equador e estreita-se em direção aos polos.",
         "caption": "Resoluções espaciais, tamanho das células e disponibilidade",
         "resolution": "Resolução",
-        "cellSize": "Célula no equador",
+        "area": "Área no equador",
+        "roughly": "Aproximadamente",
         "availability": "Disponível para",
-        "km": "≈ {value} km",
+        "areaValue": "≈ {value} km²",
+        "comparisons": {
+          "malta": "Mais ou menos do tamanho de Malta",
+          "paris": "Um pouco menor do que Paris",
+          "pitches": "≈ {count} campos de futebol"
+        },
+        "worldclimRounding": "O WorldClim arredonda a célula de {size} para ~{area} km².",
         "everywhere": "Todas as normais climáticas e todos os anos de dados de tempo",
         "onlyFor": "Só a normal climática {periods}"
       },

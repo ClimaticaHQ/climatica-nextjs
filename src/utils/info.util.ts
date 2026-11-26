@@ -4,6 +4,8 @@ import {
   INFO_PAGES,
   CELL_SIZES,
   CELLS_PER_DEGREE,
+  COMPARISON_SIGNIFICANT_DIGITS,
+  FOOTBALL_PITCH_KM2,
   CLIMATE_PERIODS,
   DATASETS,
   EQUATOR_KM_PER_DEGREE,
@@ -66,10 +68,24 @@ export function getCellSizeKm(size: TCellSize) {
   return (GRID_DELTA[size] ?? 0) * EQUATOR_KM_PER_DEGREE;
 }
 
+export function getCellAreaKm2(size: TCellSize) {
+  return getCellSizeKm(size) ** 2;
+}
+
+export function roundToSignificant(value: number, digits: number) {
+  if (value === 0) return 0;
+  const step = 10 ** (Math.floor(Math.log10(Math.abs(value))) - digits + 1);
+  return Math.round(value / step) * step;
+}
+
+export function getFootballPitchCount(areaKm2: number) {
+  return roundToSignificant(areaKm2 / FOOTBALL_PITCH_KM2, COMPARISON_SIGNIFICANT_DIGITS);
+}
+
 export function getResolutionRows(): TResolutionRow[] {
   return Object.values(CELL_SIZES).map((size) => ({
     size,
-    cellSizeKm: getCellSizeKm(size),
+    areaKm2: getCellAreaKm2(size),
     climatePeriods: Object.values(CLIMATE_PERIODS).filter((climatePeriod) =>
       isGridSizeOffered(size, { dataset: DATASETS.CLIMATE, climatePeriod }),
     ),

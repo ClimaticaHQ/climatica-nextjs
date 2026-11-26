@@ -59,7 +59,7 @@ export function buildGridIri(gridSize: TCellSize): string {
 }
 
 export function shortGridLabel(gridSize: TCellSize): string {
-  return CELL_SIZE_OPTIONS[gridSize]?.split(" (~")[0] ?? gridSize;
+  return CELL_SIZE_OPTIONS[gridSize] ?? gridSize;
 }
 
 export function buildVariableIris(variables: readonly string[]): string[] {

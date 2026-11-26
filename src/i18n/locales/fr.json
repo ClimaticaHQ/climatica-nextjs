@@ -233,10 +233,10 @@
     "highlightedPlace": "Lieu mis en évidence sur la carte"
   },
   "cellSizes": {
-    "10m": "10 min (~324 km²)",
-    "5m": "5 min (~81 km²)",
-    "2_5m": "2.5 min (~20.25 km²)",
-    "30s": "30 s (~1 km²)",
+    "10m": "10 min (~{area} km²)",
+    "5m": "5 min (~{area} km²)",
+    "2_5m": "2.5 min (~{area} km²)",
+    "30s": "30 s (~{area} km²)",
     "onlyForPeriod": "Uniquement pour Climat {period}"
   },
   "cellSizesShort": {
@@ -646,15 +646,22 @@
         "illustrationCaption": "Cellules contenant le même point à deux résolutions (schéma, tailles à l'équateur).",
         "calloutTitle": "Les valeurs changent avec la résolution : c'est normal.",
         "calloutText": "Chaque période s'ouvre à la résolution la plus fine disponible pour elle. Choisissez une résolution plus grossière pour voir la moyenne sur une zone plus vaste.",
-        "cellLabel": "Cellule de {size} (~{km} km)"
+        "cellLabel": "Cellule de {size} (~{area} km²)"
       },
       "resolutions": {
         "intro": "Les grilles de WorldClim se mesurent en minutes et en secondes d'arc. Une cellule est presque carrée à l'équateur et se rétrécit vers les pôles.",
         "caption": "Résolutions spatiales, taille de leurs cellules et disponibilité",
         "resolution": "Résolution",
-        "cellSize": "Cellule à l'équateur",
+        "area": "Superficie à l'équateur",
+        "roughly": "À peu près",
         "availability": "Disponible pour",
-        "km": "≈ {value} km",
+        "areaValue": "≈ {value} km²",
+        "comparisons": {
+          "malta": "À peu près la taille de Malte",
+          "paris": "Un peu plus petite que Paris",
+          "pitches": "≈ {count} terrains de football"
+        },
+        "worldclimRounding": "WorldClim arrondit la cellule de {size} à ~{area} km².",
         "everywhere": "Toutes les normales climatiques et toutes les années météo",
         "onlyFor": "Uniquement la normale climatique {periods}"
       },

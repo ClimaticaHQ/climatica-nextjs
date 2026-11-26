@@ -233,10 +233,10 @@
     "highlightedPlace": "Auf der Karte hervorgehobener Ort"
   },
   "cellSizes": {
-    "10m": "10 Min (~324 km²)",
-    "5m": "5 Min (~81 km²)",
-    "2_5m": "2.5 Min (~20.25 km²)",
-    "30s": "30 Sek (~1 km²)",
+    "10m": "10 Min (~{area} km²)",
+    "5m": "5 Min (~{area} km²)",
+    "2_5m": "2.5 Min (~{area} km²)",
+    "30s": "30 Sek (~{area} km²)",
     "onlyForPeriod": "Nur für Klima {period}"
   },
   "cellSizesShort": {
@@ -646,15 +646,22 @@
         "illustrationCaption": "Zellen, die denselben Punkt enthalten, bei zwei Auflösungen (schematisch, Größen am Äquator).",
         "calloutTitle": "Werte ändern sich mit der Auflösung – das ist zu erwarten.",
         "calloutText": "Jeder Zeitraum öffnet mit der feinsten Auflösung, die es für ihn gibt. Wählen Sie eine gröbere Auflösung, um den Mittelwert über eine größere Fläche zu sehen.",
-        "cellLabel": "{size}-Zelle (~{km} km)"
+        "cellLabel": "{size}-Zelle (~{area} km²)"
       },
       "resolutions": {
         "intro": "Die Raster von WorldClim werden in Bogenminuten und Bogensekunden gemessen. Eine Zelle ist am Äquator annähernd quadratisch und wird zu den Polen hin schmaler.",
         "caption": "Räumliche Auflösungen, ihre Zellgrößen und Verfügbarkeit",
         "resolution": "Auflösung",
-        "cellSize": "Zelle am Äquator",
+        "area": "Fläche am Äquator",
+        "roughly": "Ungefähr",
         "availability": "Verfügbar für",
-        "km": "≈ {value} km",
+        "areaValue": "≈ {value} km²",
+        "comparisons": {
+          "malta": "Etwa so groß wie Malta",
+          "paris": "Etwas kleiner als Paris",
+          "pitches": "≈ {count} Fußballfelder"
+        },
+        "worldclimRounding": "WorldClim rundet die {size}-Zelle auf ~{area} km².",
         "everywhere": "Alle Klimanormalperioden und Wetterjahre",
         "onlyFor": "Nur die Klimanormalperiode {periods}"
       },

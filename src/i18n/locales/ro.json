@@ -233,10 +233,10 @@
     "highlightedPlace": "Locul evidențiat pe hartă"
   },
   "cellSizes": {
-    "10m": "10 min (~324 km²)",
-    "5m": "5 min (~81 km²)",
-    "2_5m": "2,5 min (~20,25 km²)",
-    "30s": "30 sec (~1 km²)",
+    "10m": "10 min (~{area} km²)",
+    "5m": "5 min (~{area} km²)",
+    "2_5m": "2,5 min (~{area} km²)",
+    "30s": "30 sec (~{area} km²)",
     "onlyForPeriod": "Doar pentru Climă {period}"
   },
   "cellSizesShort": {
@@ -646,15 +646,22 @@
         "illustrationCaption": "Celulele care conțin același punct la două rezoluții (schemă, dimensiuni la ecuator).",
         "calloutTitle": "Valorile se schimbă odată cu rezoluția — este de așteptat.",
         "calloutText": "Fiecare perioadă se deschide la cea mai fină rezoluție disponibilă pentru ea. Alege o rezoluție mai grosieră ca să vezi media pe o suprafață mai mare.",
-        "cellLabel": "Celulă de {size} (~{km} km)"
+        "cellLabel": "Celulă de {size} (~{area} km²)"
       },
       "resolutions": {
         "intro": "Grilele WorldClim se măsoară în minute și secunde de arc. O celulă este aproape pătrată la ecuator și se îngustează spre poli.",
         "caption": "Rezoluții spațiale, dimensiunea celulelor și disponibilitatea",
         "resolution": "Rezoluție",
-        "cellSize": "Celula la ecuator",
+        "area": "Suprafața la ecuator",
+        "roughly": "Aproximativ",
         "availability": "Disponibilă pentru",
-        "km": "≈ {value} km",
+        "areaValue": "≈ {value} km²",
+        "comparisons": {
+          "malta": "Cam cât Malta",
+          "paris": "Puțin mai mică decât Parisul",
+          "pitches": "≈ {count} terenuri de fotbal"
+        },
+        "worldclimRounding": "WorldClim rotunjește celula de {size} la ~{area} km².",
         "everywhere": "Toate normalele climatice și toți anii de date meteo",
         "onlyFor": "Doar normala climatică {periods}"
       },

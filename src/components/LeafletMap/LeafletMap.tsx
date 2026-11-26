@@ -6,6 +6,7 @@ import { ECardPadding } from "@/enums";
 import type { Map as LMap, Marker as LMarker, Rectangle as LRectangle } from "leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { useCellSizeLabel } from "@/hooks/ui/useCellSizeLabel";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import type { TLeafletMapProps } from "./LeafletMap.type";
@@ -28,6 +29,8 @@ export function LeafletMap({
   gridSize,
 }: TLeafletMapProps) {
   const t = useTranslations();
+  const cellSizeLabelOf = useCellSizeLabel();
+  const cellSizeLabel = gridSize ? cellSizeLabelOf(gridSize) : "";
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<LMap | null>(null);
   const markerRef = useRef<LMarker | null>(null);
@@ -94,14 +97,11 @@ export function LeafletMap({
       [cellBounds.south, cellBounds.west],
       [cellBounds.north, cellBounds.east],
     ];
-    const cellSizeKey = gridSize === "2.5m" ? "2_5m" : gridSize;
-    const cellSizeLabel = cellSizeKey ? t(`cellSizes.${cellSizeKey}`) : "";
-
     const rect = L.rectangle(bounds, RASTER_SELECTION_PATH_OPTIONS);
     rect.bindTooltip(t("map.gridCell", { size: cellSizeLabel }), { sticky: true });
     rect.addTo(mapRef.current);
     rectRef.current = rect;
-  }, [cellBounds, gridSize, t]);
+  }, [cellBounds, cellSizeLabel, t]);
 
   return (
     <Card padding={ECardPadding.NONE} shouldClip className={`relative z-0 ${className}`}>

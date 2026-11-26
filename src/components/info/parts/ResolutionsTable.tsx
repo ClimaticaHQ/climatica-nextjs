@@ -1,11 +1,17 @@
 "use client";
 
 import { Card } from "@/components/Card";
-import { CLIMATE_PERIOD_LABELS, CLIMATE_PERIODS, INFO_SECTION_IDS } from "@/constants";
+import {
+  CELL_AREAS,
+  CELL_SIZES,
+  CLIMATE_PERIOD_LABELS,
+  CLIMATE_PERIODS,
+  INFO_SECTION_IDS,
+} from "@/constants";
 import { ECardPadding, ECardSize, EDisplayMetric } from "@/enums";
-import { useDisplayFormat } from "@/hooks/ui";
+import { useDisplayFormat, useGridArcLabel } from "@/hooks/ui";
 import type { TResolutionRow } from "@/types";
-import { getResolutionRows } from "@/utils/info.util";
+import { getFootballPitchCount, getResolutionRows } from "@/utils/info.util";
 import { useTranslations } from "next-intl";
 import { INFO_CLASSES as C } from "../info.constant";
 import { InfoSection } from "./InfoSection";
@@ -13,6 +19,7 @@ import { InfoSection } from "./InfoSection";
 export function ResolutionsTable() {
   const t = useTranslations();
   const { formatValue } = useDisplayFormat();
+  const arcLabel = useGridArcLabel();
   const periodCount = Object.values(CLIMATE_PERIODS).length;
   const availability = ({ climatePeriods, hasWeather }: TResolutionRow) =>
     climatePeriods.length === periodCount && hasWeather
@@ -33,7 +40,10 @@ export function ResolutionsTable() {
                   {t("info.data.resolutions.resolution")}
                 </th>
                 <th scope="col" className={C.TH}>
-                  {t("info.data.resolutions.cellSize")}
+                  {t("info.data.resolutions.area")}
+                </th>
+                <th scope="col" className={C.TH}>
+                  {t("info.data.resolutions.roughly")}
                 </th>
                 <th scope="col" className={C.TH}>
                   {t("info.data.resolutions.availability")}
@@ -47,8 +57,17 @@ export function ResolutionsTable() {
                     {t(`cellSizesShort.${row.size.replace(".", "_")}`)}
                   </th>
                   <td className={`${C.TD} ${C.NUMERIC}`}>
-                    {t("info.data.resolutions.km", {
-                      value: formatValue(row.cellSizeKm, { metric: EDisplayMetric.CELL_SIZE_KM }),
+                    {t("info.data.resolutions.areaValue", {
+                      value: formatValue(row.areaKm2, {
+                        metric: CELL_AREAS[row.size].DISPLAY_METRIC,
+                      }),
+                    })}
+                  </td>
+                  <td className={C.TD}>
+                    {t(`info.data.resolutions.comparisons.${CELL_AREAS[row.size].COMPARISON}`, {
+                      count: formatValue(getFootballPitchCount(row.areaKm2), {
+                        metric: EDisplayMetric.COMPARISON_COUNT,
+                      }),
                     })}
                   </td>
                   <td className={C.TD}>{availability(row)}</td>
@@ -58,6 +77,14 @@ export function ResolutionsTable() {
           </table>
         </div>
       </Card>
+      <p className={C.SMALL}>
+        {t("info.data.resolutions.worldclimRounding", {
+          size: arcLabel(CELL_SIZES.THIRTY_SECONDS),
+          area: formatValue(CELL_AREAS[CELL_SIZES.THIRTY_SECONDS].WORLDCLIM_KM2, {
+            metric: EDisplayMetric.CELL_AREA,
+          }),
+        })}
+      </p>
     </InfoSection>
   );
 }

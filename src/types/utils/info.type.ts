@@ -10,7 +10,7 @@ export type TGridArc = {
 
 export type TResolutionRow = {
   size: TCellSize;
-  cellSizeKm: number;
+  areaKm2: number;
   climatePeriods: TClimatePeriod[];
   hasWeather: boolean;
 };
@@ -23,3 +23,11 @@ export type TCopyrightYearsArgs = {
 export type TReferenceLinkArgs = { url?: string | undefined; title?: string | undefined };
 
 export type TReferenceLink = { href: string; label: string };
+
+export type TCellAreaComparison = "malta" | "paris" | "pitches";
+
+export type TCellArea = {
+  WORLDCLIM_KM2: number;
+  DISPLAY_METRIC: EDisplayMetric;
+  COMPARISON: TCellAreaComparison;
+};

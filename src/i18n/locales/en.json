@@ -233,10 +233,10 @@
     "highlightedPlace": "Place highlighted on the map"
   },
   "cellSizes": {
-    "10m": "10 min (~324 km²)",
-    "5m": "5 min (~81 km²)",
-    "2_5m": "2.5 min (~20.25 km²)",
-    "30s": "30 sec (~1 km²)",
+    "10m": "10 min (~{area} km²)",
+    "5m": "5 min (~{area} km²)",
+    "2_5m": "2.5 min (~{area} km²)",
+    "30s": "30 sec (~{area} km²)",
     "onlyForPeriod": "Only for Climate {period}"
   },
   "cellSizesShort": {
@@ -646,15 +646,22 @@
         "illustrationCaption": "Cells containing the same point at two resolutions (schematic, sizes at the equator).",
         "calloutTitle": "Values change with the resolution — this is expected.",
         "calloutText": "Each period opens at the finest resolution available for it. Choose a coarser resolution to see the average over a larger area.",
-        "cellLabel": "{size} cell (~{km} km)"
+        "cellLabel": "{size} cell (~{area} km²)"
       },
       "resolutions": {
         "intro": "WorldClim's grids are measured in arc-minutes and arc-seconds. A cell is roughly square at the equator and narrows towards the poles.",
         "caption": "Spatial resolutions, their cell sizes and availability",
         "resolution": "Resolution",
-        "cellSize": "Cell at the equator",
+        "area": "Area at the equator",
+        "roughly": "Roughly",
         "availability": "Available for",
-        "km": "≈ {value} km",
+        "areaValue": "≈ {value} km²",
+        "comparisons": {
+          "malta": "About the size of Malta",
+          "paris": "A bit smaller than Paris",
+          "pitches": "≈ {count} football pitches"
+        },
+        "worldclimRounding": "WorldClim rounds the {size} cell to ~{area} km².",
         "everywhere": "Every climate normal and weather year",
         "onlyFor": "Only the {periods} climate normal"
       },

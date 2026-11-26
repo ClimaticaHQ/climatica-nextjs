@@ -40,3 +40,4 @@ export { useGridArcLabel } from "./useGridArcLabel";
 export { useGaPageViews } from "./useGaPageViews";
 export { useGaAppLanguage } from "./useGaAppLanguage";
 export { useLandOnHashSection } from "./useLandOnHashSection";
+export { useCellSizeLabel } from "./useCellSizeLabel";

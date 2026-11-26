@@ -9,6 +9,7 @@ import {
 } from "@/constants";
 import { EFilterKey, EFilterNoteVariant } from "@/enums";
 import { getGridSizeOptionStates, resolveGridSize, toCellSizeHandler } from "@/utils/filters.util";
+import { useCellSizeLabel } from "@/hooks/ui/useCellSizeLabel";
 import { useTranslations } from "next-intl";
 import { useContext } from "react";
 import { CellCountBadge } from "../CellCountBadge";
@@ -26,9 +27,10 @@ export function ResolutionFilter({
 }: TFilterSectionRenderProps) {
   const t = useTranslations();
   const isTitleShown = useContext(FilterSectionTitleContext);
+  const cellSizeLabel = useCellSizeLabel();
   const options = getGridSizeOptionStates(values, context.view).map((option) => ({
     value: option.value,
-    label: t(`cellSizes.${option.value.replace(".", "_")}`),
+    label: cellSizeLabel(option.value),
     // * only 30 s is ever withheld — it exists for one climate period's normals alone
     ...(option.isDisabled
       ? {

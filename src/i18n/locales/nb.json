@@ -233,10 +233,10 @@
     "highlightedPlace": "Sted som er uthevet på kartet"
   },
   "cellSizes": {
-    "10m": "10 min (~324 km²)",
-    "5m": "5 min (~81 km²)",
-    "2_5m": "2,5 min (~20,25 km²)",
-    "30s": "30 sek (~1 km²)",
+    "10m": "10 min (~{area} km²)",
+    "5m": "5 min (~{area} km²)",
+    "2_5m": "2,5 min (~{area} km²)",
+    "30s": "30 sek (~{area} km²)",
     "onlyForPeriod": "Bare for Klima {period}"
   },
   "cellSizesShort": {
@@ -646,15 +646,22 @@
         "illustrationCaption": "Celler som inneholder samme punkt ved to oppløsninger (skisse, størrelser ved ekvator).",
         "calloutTitle": "Verdiene endres med oppløsningen – det er ventet.",
         "calloutText": "Hver periode åpnes med den fineste oppløsningen som finnes for den. Velg en grovere oppløsning for å se gjennomsnittet over et større område.",
-        "cellLabel": "{size}-celle (~{km} km)"
+        "cellLabel": "{size}-celle (~{area} km²)"
       },
       "resolutions": {
         "intro": "WorldClims rutenett måles i bueminutter og buesekunder. En celle er omtrent kvadratisk ved ekvator og blir smalere mot polene.",
         "caption": "Romlige oppløsninger, cellestørrelser og tilgjengelighet",
         "resolution": "Oppløsning",
-        "cellSize": "Celle ved ekvator",
+        "area": "Areal ved ekvator",
+        "roughly": "Omtrent",
         "availability": "Tilgjengelig for",
-        "km": "≈ {value} km",
+        "areaValue": "≈ {value} km²",
+        "comparisons": {
+          "malta": "Omtrent like stor som Malta",
+          "paris": "Litt mindre enn Paris",
+          "pitches": "≈ {count} fotballbaner"
+        },
+        "worldclimRounding": "WorldClim runder {size}-cellen av til ~{area} km².",
         "everywhere": "Alle klimanormaler og værår",
         "onlyFor": "Bare klimanormalen {periods}"
       },
