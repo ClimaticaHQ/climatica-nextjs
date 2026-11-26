@@ -166,6 +166,7 @@
       "veryHumid": "Très humide (aplat) : au-delà de 100 mm, échelle réduite 1:10",
       "frost": "Bande de gel : mois dont le minimum moyen est inférieur à 0 °C"
     },
+    "wlGuideLearnMore": "En savoir plus sur ce diagramme",
     "wlShading": "Hachures",
     "wlShadingNone": "Aucune",
     "mode": "Type de graphique",

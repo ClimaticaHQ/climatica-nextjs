@@ -166,6 +166,7 @@
       "veryHumid": "Very humid (solid fill): above 100 mm, scale compressed 1:10",
       "frost": "Frost band: months with mean minimum below 0 °C"
     },
+    "wlGuideLearnMore": "Learn more about this diagram",
     "wlShading": "Shading",
     "wlShadingNone": "None",
     "mode": "Chart type",

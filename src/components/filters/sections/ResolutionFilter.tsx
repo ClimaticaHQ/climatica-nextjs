@@ -1,15 +1,15 @@
 "use client";
 
 import { Dropdown } from "@/components/UI/Dropdown";
+import { InfoSectionLink } from "@/components/UI/InfoSectionLink";
 import {
   CLIMATE_PERIOD_LABELS,
   FULL_VARIABLES_CLIMATE_PERIOD,
-  RESOLUTIONS_HELP_HREF,
+  INFO_SECTION_IDS,
 } from "@/constants";
 import { EFilterKey, EFilterNoteVariant } from "@/enums";
 import { getGridSizeOptionStates, resolveGridSize, toCellSizeHandler } from "@/utils/filters.util";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { useContext } from "react";
 import { CellCountBadge } from "../CellCountBadge";
 import { FilterNote, FilterSection } from "../FilterSection";
@@ -52,9 +52,12 @@ export function ResolutionFilter({
           onChange={toCellSizeHandler((gridSize) => onChange(EFilterKey.GRID_SIZE, gridSize))}
           className="w-full"
         />
-        <Link href={RESOLUTIONS_HELP_HREF} className={RESOLUTION_HELP_LINK_CLASS}>
+        <InfoSectionLink
+          sectionId={INFO_SECTION_IDS.RESOLUTIONS}
+          className={RESOLUTION_HELP_LINK_CLASS}
+        >
           {t("filters.resolutionHelp")}
-        </Link>
+        </InfoSectionLink>
       </div>
       {cellCount !== null && (
         <div className="mt-2 flex flex-col gap-1">

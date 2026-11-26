@@ -141,6 +141,7 @@ Search these first; the code is the reference for their props. In src/components
 - DotLabel — `UI/DotLabel` — a label, with an entity's shape when it names one.
 - Dropdown — `UI/Dropdown` — the app's select; OptionMarker (`UI/Dropdown/OptionMarker`) is an entity's shape before a label.
 - ExportMenu — `UI/ExportMenu` — the CSV / PNG / SVG / raw export menu.
+- InfoSectionLink — `UI/InfoSectionLink` — a contextual link to an Info page section, by its id.
 - MiniMap — `UI/MiniMap` — a small Leaflet map of one or more locations.
 - PageWrapper — `UI/PageWrapper` — a page's content width and padding.
 - PairLayout — `UI/PairLayout` — "A, swap, B": two sides with a control between.

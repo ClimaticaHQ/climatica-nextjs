@@ -11,6 +11,7 @@ import {
   FULL_VARIABLES_CLIMATE_PERIOD,
   GRID_DELTA,
   REFERENCE_LINKS,
+  ROUTES,
 } from "@/constants";
 import { EDisplayMetric, EFilterKey } from "@/enums";
 import type {
@@ -22,6 +23,11 @@ import type {
   TResolutionRow,
 } from "@/types";
 import { getFinestGridSize, isGridSizeOffered } from "./filters.util";
+
+export function getInfoSectionHref(sectionId: string) {
+  const page = INFO_PAGES.find(({ sections }) => sections.some(({ id }) => id === sectionId));
+  return `${page?.route ?? ROUTES.ABOUT}#${sectionId}`;
+}
 
 export function isInfoRoute(pathname: string) {
   return INFO_PAGES.some(({ route }) => route === pathname);

@@ -166,6 +166,7 @@
       "veryHumid": "Muy húmedo (relleno sólido): más de 100 mm, escala comprimida 1:10",
       "frost": "Banda de helada: meses con mínima media inferior a 0 °C"
     },
+    "wlGuideLearnMore": "Más sobre este diagrama",
     "wlShading": "Sombreado",
     "wlShadingNone": "Ninguno",
     "mode": "Tipo de gráfico",

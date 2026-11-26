@@ -67,6 +67,9 @@ no filters, no data requests. Components are in `src/components/info/` by role (
   streamed page is in.
 - **Footer:** each page renders `InfoFooter` last, inside its own boundary, so it streams in with
   the page and never shows above it first. With analytics, Cookie settings under it.
+- **Links into the Info pages** from the app (the resolutions help, the diagram guide's
+  "Learn more") are `InfoSectionLink`: a section id → its page and hash (`getInfoSectionHref`).
+  `useLandOnHashSection` lands on the section once the streamed page has rendered.
 - **Privacy:** the analytics lines say what GA collects and how to change the choice; their
   Settings link and Cookie settings are rich-text tags. Cookie settings is a `Button` in its
   `LINK` variant (an action in a text link's look), wired by `CookieSettingsButton` for the

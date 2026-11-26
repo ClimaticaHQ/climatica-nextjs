@@ -166,6 +166,7 @@
       "veryHumid": "Svært fuktig (farget felt): over 100 mm, skala komprimert 1:10",
       "frost": "Frostsone: måneder med gjennomsnittlig minimum under 0 °C"
     },
+    "wlGuideLearnMore": "Les mer om dette diagrammet",
     "wlShading": "Skyggelegging",
     "wlShadingNone": "Ingen",
     "mode": "Diagramtype",

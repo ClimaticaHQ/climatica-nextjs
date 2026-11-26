@@ -10,6 +10,7 @@ export { Dropdown } from "./Dropdown";
 export { MapSkeleton } from "./MapSkeleton";
 export { ExportMenu } from "./ExportMenu";
 export { ExternalLink } from "./ExternalLink";
+export { InfoSectionLink } from "./InfoSectionLink";
 export type { ExportMenuProps } from "./ExportMenu";
 export type { TMiniMapLocation, TMiniMapProps } from "./MiniMap";
 export { PageWrapper } from "./PageWrapper";

@@ -31,5 +31,12 @@ export function usePopover() {
     };
   }, [isOpen]);
 
-  return { isOpen, toggle: () => setIsOpen((open) => !open), rootRef, buttonRef, panelId };
+  return {
+    isOpen,
+    toggle: () => setIsOpen((open) => !open),
+    close: () => setIsOpen(false),
+    rootRef,
+    buttonRef,
+    panelId,
+  };
 }

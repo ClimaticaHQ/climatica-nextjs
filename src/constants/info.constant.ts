@@ -75,8 +75,6 @@ export const INFO_SECTIONS: Readonly<Record<string, TInfoSection>> = Object.from
   INFO_PAGES.flatMap(({ sections }) => sections.map((entry) => [entry.id, entry])),
 );
 
-export const RESOLUTIONS_HELP_HREF = `${ROUTES.ABOUT_DATA}#${INFO_SECTION_IDS.RESOLUTIONS}`;
-
 export const EQUATOR_KM_PER_DEGREE = 111.32;
 
 export const ARC_UNITS = {

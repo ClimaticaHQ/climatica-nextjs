@@ -166,6 +166,7 @@
       "veryHumid": "Muito úmido (preenchimento sólido): acima de 100 mm, escala comprimida 1:10",
       "frost": "Faixa de geada: meses com mínima média abaixo de 0 °C"
     },
+    "wlGuideLearnMore": "Saiba mais sobre este diagrama",
     "wlShading": "Sombreado",
     "wlShadingNone": "Nenhum",
     "mode": "Tipo de gráfico",

@@ -681,3 +681,33 @@ test.describe("Info cards on a phone", () => {
     for (const size of titles) expect(size).toBeGreaterThan(Math.max(...texts));
   });
 });
+
+const PAIR_URL =
+  "/compare-cities?cityA=Paris&latA=48.8566&lngA=2.3522&cityB=London&latB=51.5074&lngB=-0.1278";
+const GUIDE_VIEWPORTS = [
+  { name: "a desktop", viewport: { width: 1440, height: 900 }, isMobile: false },
+  { name: "a phone", viewport: { width: 390, height: 844 }, isMobile: true },
+];
+
+for (const { name, viewport, isMobile } of GUIDE_VIEWPORTS) {
+  test.describe(`the diagram guide's "Learn more" on ${name}`, () => {
+    test.use({ viewport, isMobile, hasTouch: isMobile });
+
+    test("leads from Compare Cities to the guide's Walter-Lieth section, in view", async ({
+      page,
+    }) => {
+      await page.goto(PAIR_URL);
+      // * hydrated: the guide's button is in the server's HTML, and a press before hydration does nothing
+      await expect(page.getByTestId("climate-chart")).toHaveAttribute("aria-busy", "false", {
+        timeout: 30_000,
+      });
+      const guide = page.getByRole("button", { name: "How to read this diagram" });
+      await guide.click();
+      await page.getByRole("link", { name: "Learn more about this diagram" }).click();
+      await expect(page).toHaveURL(/\/about\/guide#walter-lieth$/);
+      await expect(
+        page.getByRole("heading", { name: "Read a Walter–Lieth diagram", level: 2 }),
+      ).toBeInViewport();
+    });
+  });
+}

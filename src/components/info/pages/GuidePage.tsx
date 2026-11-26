@@ -1,8 +1,8 @@
 "use client";
 
 import { PageHeader } from "@/components/PageHeader";
-import { Badge, Disclosure } from "@/components/UI";
-import { INFO_SECTION_IDS as ID, RESOLUTIONS_HELP_HREF } from "@/constants";
+import { Badge, Disclosure, InfoSectionLink } from "@/components/UI";
+import { INFO_SECTION_IDS as ID } from "@/constants";
 import { EBadgeSize, EDisclosureSize, EInfoCardLayout } from "@/enums";
 import { useGuidePage } from "@/hooks/pages/useGuidePage";
 import { useTranslations } from "next-intl";
@@ -112,9 +112,9 @@ export function GuidePage() {
                   {t.rich(`info.guide.questions.${key}.answer`, {
                     ...questionValues,
                     link: (chunks) => (
-                      <Link href={RESOLUTIONS_HELP_HREF} className={C.LINK}>
+                      <InfoSectionLink sectionId={ID.RESOLUTIONS} className={C.LINK}>
                         {chunks}
-                      </Link>
+                      </InfoSectionLink>
                     ),
                   })}
                 </p>
