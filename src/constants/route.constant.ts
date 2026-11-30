@@ -8,4 +8,5 @@ export const ROUTES = {
   ABOUT: "/about",
   ABOUT_GUIDE: "/about/guide",
   ABOUT_DATA: "/about/data",
+  ABOUT_FEEDBACK: "/about/feedback",
 } as const;

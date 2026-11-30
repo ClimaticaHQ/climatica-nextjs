@@ -23,3 +23,5 @@ export type * from "./stepSlider.type";
 export type * from "./segmentedControl.type";
 export type * from "./slidingIndicator.type";
 export type * from "./analyticsConsent.type";
+export type * from "./feedback.type";
+export type * from "./mail.type";

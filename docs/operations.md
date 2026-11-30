@@ -7,14 +7,16 @@ variables, the Solr city index, npm scripts, OpenStreetMap's tile policy, CI and
 
 [`docker/docker-compose.yml`](../docker/docker-compose.yml) (project `climatica`):
 
-| Service           | Image            | Port | Data                                                                                             |
-| ----------------- | ---------------- | ---- | ------------------------------------------------------------------------------------------------ |
-| `climatica-solr`  | `solr:8`         | 8983 | volume `solr_data`; creates the `cities` core on first start with the repo's `solrconfig.xml`    |
-| `climatica-redis` | `redis:7-alpine` | 6379 | volume `redis_data`, append-only; `maxmemory` `REDIS_MAXMEMORY` (default `512mb`), `allkeys-lru` |
+| Service             | Image             | Port       | Data                                                                                             |
+| ------------------- | ----------------- | ---------- | ------------------------------------------------------------------------------------------------ |
+| `climatica-solr`    | `solr:8`          | 8983       | volume `solr_data`; creates the `cities` core on first start with the repo's `solrconfig.xml`    |
+| `climatica-redis`   | `redis:7-alpine`  | 6379       | volume `redis_data`, append-only; `maxmemory` `REDIS_MAXMEMORY` (default `512mb`), `allkeys-lru` |
+| `climatica-mailpit` | `axllent/mailpit` | 1025, 8025 | development only (profile `dev`): catches the feedback mail, web UI at http://localhost:8025     |
 
 `docker:up` starts them, `docker:stop` / `docker:down` stop them (volumes kept), `docker:reset`
 removes containers **and volumes**, `docker:reboot` resets and starts (then reindex),
-`docker:logs` follows the logs.
+`docker:logs` follows the logs. Mailpit starts only with `docker compose --profile dev up -d`, so the
+server's plain `docker compose up -d` never runs it.
 
 ## Environment variables
 
@@ -30,6 +32,13 @@ Validated at startup in [`src/libs/Env.ts`](../src/libs/Env.ts); copy
 | `NEXT_PUBLIC_SITE_URL`    | client | `https://climatica.gsic.uva.es` | absolute URLs: metadata, share links, OG images      |
 | `NEXT_PUBLIC_APP_VERSION` | client | set by `next.config.ts`         | package.json's version (About page); not set by hand |
 | `NEXT_PUBLIC_GA_ID`       | client | empty                           | GA4 measurement ID; empty: no analytics at all       |
+| `SMTP_HOST`               | server | unset                           | feedback mail server; unset: mailto fallback, `503`  |
+| `SMTP_PORT`               | server | `25`                            | dev: `1025` (Mailpit)                                |
+| `SMTP_SECURE`             | server | `false`                         | `false`: plain, upgraded by STARTTLS when offered    |
+| `SMTP_USER`, `SMTP_PASS`  | server | unset                           | no auth unless both are set                          |
+| `FEEDBACK_FROM`           | server | `climatica@gsic.uva.es`         | the mail's sender                                    |
+| `FEEDBACK_TO`             | server | `climatica@gsic.uva.es`         | the only recipient; never taken from a request       |
+| `FEEDBACK_RATE_LIMIT`     | server | `5`                             | feedback messages an hour per client; dev: `100`     |
 
 `NODE_ENV` isn't set by hand: Next sets it.
 
@@ -63,6 +72,16 @@ property `app_language` before the first page view, and again on a language swit
 ([`useGaAppLanguage`](../src/hooks/ui/useGaAppLanguage.ts)). Register it in the GA property as a
 custom dimension, user scope, or it won't appear in reports. GA's own Language dimension is the
 browser's language (gtag sends it itself), not the app's.
+
+### Feedback mail
+
+`POST /api/feedback` ([backend.md](backend.md#feedback)) sends with nodemailer. Development:
+`.example.env` points at Mailpit (`SMTP_HOST=localhost`, `SMTP_PORT=1025`); sent messages show at
+http://localhost:8025. Production sets the variables in the server's environment, never in
+`.env.production`. The server (157.88.130.118) hands mail to the domain's MX,
+`lavadora.tel.uva.es:25`, without auth: the recipient is local to it, and SPF for `gsic.uva.es`
+allows 157.88.0.0/16. Check reachability from the server with `nc -vz lavadora.tel.uva.es 25`.
+Certificates are always verified; a failing one is logged as such.
 
 ## First-time setup
 

@@ -53,3 +53,4 @@ export * from "./team.constant";
 export * from "./slidingIndicator.constant";
 export * from "./referrerPolicy.constant";
 export * from "./analytics.constant";
+export * from "./feedback.constant";

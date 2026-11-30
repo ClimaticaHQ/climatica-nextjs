@@ -12,6 +12,7 @@ these routes ([architecture.md](architecture.md#data-flow)).
 | [`GET /api/worldclim/[queryId]?…`](../src/app/api/worldclim/[queryId]/route.ts) | proxies a WorldClim query to SCRAPI, adding the bearer key                                           | point queries in Redis by cell; region queries per strip |
 | [`GET /api/worldclim/resource?…`](../src/app/api/worldclim/resource/route.ts)   | proxies a resource lookup                                                                            | Redis, by query string                                   |
 | [`GET /api/og?…`](../src/app/api/og/route.tsx)                                  | the Open Graph image for a shared link ([`resolveOgMeta`](../src/utils/metadata.util.ts))            | —                                                        |
+| [`POST /api/feedback`](../src/app/api/feedback/route.ts)                        | mails the feedback form to the team (below)                                                          | —                                                        |
 
 ## A WorldClim request
 
@@ -59,8 +60,31 @@ variables>:climate` or `…:weather:<year>`. `cellofpoint` answers every grid at
 ## Rate limiting
 
 Every route but `/api/og` starts with [`checkRateLimit`](../src/libs/redis/rateLimit.ts): 1000
-requests a minute per IP and endpoint; over it, `429` with `Retry-After`. If Redis is down the
+requests a minute per IP and endpoint (feedback: `FEEDBACK_RATE_LIMIT` an hour, [below](#feedback)); over it, `429` with
+`Retry-After`. If Redis is down the
 limiter lets requests through rather than block the app.
+
+## Feedback
+
+`POST /api/feedback` (Node.js runtime), in order:
+
+| Check                                                      | Answer                                     |
+| ---------------------------------------------------------- | ------------------------------------------ |
+| `SMTP_HOST` unset                                          | `503`                                      |
+| `feedbackRequestSchema` fails (strict: unknown fields too) | `400` `Invalid feedback` + `fields`        |
+| honeypot (`website`) filled                                | `200`, nothing sent: the only fake success |
+| `fillTimeMs` under 3 s                                     | `400` `Sent too fast`                      |
+| over `FEEDBACK_RATE_LIMIT` an hour (default 5) per client  | `429` with `Retry-After`                   |
+| mail server error, or every recipient rejected             | `502`                                      |
+| sent                                                       | `200`                                      |
+
+`fillTimeMs` is measured in the browser from when the form is shown (restarted by Send another),
+so no two clocks are compared. The rate-limit key is an HMAC of the IP with a per-process salt
+and expires with its window; nothing else is stored. Each request logs one line,
+`[Feedback] <outcome>` (`sent id=<message id>`, or the mail error), never the message, email or
+IP. The mail (`buildFeedbackSubject`, `buildFeedbackBody`) is plain English text; Reply-To only
+with an email. The form shows each failure (`describeFeedbackFailure`) and keeps the text. Env
+and delivery: [operations.md](operations.md#feedback-mail).
 
 ## Redis caching
 

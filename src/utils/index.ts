@@ -64,3 +64,4 @@ export * from "./urlParams.util";
 export * from "./urlStateGuard.util";
 export * from "./walterLieth.util";
 export * from "./worldclim.util";
+export * from "./feedback.util";
