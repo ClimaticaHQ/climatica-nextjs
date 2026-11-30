@@ -4,4 +4,5 @@ export type TToggleSwitchProps = {
   checked: boolean;
   onChange: () => void;
   isDisabled?: boolean | undefined;
+  isSwitchFirst?: boolean | undefined;
 };

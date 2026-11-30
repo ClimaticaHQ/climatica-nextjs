@@ -28,3 +28,4 @@ export { StatusMessage } from "./StatusMessage";
 export { PairLayout } from "./PairLayout";
 export { ChipScroller } from "./ChipScroller";
 export { StatCell } from "./StatCell";
+export { TextField } from "./TextField";

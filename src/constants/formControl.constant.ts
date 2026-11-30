@@ -12,4 +12,6 @@ export const FORM_CONTROL_CLASSES = {
   FIELD_TARGET: "touch-target flex w-full",
   OUTLINE: `${FRAME} ${BORDER_COLOR} bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors duration-150 ${HOVER}`,
   INPUT: `${FRAME} ${BORDER_COLOR} ${HEIGHT} w-full bg-[var(--color-surface)] px-3 text-[var(--color-text)] outline-none transition-colors duration-150 placeholder:text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-secondary)] focus:border-[var(--color-primary)] focus:bg-[var(--color-surface)] disabled:cursor-not-allowed disabled:opacity-50`,
+  TEXTAREA: `${FRAME} ${BORDER_COLOR} block w-full resize-y bg-[var(--color-surface)] px-3 py-2 text-[var(--color-text)] outline-none transition-colors duration-150 placeholder:text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-secondary)] focus:border-[var(--color-primary)] focus:bg-[var(--color-surface)] disabled:cursor-not-allowed disabled:opacity-50`,
+  INVALID: "border-[var(--color-error)] focus:border-[var(--color-error)]",
 } as const;

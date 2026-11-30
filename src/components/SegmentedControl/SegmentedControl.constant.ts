@@ -1,4 +1,4 @@
-import { FOCUS_RING_CLASS } from "@/constants";
+import { FOCUS_RING_CLASS, FORM_CONTROL_CLASSES } from "@/constants";
 import { ESegmentedSize } from "@/enums";
 
 export const SEGMENTED_CONTROL_CLASSES = {
@@ -33,3 +33,14 @@ export const SEGMENTED_CONTROL_CLASSES = {
 } as const;
 
 export const SEGMENT_ICON_EM = 1.15;
+
+export const CONNECTED_SEGMENTS_CLASSES = {
+  ROOT: "flex flex-col gap-2",
+  TRACK: `${FORM_CONTROL_CLASSES.FRAME} ${FORM_CONTROL_CLASSES.BORDER_COLOR} grid auto-cols-fr grid-flow-col divide-x divide-[var(--color-border)]`,
+  SEGMENT: `${FOCUS_RING_CLASS} relative flex min-h-target min-w-0 cursor-pointer items-center justify-center gap-2 px-3 py-2 text-center transition-colors duration-150 first:rounded-l-[calc(var(--radius-sm)-1px)] last:rounded-r-[calc(var(--radius-sm)-1px)] focus-visible:z-10 max-sm:flex-col max-sm:gap-1 max-sm:px-1`,
+  IDLE: "bg-transparent text-[var(--color-text)] hover:bg-[var(--color-surface-secondary)]",
+  SELECTED: "bg-[var(--color-chip-active-bg)] font-medium text-[var(--color-primary)]",
+  ICON: "flex shrink-0 [&_svg]:size-[1.15em]",
+  LABEL: "min-w-0 hyphens-auto [overflow-wrap:anywhere]",
+  DESCRIPTION: "text-center text-[var(--color-text-secondary)]",
+} as const;

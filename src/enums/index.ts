@@ -19,6 +19,7 @@ export * from "./statusMessage.enum";
 export * from "./citySlot.enum";
 export * from "./badge.enum";
 export * from "./segmentedSize.enum";
+export * from "./segmentedVariant.enum";
 export * from "./settingsControl.enum";
 export * from "./popover.enum";
 export * from "./sortOrder.enum";

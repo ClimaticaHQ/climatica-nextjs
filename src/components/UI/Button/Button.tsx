@@ -10,6 +10,7 @@ export function Button({
   type = "button",
   className,
   ariaLabel,
+  ariaDescribedBy,
   href,
 }: TButtonProps) {
   const classes = `font-medium transition-colors duration-150 ${getButtonVariantStyles(variant)}${className ? ` ${className}` : ""}`;
@@ -20,6 +21,7 @@ export function Button({
         href={href}
         {...(onClick ? { onClick } : {})}
         aria-label={ariaLabel}
+        aria-describedby={ariaDescribedBy}
         className={classes}
       >
         {children}
@@ -33,6 +35,7 @@ export function Button({
       onClick={onClick}
       disabled={disabled}
       aria-label={ariaLabel}
+      aria-describedby={ariaDescribedBy}
       className={classes}
     >
       {children}

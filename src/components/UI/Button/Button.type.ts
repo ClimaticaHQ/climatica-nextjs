@@ -9,5 +9,6 @@ export type TButtonProps = {
   type?: "button" | "submit" | "reset";
   className?: string | undefined;
   ariaLabel?: string;
+  ariaDescribedBy?: string | undefined;
   href?: string;
 };

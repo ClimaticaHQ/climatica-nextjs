@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, SidePanel } from "@/components/UI";
+import { BUTTON_BLOCK_CLASS } from "@/components/UI/Button/Button.constant";
 import { AUTO_APPLY_DEBOUNCE_MS } from "@/constants";
 import { EButtonVariant, EFilterApplyMode, EFilterAvailability } from "@/enums";
 import { useAutoApply } from "@/hooks/filters/useAutoApply";
@@ -51,7 +52,7 @@ export function FiltersSidebar() {
           variant={EButtonVariant.PRIMARY}
           onClick={() => commit(EFilterApplyMode.APPLY)}
           disabled={isApplyBlocked}
-          className="w-full py-2 text-[length:var(--font-base)]"
+          className={BUTTON_BLOCK_CLASS}
         >
           {t("sidebar.applyFilters")}
         </Button>

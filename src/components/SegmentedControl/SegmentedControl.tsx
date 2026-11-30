@@ -1,12 +1,18 @@
 import { SlidingIndicator } from "@/components/UI/SlidingIndicator";
 import { SLIDING_INDICATOR_SELECTORS } from "@/constants";
-import { ESegmentedSize, ESlidingIndicatorAxis } from "@/enums";
+import { ESegmentedSize, ESegmentedVariant, ESlidingIndicatorAxis } from "@/enums";
 import { useSlidingIndicator } from "@/hooks/ui/useSlidingIndicator";
 import { SEGMENTED_CONTROL_CLASSES as C } from "./SegmentedControl.constant";
 import type { TSegmentedControlProps, TSegmentedRoomStyle } from "./SegmentedControl.type";
+import { ConnectedSegments } from "./ConnectedSegments";
 import { useSegmentLayout } from "./hooks/useSegmentLayout";
 
-export function SegmentedControl<TValue extends string>({
+export function SegmentedControl<TValue extends string>(props: TSegmentedControlProps<TValue>) {
+  if (props.variant === ESegmentedVariant.CONNECTED) return <ConnectedSegments {...props} />;
+  return <TrackSegments {...props} />;
+}
+
+function TrackSegments<TValue extends string>({
   label,
   options,
   value,
