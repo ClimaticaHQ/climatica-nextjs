@@ -158,8 +158,12 @@ test.describe("Info pages", () => {
       await page.goto(route);
       const footer = page.getByRole("contentinfo");
       await expect(footer).toHaveCount(1);
-      await expect(footer).toHaveText(
+      await expect(footer.locator("p")).toHaveText(
         `© ${COPYRIGHT_YEARS} GSIC-EMIC research group • Universidad de Valladolid`,
+      );
+      await expect(footer.getByRole("link", { name: "Send feedback" })).toHaveAttribute(
+        "href",
+        "/about/feedback",
       );
     }
     for (const route of [CITY_URL, "/compare-cities", "/heat-map", "/settings"]) {
@@ -177,7 +181,7 @@ test.describe("Info pages", () => {
     await context.addCookies([{ name: LANGUAGE_COOKIE, value: "es", url: baseURL ?? "" }]);
     await page.goto("/about/guide");
     const footer = page.getByRole("contentinfo");
-    await expect(footer).toHaveText(
+    await expect(footer.locator("p")).toHaveText(
       `© ${COPYRIGHT_YEARS} Grupo de investigación GSIC-EMIC • Universidad de Valladolid`,
     );
   });

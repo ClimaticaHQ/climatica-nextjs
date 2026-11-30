@@ -736,7 +736,8 @@
       }
     },
     "footer": {
-      "researchGroup": "{group} research group"
+      "researchGroup": "{group} research group",
+      "feedback": "Send feedback"
     },
     "figures": {
       "source": "{place}, {period} normal, {grid} grid:"

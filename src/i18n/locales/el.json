@@ -736,7 +736,8 @@
       }
     },
     "footer": {
-      "researchGroup": "Ερευνητική ομάδα {group}"
+      "researchGroup": "Ερευνητική ομάδα {group}",
+      "feedback": "Στείλτε σχόλια"
     },
     "figures": {
       "source": "{place}, κανονική περίοδος {period}, κάνναβος {grid}:"

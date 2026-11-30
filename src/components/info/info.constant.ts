@@ -111,7 +111,9 @@ const CARD_TITLE =
   "text-[length:var(--font-touch-title)] font-semibold text-[var(--color-text)] lg:text-[length:var(--font-reading-card-title)]";
 
 export const INFO_CLASSES = {
-  CONTENT: "flex min-w-0 max-w-[var(--reading-measure)] flex-col gap-12 lg:max-w-none",
+  LAYOUT: "flex min-h-full flex-col",
+  PAGE: "flex grow flex-col",
+  CONTENT: "flex min-w-0 max-w-[var(--reading-measure)] grow flex-col gap-12 lg:max-w-none",
   COLUMN: "flex w-full flex-col gap-14 lg:mx-auto lg:max-w-[var(--info-column-width)] lg:gap-20",
   // * below lg the sticky Contents bar covers the top: an anchor lands under it
   SECTION: "flex scroll-mt-20 flex-col gap-4 lg:scroll-mt-6",
@@ -157,11 +159,16 @@ export const INFO_CLASSES = {
   TH: "border-b border-[var(--color-border)] bg-[var(--color-surface-secondary)] px-4 py-2.5 font-semibold text-[var(--color-text)]",
   TD: "border-b border-[var(--color-border)] px-4 py-2.5 text-[var(--color-text-secondary)] [tr:last-child_&]:border-b-0",
   NUMERIC: "tabular-nums",
+  FOOTER_SLOT: "mt-auto",
   FOOTER:
-    "mt-8 border-t border-[var(--color-border)] pt-8 text-center text-[length:var(--font-touch-secondary)] text-[var(--color-text-secondary)] lg:mt-0 lg:pt-6 lg:text-left lg:text-[length:var(--font-sm)]",
+    "mt-8 flex flex-row-reverse flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--color-border)] pt-8 text-[length:var(--font-touch-secondary)] text-[var(--color-text-secondary)] lg:mt-0 lg:pt-6 lg:text-[length:var(--font-sm)]",
+  // * a row that wrapped (narrow screen, large text) stacks centred, links first, like the phone layout
+  FOOTER_ROW: "justify-between text-left",
+  FOOTER_STACKED: "justify-center text-center",
   FOOTER_PART: "block lg:inline lg:whitespace-nowrap",
   FOOTER_SEPARATOR: "hidden lg:inline",
-  FOOTER_COOKIE_SETTINGS: "mt-2 inline-block",
+  FOOTER_COPYRIGHT: "max-lg:basis-full",
+  FOOTER_ACTIONS: "flex flex-wrap justify-center gap-x-4 gap-y-1 max-lg:basis-full",
 } as const;
 
 // * keys of info.guide.walterLieth.limits

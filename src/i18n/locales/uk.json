@@ -736,7 +736,8 @@
       }
     },
     "footer": {
-      "researchGroup": "Дослідницька група {group}"
+      "researchGroup": "Дослідницька група {group}",
+      "feedback": "Надіслати відгук"
     },
     "figures": {
       "source": "{place}, норма {period}, сітка {grid}:"

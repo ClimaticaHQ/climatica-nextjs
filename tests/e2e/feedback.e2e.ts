@@ -160,6 +160,13 @@ test.describe("the type and the technical details", () => {
 });
 
 test.describe("links to the feedback form", () => {
+  test("from the footer", async ({ page }) => {
+    await page.goto("/about");
+    await page.getByRole("contentinfo").getByRole("link", { name: "Send feedback" }).click();
+    await expect(page).toHaveURL(/\/about\/feedback$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Feedback");
+  });
+
   test("from the end of the questions", async ({ page }) => {
     await page.goto("/about/guide#questions");
     await page.getByRole("link", { name: "Send us a message" }).click();
@@ -190,6 +197,13 @@ test.describe("links to the feedback form", () => {
 
 const DESKTOP = { width: 1280, height: 900 };
 const footer = (page: Page) => page.getByRole("contentinfo");
+const footerParts = async (page: Page) => {
+  await expect(footer(page).getByRole("link", { name: "Send feedback" })).toBeVisible();
+  const links = await footer(page).locator(":scope > div").boundingBox();
+  const copyright = await footer(page).locator("p").boundingBox();
+  return { links: links!, copyright: copyright! };
+};
+
 test.describe("the feedback page in the About layout", () => {
   test("at 1280 px the form fills the content column, centred under the title, segments in one row", async ({
     page,
@@ -258,6 +272,65 @@ test.describe("the feedback page in the About layout", () => {
         page.locator(selector).evaluate((element) => getComputedStyle(element).fontSize);
       expect(await size("[data-feedback-note]")).toBe(await size("main header p"));
     }
+  });
+
+  test("a short page keeps its footer at the bottom of the content area", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 1400 });
+    await page.goto(FORM_URL);
+    await expect(footer(page)).toBeVisible();
+    const gap = await page.evaluate(() => {
+      const main = document.querySelector("main")!;
+      const wrapper = document
+        .querySelector("footer[role=contentinfo]")!
+        .closest("main > div > div")!;
+      const padding = parseFloat(getComputedStyle(wrapper).paddingBottom);
+      const contentBottom = wrapper.getBoundingClientRect().bottom - padding;
+      return {
+        footer:
+          document.querySelector("footer[role=contentinfo]")!.getBoundingClientRect().bottom -
+          contentBottom,
+        wrapper: main.getBoundingClientRect().bottom - wrapper.getBoundingClientRect().bottom,
+        scrolls: main.scrollHeight > main.clientHeight,
+      };
+    });
+    expect(Math.abs(gap.footer)).toBeLessThanOrEqual(1);
+    expect(Math.abs(gap.wrapper)).toBeLessThanOrEqual(1);
+    expect(gap.scrolls).toBe(false);
+  });
+
+  test("a long page keeps its footer after the content", async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await page.goto("/about/data");
+    const lastSection = await page.locator("main section").last().boundingBox();
+    const footerBox = await footer(page).boundingBox();
+    expect(footerBox!.y).toBeGreaterThan(lastSection!.y + lastSection!.height);
+    expect(
+      await page.locator("main").evaluate((main) => main.scrollHeight > main.clientHeight),
+    ).toBe(true);
+  });
+
+  test("at 1280 px the footer is one row: copyright left, links right", async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await page.goto(FORM_URL);
+    const { links, copyright } = await footerParts(page);
+    const row = (await footer(page).boundingBox())!;
+    expect(Math.abs(copyright.x - row.x)).toBeLessThanOrEqual(1);
+    expect(links.x).toBeGreaterThan(copyright.x + copyright.width);
+    expect(Math.abs(links.x + links.width - (row.x + row.width))).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(links.y + links.height / 2 - (copyright.y + copyright.height / 2)),
+    ).toBeLessThan(2);
+  });
+
+  test("at 390 px the links come before the copyright, both centred", async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto(FORM_URL);
+    const { links, copyright } = await footerParts(page);
+    const row = (await footer(page).boundingBox())!;
+    const centre = row.x + row.width / 2;
+    expect(links.y + links.height).toBeLessThanOrEqual(copyright.y);
+    expect(Math.abs(links.x + links.width / 2 - centre)).toBeLessThanOrEqual(2);
+    expect(Math.abs(copyright.x + copyright.width / 2 - centre)).toBeLessThanOrEqual(2);
   });
 });
 

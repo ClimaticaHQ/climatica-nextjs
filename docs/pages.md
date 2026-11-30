@@ -75,7 +75,11 @@ in the intro's text size (plus the GitHub issues link for a bug report), under i
   section in view follows on the client. A page opened on a section's hash lands there once the
   streamed page is in.
 - **Footer:** each page renders `InfoFooter` last, inside its own boundary, so it streams in with
-  the page and never shows above it first. With analytics, Cookie settings under it.
+  the page and never shows above it first. `InfoLayout` is a column at least as tall as `<main>`
+  and the footer takes `margin-top: auto`, so a short page keeps it at the bottom. From `lg` one
+  row: copyright left, links (Send feedback, Cookie settings with analytics) right; below `lg`, or
+  once the row wraps (`useIsWrapped`: long translations, large text), two centred lines, links
+  first.
 - **Links into the Info pages** from the app (the resolutions help, the diagram guide's
   "Learn more") are `InfoSectionLink`: a section id → its page and hash (`getInfoSectionHref`).
   `useLandOnHashSection` lands on the section once the streamed page has rendered.

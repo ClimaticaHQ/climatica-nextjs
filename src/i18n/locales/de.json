@@ -736,7 +736,8 @@
       }
     },
     "footer": {
-      "researchGroup": "Forschungsgruppe {group}"
+      "researchGroup": "Forschungsgruppe {group}",
+      "feedback": "Feedback senden"
     },
     "figures": {
       "source": "{place}, Normalperiode {period}, Raster {grid}:"

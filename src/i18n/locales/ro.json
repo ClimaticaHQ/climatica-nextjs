@@ -736,7 +736,8 @@
       }
     },
     "footer": {
-      "researchGroup": "Grupul de cercetare {group}"
+      "researchGroup": "Grupul de cercetare {group}",
+      "feedback": "Trimite feedback"
     },
     "figures": {
       "source": "{place}, normala {period}, grilă de {grid}:"

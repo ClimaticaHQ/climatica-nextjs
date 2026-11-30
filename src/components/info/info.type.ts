@@ -147,3 +147,5 @@ export type TTypicalClimateChartProps = {
 };
 
 export type TFeedbackPageProps = { isAvailable: boolean };
+
+export type TInfoFooterRowProps = { links: ReactNode; copyright: ReactNode };

@@ -736,7 +736,8 @@
       }
     },
     "footer": {
-      "researchGroup": "Grupo de investigação {group}"
+      "researchGroup": "Grupo de investigação {group}",
+      "feedback": "Enviar comentários"
     },
     "figures": {
       "source": "{place}, normal {period}, grelha de {grid}:"

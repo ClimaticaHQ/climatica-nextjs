@@ -24,7 +24,7 @@ export function InfoLayout({ children }: TInfoLayoutProps) {
   };
 
   return (
-    <>
+    <div className={C.LAYOUT}>
       {nav.currentPage !== null && (
         <InfoContentsBar
           pageLabel={t(nav.currentPage.labelKey)}
@@ -33,7 +33,7 @@ export function InfoLayout({ children }: TInfoLayoutProps) {
           onOpen={nav.openContents}
         />
       )}
-      <PageWrapper>
+      <PageWrapper className={C.PAGE}>
         <div className={C.CONTENT}>{children}</div>
       </PageWrapper>
       <BottomSheet
@@ -56,6 +56,6 @@ export function InfoLayout({ children }: TInfoLayoutProps) {
           />
         </nav>
       </BottomSheet>
-    </>
+    </div>
   );
 }

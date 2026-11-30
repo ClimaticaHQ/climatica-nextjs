@@ -736,7 +736,8 @@
       }
     },
     "footer": {
-      "researchGroup": "Forskningsgruppen {group}"
+      "researchGroup": "Forskningsgruppen {group}",
+      "feedback": "Gi tilbakemelding"
     },
     "figures": {
       "source": "{place}, normalperioden {period}, {grid}-rutenett:"
