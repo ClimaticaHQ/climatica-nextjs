@@ -467,8 +467,8 @@
     "nav": {
       "label": "Info pages",
       "about": "About",
-      "guide": "User guide",
-      "data": "Data & methods",
+      "guide": "User Guide",
+      "data": "Data & Methods",
       "feedback": "Feedback",
       "contents": "Contents",
       "breadcrumb": "You are here"
@@ -479,11 +479,11 @@
         "description": "Climate data for any place on Earth, without GIS software."
       },
       "guide": {
-        "title": "User guide",
+        "title": "User Guide",
         "description": "How to find a place, read the diagrams, compare, filter and export."
       },
       "data": {
-        "title": "Data & methods",
+        "title": "Data & Methods",
         "description": "Where the values come from, what they describe and how the indicators are computed."
       },
       "feedback": {

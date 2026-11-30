@@ -65,20 +65,20 @@ test.describe("Info pages", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("About Climatica");
     await expect(page).toHaveTitle("About | Climatica");
 
-    await infoNav(page).getByRole("link", { name: "User guide" }).click();
+    await infoNav(page).getByRole("link", { name: "User Guide" }).click();
     await expect(page).toHaveURL(/\/about\/guide/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("User guide");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("User Guide");
 
-    await infoNav(page).getByRole("link", { name: "Data & methods" }).click();
+    await infoNav(page).getByRole("link", { name: "Data & Methods" }).click();
     await expect(page).toHaveURL(/\/about\/data/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Data & methods");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Data & Methods");
   });
 
   test("marks the current page in the sidebar and the navbar", async ({ page }) => {
     await page.goto("/about/guide");
     const current = infoNav(page).locator("[aria-current=page]");
     await expect(current).toHaveCount(1);
-    await expect(current).toHaveText("User guide");
+    await expect(current).toHaveText("User Guide");
     await expect(topbarAbout(page)).toHaveAttribute("aria-current", "page");
     await expect(sectionLink(page, "Questions")).toBeVisible();
     await expect(sectionLink(page, "Questions").locator("xpath=ancestor::*[@inert]")).toHaveCount(
@@ -496,8 +496,8 @@ test.describe("Info pages on a phone", () => {
     const bar = contentsButton(page);
     await expect(bar).toBeVisible();
     await expect(infoNav(page)).toHaveCount(0);
-    await expect(breadcrumb(page)).toHaveText("User guideFind a place");
-    await expect(breadcrumb(page).locator("[aria-current=page]")).toHaveText("User guide");
+    await expect(breadcrumb(page)).toHaveText("User GuideFind a place");
+    await expect(breadcrumb(page).locator("[aria-current=page]")).toHaveText("User Guide");
     const separator = breadcrumb(page).locator("svg");
     const box = await separator.boundingBox();
     expect(Math.max(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(14);
@@ -512,7 +512,7 @@ test.describe("Info pages on a phone", () => {
       .getByRole("heading", { name: "Climate indicators", level: 2 })
       .evaluate((heading) => heading.closest("section")?.scrollIntoView());
     await expect(contentsButton(page)).toBeInViewport();
-    await expect(breadcrumb(page)).toHaveText("Data & methodsClimate indicators");
+    await expect(breadcrumb(page)).toHaveText("Data & MethodsClimate indicators");
   });
 
   test("Contents opens the tree in a sheet; a section closes it and scrolls there", async ({
@@ -522,30 +522,30 @@ test.describe("Info pages on a phone", () => {
     await contentsButton(page).click();
     const sheet = page.getByRole("dialog", { name: "Contents" });
     await expect(sheet).toBeVisible();
-    await expect(sheet.getByRole("link", { name: "User guide" })).toHaveAttribute(
+    await expect(sheet.getByRole("link", { name: "User Guide" })).toHaveAttribute(
       "aria-current",
       "page",
     );
     const section = sheet.getByRole("link", { name: "Questions" });
     expect((await section.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     expect(
-      (await sheet.getByRole("link", { name: "Data & methods" }).boundingBox())?.height,
+      (await sheet.getByRole("link", { name: "Data & Methods" }).boundingBox())?.height,
     ).toBeGreaterThanOrEqual(48);
 
     await section.click();
     await expect(sheet).toHaveCount(0);
     await expect(page).toHaveURL(/\/about\/guide#questions$/);
     await expect(page.getByRole("heading", { name: "Questions", level: 2 })).toBeInViewport();
-    await expect(breadcrumb(page)).toHaveText("User guideQuestions");
+    await expect(breadcrumb(page)).toHaveText("User GuideQuestions");
   });
 
   test("a page in the sheet closes it and opens the page; Back returns", async ({ page }) => {
     await page.goto("/about/guide");
     await contentsButton(page).click();
-    await page.getByRole("dialog").getByRole("link", { name: "Data & methods" }).click();
+    await page.getByRole("dialog").getByRole("link", { name: "Data & Methods" }).click();
     await expect(page).toHaveURL(/\/about\/data/);
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Data & methods");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Data & Methods");
     await page.goBack();
     await expect(page).toHaveURL(/\/about\/guide/);
     await expect(page.getByRole("dialog")).toHaveCount(0);

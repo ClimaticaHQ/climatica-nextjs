@@ -95,7 +95,7 @@ for (const width of [360, 390]) {
         .getByRole("heading", { name: "Climate indicators", level: 2 })
         .evaluate((heading) => heading.closest("section")?.scrollIntoView());
       const bar = page.getByRole("navigation", { name: "You are here" });
-      await expect(bar).toHaveText("Data & methodsClimate indicators");
+      await expect(bar).toHaveText("Data & MethodsClimate indicators");
       expect(await fontSize(bar)).toBeGreaterThanOrEqual(MIN_PX.NAV);
       const contents = page.getByRole("button", { name: "Contents" });
       expect(await fontSize(contents)).toBeGreaterThanOrEqual(MIN_PX.NAV);
@@ -115,7 +115,7 @@ for (const width of [360, 390]) {
       expect(
         await fontSize(sheet.getByRole("heading", { name: "Contents" })),
       ).toBeGreaterThanOrEqual(MIN_PX.TITLE);
-      const pageLink = sheet.getByRole("link", { name: "User guide" });
+      const pageLink = sheet.getByRole("link", { name: "User Guide" });
       expect(await fontSize(pageLink)).toBeGreaterThanOrEqual(MIN_PX.NAV_PAGE);
       expect((await pageLink.boundingBox())?.height).toBeGreaterThanOrEqual(48);
       const sectionLink = sheet.getByRole("link", { name: "References" });

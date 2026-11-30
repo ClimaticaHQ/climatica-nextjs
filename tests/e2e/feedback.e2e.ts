@@ -181,6 +181,17 @@ test.describe("links to the feedback form", () => {
     await expect(page).toHaveURL(/\/about\/feedback$/);
   });
 
+  test("from the Info navigation, after Data & Methods", async ({ page }) => {
+    await page.goto("/about");
+    const pages = page.getByRole("navigation", { name: "Info pages" }).locator("ul").first();
+    await expect(pages.locator(":scope > li > a")).toHaveText([
+      "About",
+      "User Guide",
+      "Data & Methods",
+      "Feedback",
+    ]);
+  });
+
   test("from a failed data load, as a bug report from that page", async ({ page }) => {
     await page.route("**/api/worldclim/pixelvaluesofapoint**", (route) =>
       route.fulfill({ status: 502, json: { error: "WorldClim API request failed" } }),

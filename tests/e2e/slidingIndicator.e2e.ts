@@ -120,13 +120,13 @@ test.describe("switching Info pages in the side panel", () => {
   }) => {
     await page.goto("/about");
     await expect(pagePill(page)).toBeAttached();
-    await pageLink(page, "Data & methods").click();
+    await pageLink(page, "Data & Methods").click();
     await page.waitForURL("**/about/data");
-    const data = pageLink(page, "Data & methods");
+    const data = pageLink(page, "Data & Methods");
     await expect
       .poll(() => offsetFrom(pagePill(page), data), POLL)
       .toBeLessThan(ALIGN_TOLERANCE_PX);
-    await expect(foldOf(page, "Data & methods")).toHaveAttribute("data-open", "true");
+    await expect(foldOf(page, "Data & Methods")).toHaveAttribute("data-open", "true");
     await expect(foldOf(page, "About")).toHaveAttribute("data-open", "false");
     await expect.poll(() => foldOf(page, "About").evaluate((fold) => fold.clientHeight)).toBe(0);
     const aboutSection = foldOf(page, "About").locator("a").first();
@@ -141,7 +141,7 @@ test.describe("switching Info pages in the side panel", () => {
     await page.reload();
     await expect(pagePill(page)).toBeAttached();
     expect(await foldMotion(page)).toBe(0);
-    expect(await offsetFrom(pagePill(page), pageLink(page, "User guide"))).toBeLessThan(
+    expect(await offsetFrom(pagePill(page), pageLink(page, "User Guide"))).toBeLessThan(
       ALIGN_TOLERANCE_PX,
     );
   });
@@ -150,8 +150,8 @@ test.describe("switching Info pages in the side panel", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/about");
     await expect(pagePill(page)).toBeAttached();
-    await pageLink(page, "User guide").click();
-    await expect(foldOf(page, "User guide")).toHaveAttribute("data-open", "true");
+    await pageLink(page, "User Guide").click();
+    await expect(foldOf(page, "User Guide")).toHaveAttribute("data-open", "true");
     expect(await foldMotion(page)).toBe(0);
     const durations = await infoPanel(page)
       .locator("[data-collapsible], nav > div > [data-sliding-indicator]")
