@@ -30,8 +30,16 @@ places blocks; it fetches nothing and holds no state.
 
 ## Info pages
 
-About (`/about`), User guide (`/about/guide`) and Data & methods (`/about/data`): static pages,
-no filters, no data requests. Components are in `src/components/info/` by role (`layout/`,
+About (`/about`), User Guide (`/about/guide`), Data & Methods (`/about/data`) and Feedback
+(`/about/feedback`): no filters, no data requests. Feedback is rendered per request (`connection()`):
+it reads `SMTP_HOST` on the server (unset: a mailto line instead of the form). Its form ([`useFeedbackPage`](../src/hooks/pages/useFeedbackPage.ts))
+takes `?type=` and `?from=` (a relative path only, used only in the technical details). The form spans the
+whole content column: the question and the type as a connected `SegmentedControl` (one row at
+every width; the label goes under the icon below `sm`) with the selected type's description under
+it, the message with the bug report's technical details under it (one row: the attach switch
+and "Show what's sent", opening the list in a `Collapsible`; empty rows are left out, browser and
+OS share one), the email, then a full-width Send with any error above it and the privacy note,
+in the intro's text size (plus the GitHub issues link for a bug report), under it. Components are in `src/components/info/` by role (`layout/`,
 `pages/`, `parts/`, `figures/`).
 
 - **Sections** are listed once in [`INFO_PAGES`](../src/constants/info.constant.ts); the

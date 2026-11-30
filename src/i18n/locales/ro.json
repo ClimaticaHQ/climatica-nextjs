@@ -464,6 +464,7 @@
       "about": "Despre",
       "guide": "Ghid de utilizare",
       "data": "Date și metode",
+      "feedback": "Feedback",
       "contents": "Cuprins",
       "breadcrumb": "Te afli aici"
     },
@@ -479,6 +480,10 @@
       "data": {
         "title": "Date și metode",
         "description": "De unde provin valorile, ce descriu și cum se calculează indicatorii."
+      },
+      "feedback": {
+        "title": "Feedback",
+        "description": "Spune-ne ce funcționează, ce nu sau ce ți-ar plăcea să vezi. Echipa citește fiecare mesaj."
       }
     },
     "sections": {
@@ -575,6 +580,7 @@
         "account": "Nu ai nevoie de cont, iar Climatica nu te întreabă cine ești. Dacă accepți statisticile, Google Analytics stochează un identificator aleatoriu într-un cookie, ca să deosebească vizitele repetate.",
         "storage": "Setările tale și locurile recente rămân în spațiul de stocare al acestui browser, iar limba într-un cookie. Ștergerea datelor site-ului le resetează.",
         "location": "„Folosește locația mea” îi cere browserului poziția ta doar când apeși, și trimite doar coordonatele, pentru a obține datele lor.",
+        "feedback": "Mesajele trimise prin <feedback>formularul de feedback</feedback> ajung la echipa Climatica prin email și sunt folosite doar pentru a răspunde și a îmbunătăți aplicația.",
         "analytics": "Climatica folosește Google Analytics doar dacă accepți, pentru a număra vizitele și a vedea ce pagini și funcții sunt folosite.",
         "analyticsData": "Colectează paginile pe care le vezi, derularea până la finalul unei pagini, clicurile pe linkuri către alte site-uri, căutările făcute în aplicație, interacțiunile cu câmpurile de căutare, descărcările de fișiere, limba pe care o folosești în Climatica, locația ta aproximativă după adresa IP și tipul de dispozitiv și de browser. Google prelucrează aceste date.",
         "analyticsChoice": "Dacă refuzi, nu se schimbă nimic în funcționarea Climatica. Îți poți schimba alegerea oricând din <settings>Setări</settings> sau din <cookies>Setări cookie</cookies>."
@@ -728,6 +734,61 @@
     },
     "figures": {
       "source": "{place}, normala {period}, grilă de {grid}:"
+    },
+    "feedback": {
+      "typeLabel": "Ce ai vrea să trimiți?",
+      "types": {
+        "feedback": "Feedback",
+        "suggestion": "Sugestie",
+        "bug": "Eroare"
+      },
+      "typeDescriptions": {
+        "feedback": "Ce părere ai despre ea.",
+        "suggestion": "O idee sau o funcție care lipsește.",
+        "bug": "Ceva nu funcționează."
+      },
+      "message": "Mesaj",
+      "placeholders": {
+        "feedback": "Ce funcționează bine pentru tine și ce nu?",
+        "suggestion": "Ce ți-ar plăcea să facă Climatica?",
+        "bug": "Ce s-a întâmplat și ce te așteptai să se întâmple? Pașii până acolo ne ajută cel mai mult."
+      },
+      "messageErrors": {
+        "tooShort": "Scrie cel puțin {min} caractere.",
+        "tooLong": "Rămâi sub {max} caractere.",
+        "invalid": "Verifică acest mesaj."
+      },
+      "email": "Email",
+      "emailHint": "(opțional, dacă vrei un răspuns)",
+      "emailErrors": {
+        "invalid": "Introdu o adresă de email validă sau lasă câmpul gol."
+      },
+      "attachDetails": "Atașează detaliile tehnice",
+      "detailsIntro": "Se trimit odată cu mesajul tău:",
+      "showDetails": "Vezi ce se trimite",
+      "hideDetails": "Ascunde",
+      "details": {
+        "path": "Pagină",
+        "appVersion": "Versiunea aplicației",
+        "language": "Limba interfeței",
+        "browserAndOs": "Browser și sistem de operare",
+        "viewport": "Dimensiunea ferestrei"
+      },
+      "fullPath": "Include adresa completă a paginii",
+      "fullPathDescription": "Cu locurile și filtrele din ea",
+      "privacy": "Trimis prin e-mail echipei Climatica, folosit doar pentru a răspunde și a îmbunătăți aplicația. <link>Confidențialitate</link>",
+      "send": "Trimite",
+      "sending": "Se trimite…",
+      "issue": "<link>Deschide un issue pe GitHub</link>",
+      "sent": "Mulțumim, mesajul tău a fost trimis",
+      "sendAnother": "Trimite încă unul",
+      "error": "Mesajul nu a putut fi trimis. Încearcă din nou.",
+      "unavailable": "Formularul nu este disponibil acum. Scrie-ne la <link>{email}</link>.",
+      "honeypot": "Lasă acest câmp gol",
+      "tooFast": "Așteaptă puțin și încearcă din nou.",
+      "rateLimited": "Prea multe mesaje. Încearcă mai târziu.",
+      "rateLimitedIn": "Prea multe mesaje. Încearcă din nou peste {minutes, plural, one {# minut} few {# minute} other {# de minute}}.",
+      "invalid": "Unele câmpuri trebuie corectate. Verifică-le și încearcă din nou."
     }
   },
   "consent": {

@@ -145,3 +145,5 @@ export type TAnnotationNumberProps = {
 export type TTypicalClimateChartProps = {
   seriesList: readonly TChartSeries[];
 };
+
+export type TFeedbackPageProps = { isAvailable: boolean };

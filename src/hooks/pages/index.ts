@@ -16,3 +16,4 @@ export { useInfoNavigation } from "./useInfoNavigation";
 export { useAboutFacts } from "./useAboutFacts";
 export { useGuidePage } from "./useGuidePage";
 export { useDataPage } from "./useDataPage";
+export { useFeedbackPage } from "./useFeedbackPage";

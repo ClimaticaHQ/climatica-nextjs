@@ -69,6 +69,7 @@ export const INFO_PAGES: readonly TInfoPage[] = [
       { id: INFO_SECTION_IDS.REFERENCES, labelKey: "info.sections.references", isShown: true },
     ],
   },
+  { route: ROUTES.ABOUT_FEEDBACK, labelKey: "info.nav.feedback", sections: [] },
 ];
 
 export const INFO_SECTIONS: Readonly<Record<string, TInfoSection>> = Object.fromEntries(

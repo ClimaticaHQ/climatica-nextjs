@@ -464,6 +464,7 @@
       "about": "Acerca de",
       "guide": "Guía de uso",
       "data": "Datos y métodos",
+      "feedback": "Comentarios",
       "contents": "Contenido",
       "breadcrumb": "Estás aquí"
     },
@@ -479,6 +480,10 @@
       "data": {
         "title": "Datos y métodos",
         "description": "De dónde vienen los valores, qué describen y cómo se calculan los indicadores."
+      },
+      "feedback": {
+        "title": "Comentarios",
+        "description": "Cuéntanos qué funciona, qué no o qué te gustaría ver. El equipo lee cada mensaje."
       }
     },
     "sections": {
@@ -575,6 +580,7 @@
         "account": "No necesitas una cuenta, y Climatica no te pregunta quién eres. Si aceptas la analítica, Google Analytics guarda un identificador aleatorio en una cookie para distinguir las visitas repetidas.",
         "storage": "Tus ajustes y lugares recientes se quedan en el almacenamiento de este navegador, y tu idioma en una cookie. Al borrar los datos del sitio se restablecen.",
         "location": "«Usar mi ubicación» pide tu posición al navegador solo cuando lo pulsas, y envía únicamente las coordenadas para obtener sus datos.",
+        "feedback": "Los mensajes del <feedback>formulario de comentarios</feedback> llegan al equipo de Climatica por correo y solo se usan para responder y mejorar la app.",
         "analytics": "Climatica usa Google Analytics solo si lo aceptas, para contar las visitas y ver qué páginas y funciones se usan.",
         "analyticsData": "Recoge las páginas que ves, el desplazamiento hasta el final de una página, los clics en enlaces a otros sitios, las búsquedas hechas en la aplicación, las interacciones con los campos de búsqueda, las descargas de archivos, el idioma que usas en Climatica, tu ubicación aproximada a partir de la IP y el tipo de dispositivo y de navegador. Google trata estos datos.",
         "analyticsChoice": "Rechazarlo no cambia nada en el funcionamiento de Climatica. Puedes cambiar tu elección en cualquier momento en <settings>Ajustes</settings> o en <cookies>Ajustes de cookies</cookies>."
@@ -728,6 +734,61 @@
     },
     "figures": {
       "source": "{place}, normal {period}, malla de {grid}:"
+    },
+    "feedback": {
+      "typeLabel": "¿Qué te gustaría enviar?",
+      "types": {
+        "feedback": "Comentario",
+        "suggestion": "Sugerencia",
+        "bug": "Error"
+      },
+      "typeDescriptions": {
+        "feedback": "Lo que opinas de ella.",
+        "suggestion": "Una idea o una función que falta.",
+        "bug": "Algo no funciona."
+      },
+      "message": "Mensaje",
+      "placeholders": {
+        "feedback": "¿Qué te funciona bien y qué no?",
+        "suggestion": "¿Qué te gustaría que hiciera Climatica?",
+        "bug": "¿Qué ha pasado y qué esperabas? Los pasos para llegar ahí son lo que más ayuda."
+      },
+      "messageErrors": {
+        "tooShort": "Escribe al menos {min} caracteres.",
+        "tooLong": "No pases de {max} caracteres.",
+        "invalid": "Revisa este mensaje."
+      },
+      "email": "Correo electrónico",
+      "emailHint": "(opcional, si quieres respuesta)",
+      "emailErrors": {
+        "invalid": "Escribe un correo válido o deja el campo vacío."
+      },
+      "attachDetails": "Adjuntar datos técnicos",
+      "detailsIntro": "Se envían con tu mensaje:",
+      "showDetails": "Ver qué se envía",
+      "hideDetails": "Ocultar",
+      "details": {
+        "path": "Página",
+        "appVersion": "Versión de la app",
+        "language": "Idioma de la interfaz",
+        "browserAndOs": "Navegador y sistema operativo",
+        "viewport": "Tamaño de la ventana"
+      },
+      "fullPath": "Incluir la dirección completa de la página",
+      "fullPathDescription": "Con los lugares y filtros que contiene",
+      "privacy": "Se envía por correo al equipo de Climatica y solo se usa para responder y mejorar la aplicación. <link>Privacidad</link>",
+      "send": "Enviar",
+      "sending": "Enviando…",
+      "issue": "<link>Abre una incidencia en GitHub</link>",
+      "sent": "Gracias, tu mensaje se ha enviado",
+      "sendAnother": "Enviar otro",
+      "error": "No se ha podido enviar tu mensaje. Inténtalo de nuevo.",
+      "unavailable": "El formulario no está disponible ahora. Escríbenos a <link>{email}</link>.",
+      "honeypot": "Deja este campo vacío",
+      "tooFast": "Espera un momento e inténtalo de nuevo.",
+      "rateLimited": "Demasiados mensajes. Inténtalo más tarde.",
+      "rateLimitedIn": "Demasiados mensajes. Inténtalo de nuevo en {minutes, plural, one {# minuto} other {# minutos}}.",
+      "invalid": "Algunos campos necesitan atención. Revísalos e inténtalo de nuevo."
     }
   },
   "consent": {

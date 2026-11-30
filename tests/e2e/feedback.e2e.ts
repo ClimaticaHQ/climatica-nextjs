@@ -1,0 +1,308 @@
+import { expect, test, type Page, type Request } from "@playwright/test";
+
+const FORM_URL = "/about/feedback";
+const MESSAGE = "The chart stays empty after I choose a city.";
+const PHONE = { width: 390, height: 844 };
+
+const typeGroup = (page: Page) =>
+  page.getByRole("radiogroup", { name: "What would you like to send?" });
+const typeButton = (page: Page, name: string) => typeGroup(page).getByRole("radio", { name });
+const sendButton = (page: Page) => page.getByRole("button", { name: "Send", exact: true });
+const detail = (page: Page, key: string) => page.locator(`[data-detail="${key}"]`);
+const detailsRegion = (page: Page) =>
+  page.locator("[data-collapsible]:has([data-technical-details])");
+const expectDetailsShut = async (page: Page) => {
+  await expect(detailsRegion(page)).toHaveAttribute("inert", "");
+  await expect
+    .poll(async () => (await detailsRegion(page).boundingBox())!.height)
+    .toBeLessThanOrEqual(1);
+};
+
+async function answerFeedback(page: Page, status = 200) {
+  const requests: Request[] = [];
+  await page.route("**/api/feedback", async (route) => {
+    requests.push(route.request());
+    await route.fulfill({ status, json: status === 200 ? { ok: true } : { error: "x" } });
+  });
+  return requests;
+}
+
+test.describe("the feedback form", () => {
+  for (const [name, type] of [
+    ["Feedback", "feedback"],
+    ["Suggestion", "suggestion"],
+    ["Bug report", "bug"],
+  ] as const) {
+    test(`sends a ${type} and says so`, async ({ page }) => {
+      const requests = await answerFeedback(page);
+      await page.goto(FORM_URL);
+      await typeButton(page, name).click();
+      await expect(typeButton(page, name)).toHaveAttribute("aria-checked", "true");
+      await page.getByLabel("Message", { exact: true }).fill(MESSAGE);
+      await page.getByLabel(/^Email/).fill("reader@example.org");
+      await sendButton(page).click();
+      await expect(page.getByRole("status")).toContainText("Thanks, your message was sent");
+      const body = requests[0]?.postDataJSON();
+      expect(body).toMatchObject({
+        type,
+        message: MESSAGE,
+        email: "reader@example.org",
+        locale: "en",
+        website: "",
+      });
+      expect(Object.hasOwn(body, "details")).toBe(type === "bug");
+      await page.getByRole("button", { name: "Send another" }).click();
+      await expect(page.getByLabel("Message", { exact: true })).toHaveValue("");
+    });
+  }
+
+  test("prefills a bug report from ?type=bug&from=, without the query unless asked", async ({
+    page,
+  }) => {
+    const requests = await answerFeedback(page);
+    await page.goto(`${FORM_URL}?type=bug&from=${encodeURIComponent("/compare-cities?a=1")}`);
+    await expect(typeButton(page, "Bug report")).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByLabel("Message", { exact: true })).toHaveAttribute(
+      "placeholder",
+      /What happened/,
+    );
+    await expect(page.getByRole("checkbox", { name: "Attach technical details" })).toBeChecked();
+    await page.getByRole("button", { name: "Show what's sent" }).click();
+    await expect(detail(page, "path")).toHaveText("/compare-cities");
+    await expect(detail(page, "language")).toHaveText("en");
+    await expect(detail(page, "viewport")).toHaveText(/^\d+×\d+$/);
+    await page.getByText("Include the full page address").click();
+    await expect(detail(page, "path")).toHaveText("/compare-cities?a=1");
+    await page.getByLabel("Message", { exact: true }).fill(MESSAGE);
+    await sendButton(page).click();
+    await expect(page.getByRole("status")).toContainText("Thanks");
+    expect(requests[0]?.postDataJSON().details).toMatchObject({ path: "/compare-cities?a=1" });
+  });
+
+  test("ignores a from that isn't a relative path", async ({ page }) => {
+    await page.goto(`${FORM_URL}?type=bug&from=${encodeURIComponent("https://evil.test/x")}`);
+    await expect(page.locator("[data-technical-details]")).toBeAttached();
+    await expect(detail(page, "path")).toHaveCount(0);
+  });
+
+  test("checks the fields before sending, and keeps the text when sending fails", async ({
+    page,
+  }) => {
+    const requests = await answerFeedback(page, 502);
+    await page.goto(FORM_URL);
+    await page.getByLabel("Message", { exact: true }).fill("short");
+    await page.getByLabel(/^Email/).fill("nope");
+    await sendButton(page).click();
+    await expect(page.getByText("Write at least 10 characters.")).toBeVisible();
+    await expect(page.getByText("Enter a valid email address")).toBeVisible();
+    expect(requests).toHaveLength(0);
+    await page.getByLabel("Message", { exact: true }).fill(MESSAGE);
+    await page.getByLabel(/^Email/).fill("");
+    await sendButton(page).click();
+    await expect(page.locator("main").getByRole("alert")).toHaveText(
+      "Your message couldn't be sent. Please try again.",
+    );
+    await expect(page.getByLabel("Message", { exact: true })).toHaveValue(MESSAGE);
+    await expect(page.getByRole("button", { name: "Try again" })).toBeEnabled();
+  });
+
+  test("on a phone: one column, no sideways scroll", async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto(`${FORM_URL}?type=bug`);
+    const message = await page.getByLabel("Message", { exact: true }).boundingBox();
+    const group = await typeGroup(page).boundingBox();
+    expect(message!.width).toBeGreaterThan(PHONE.width - 48);
+    expect(group!.x + group!.width).toBeLessThanOrEqual(PHONE.width);
+    expect(
+      await page.locator("main").evaluate((main) => main.scrollWidth <= main.clientWidth),
+    ).toBe(true);
+  });
+});
+
+test.describe("the type and the technical details", () => {
+  test("a connected group: a check on the selected segment and its description under it", async ({
+    page,
+  }) => {
+    await page.goto(FORM_URL);
+    await expect(typeGroup(page).getByRole("radio")).toHaveCount(3);
+    await expect(typeButton(page, "Feedback")).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByText("What you think of it.")).toBeVisible();
+    await typeButton(page, "Suggestion").click();
+    await expect(typeButton(page, "Suggestion").locator("[data-selected-icon]")).toHaveCount(1);
+    await expect(typeButton(page, "Feedback").locator("[data-selected-icon]")).toHaveCount(0);
+    await expect(page.getByText("An idea or a missing feature.")).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await expect(typeButton(page, "Bug report")).toHaveAttribute("aria-checked", "true");
+    await expect(typeButton(page, "Bug report")).toBeFocused();
+    await expect(page.getByText("Something doesn't work.")).toBeVisible();
+  });
+
+  test("the details stay shut until Show what's sent, then Hide shuts them", async ({ page }) => {
+    await page.goto(`${FORM_URL}?type=bug`);
+    const show = page.getByRole("button", { name: "Show what's sent" });
+    await expect(show).toHaveAttribute("aria-expanded", "false");
+    await expectDetailsShut(page);
+    await expect(detail(page, "path")).toHaveCount(0);
+    await show.click();
+    await expect(detailsRegion(page)).not.toHaveAttribute("inert");
+    await expect
+      .poll(async () => (await detailsRegion(page).boundingBox())!.height)
+      .toBeGreaterThan(100);
+    await expect(detail(page, "browserAndOs")).toHaveText(/, /);
+    const hide = page.getByRole("button", { name: "Hide" });
+    await expect(hide).toHaveAttribute("aria-expanded", "true");
+    await hide.click();
+    await expectDetailsShut(page);
+    await page.getByText("Attach technical details").click();
+    await expect(page.getByRole("button", { name: "Show what's sent" })).toHaveCount(0);
+  });
+});
+
+const DESKTOP = { width: 1280, height: 900 };
+const footer = (page: Page) => page.getByRole("contentinfo");
+test.describe("the feedback page in the About layout", () => {
+  test("at 1280 px the form fills the content column, centred under the title, segments in one row", async ({
+    page,
+  }) => {
+    await page.setViewportSize(DESKTOP);
+    await page.goto(FORM_URL);
+    const title = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+    const form = (await page.locator("main form").boundingBox())!;
+    const row = (await footer(page).boundingBox())!;
+    expect(Math.abs(form.x - row.x)).toBeLessThanOrEqual(2);
+    expect(Math.abs(form.x + form.width - (row.x + row.width))).toBeLessThanOrEqual(2);
+    expect(Math.abs(form.x + form.width / 2 - (title.x + title.width / 2))).toBeLessThanOrEqual(3);
+    const group = (await typeGroup(page).boundingBox())!;
+    expect(Math.abs(group.width - form.width)).toBeLessThanOrEqual(1);
+    const segments = await typeGroup(page).getByRole("radio").all();
+    const boxes = await Promise.all(
+      segments.map(async (segment) => (await segment.boundingBox())!),
+    );
+    expect(boxes).toHaveLength(3);
+    expect(new Set(boxes.map((box) => Math.round(box.y))).size).toBe(1);
+    expect(
+      Math.max(...boxes.map((b) => b.width)) - Math.min(...boxes.map((b) => b.width)),
+    ).toBeLessThanOrEqual(1);
+    const send = (await sendButton(page).boundingBox())!;
+    expect(Math.abs(send.width - form.width)).toBeLessThanOrEqual(1);
+  });
+
+  test("at 390 px the segments stay in one row without overflow and Send is full width", async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto(FORM_URL);
+    const form = (await page.locator("main form").boundingBox())!;
+    const segments = typeGroup(page).getByRole("radio");
+    const boxes = await Promise.all(
+      (await segments.all()).map(async (segment) => (await segment.boundingBox())!),
+    );
+    expect(new Set(boxes.map((box) => Math.round(box.y))).size).toBe(1);
+    expect(boxes.at(-1)!.x + boxes.at(-1)!.width).toBeLessThanOrEqual(form.x + form.width + 1);
+    expect(
+      await segments.evaluateAll((all) =>
+        all.every((segment) => segment.scrollWidth <= segment.clientWidth),
+      ),
+    ).toBe(true);
+    const send = (await sendButton(page).boundingBox())!;
+    expect(Math.abs(send.width - form.width)).toBeLessThanOrEqual(1);
+  });
+
+  test("the note sits under Send, with the GitHub link only for a bug report", async ({ page }) => {
+    await page.goto(FORM_URL);
+    const note = page.locator("[data-feedback-note]");
+    await expect(note).toContainText("Sent to the Climatica team by email");
+    await expect(note.getByRole("link", { name: "Privacy" })).toBeVisible();
+    await expect(note.getByRole("link", { name: /GitHub/ })).toHaveCount(0);
+    const send = (await sendButton(page).boundingBox())!;
+    expect((await note.boundingBox())!.y).toBeGreaterThanOrEqual(send.y + send.height);
+    await typeButton(page, "Bug report").click();
+    await expect(note.getByRole("link", { name: "Open an issue on GitHub" })).toBeVisible();
+  });
+
+  test("the note is as large as the intro under the title", async ({ page }) => {
+    for (const viewport of [DESKTOP, PHONE]) {
+      await page.setViewportSize(viewport);
+      await page.goto(FORM_URL);
+      const size = (selector: string) =>
+        page.locator(selector).evaluate((element) => getComputedStyle(element).fontSize);
+      expect(await size("[data-feedback-note]")).toBe(await size("main header p"));
+    }
+  });
+});
+
+const MIN_FILL_MS = 3000;
+const USER_PAUSE_MS = 4000;
+
+async function waitForHydration(page: Page) {
+  await typeButton(page, "Suggestion").click();
+  await expect(typeButton(page, "Suggestion")).toHaveAttribute("aria-checked", "true");
+  await typeButton(page, "Feedback").click();
+}
+
+async function answerLikeTheServer(page: Page) {
+  const fillTimes: number[] = [];
+  await page.route("**/api/feedback", async (route) => {
+    const { fillTimeMs } = route.request().postDataJSON();
+    fillTimes.push(fillTimeMs);
+    await route.fulfill(
+      fillTimeMs < MIN_FILL_MS
+        ? { status: 400, json: { error: "Sent too fast" } }
+        : { status: 200, json: { ok: true } },
+    );
+  });
+  return fillTimes;
+}
+
+test.describe("sending several messages", () => {
+  test("five in a row, with Send another between them, all succeed", async ({ page }) => {
+    await page.clock.install();
+    const fillTimes = await answerLikeTheServer(page);
+    await page.goto(FORM_URL);
+    await waitForHydration(page);
+    for (const index of [1, 2, 3, 4, 5]) {
+      await page.clock.fastForward(USER_PAUSE_MS);
+      await page.getByLabel("Message", { exact: true }).fill(`Message number ${index}, pasted.`);
+      await sendButton(page).click();
+      await expect(page.getByRole("status")).toContainText("Thanks, your message was sent");
+      await page.getByRole("button", { name: "Send another" }).click();
+    }
+    expect(fillTimes).toHaveLength(5);
+    expect(fillTimes.every((time) => time >= MIN_FILL_MS)).toBe(true);
+  });
+
+  test("sent too fast: says to wait, keeps the text, and a retry goes through", async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await answerLikeTheServer(page);
+    await page.goto(FORM_URL);
+    await waitForHydration(page);
+    await page.getByLabel("Message", { exact: true }).fill(MESSAGE);
+    await sendButton(page).click();
+    await expect(page.locator("main").getByRole("alert")).toHaveText(
+      "Please wait a moment and try again.",
+    );
+    await expect(page.getByLabel("Message", { exact: true })).toHaveValue(MESSAGE);
+    await page.clock.fastForward(USER_PAUSE_MS);
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(page.getByRole("status")).toContainText("Thanks, your message was sent");
+  });
+
+  test("rate limited: says when to try again, keeps the text", async ({ page }) => {
+    await page.route("**/api/feedback", (route) =>
+      route.fulfill({
+        status: 429,
+        headers: { "Retry-After": "1800" },
+        json: { error: "Too many requests. Please slow down." },
+      }),
+    );
+    await page.goto(FORM_URL);
+    await page.getByLabel("Message", { exact: true }).fill(MESSAGE);
+    await sendButton(page).click();
+    await expect(page.locator("main").getByRole("alert")).toHaveText(
+      "Too many messages. Try again in 30 minutes.",
+    );
+    await expect(page.getByLabel("Message", { exact: true })).toHaveValue(MESSAGE);
+  });
+});

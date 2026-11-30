@@ -61,6 +61,9 @@ Config: [`playwright.config.ts`](../playwright.config.ts); `tests/e2e/*.e2e.ts`.
   can't share `.next`. Its tests answer every Google request themselves; no request leaves the
   machine. The Docker services and a real `WORLDCLIM_API_KEY` are needed: tests load real data
   through the proxy.
+- The main server gets `SMTP_HOST=localhost`, `SMTP_PORT=1025`, so the feedback form shows;
+  `feedback.e2e.ts` answers its `POST /api/feedback` itself (`page.route`): no mail is sent, and
+  Mailpit isn't needed. A reused dev server needs `SMTP_HOST` in `.env` (as in `.example.env`).
 - **Real gtag.js (opt-in):** the tests tagged `@real-gtag` load gtag.js from Google and capture
   every hit it would send: one page view per path, no query string, hash or place, English page
   names in German too. `npm run test:e2e:analytics` runs them (`E2E_REAL_GTAG=1`); the default

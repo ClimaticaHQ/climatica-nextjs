@@ -42,5 +42,6 @@ export const GA_PAGE_TITLES: Readonly<Record<string, string>> = {
   [ROUTES.ABOUT]: "About",
   [ROUTES.ABOUT_GUIDE]: "User guide",
   [ROUTES.ABOUT_DATA]: "Data & methods",
+  [ROUTES.ABOUT_FEEDBACK]: "Feedback",
   [ROUTES.SETTINGS]: "Settings",
 };

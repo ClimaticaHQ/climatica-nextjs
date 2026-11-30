@@ -18,6 +18,9 @@ const ANALYTICS_TEST_FILE = "analytics.e2e.ts";
 // * the dev servers started here run without Turbopack's file cache (next.config.ts)
 const E2E_DEV_ENV = { NEXT_DEV_FILE_CACHE: "off" };
 
+// * the feedback form shows only with a mail server; the tests answer its POST themselves
+const E2E_MAIL_ENV = { SMTP_HOST: "localhost", SMTP_PORT: "1025", FEEDBACK_RATE_LIMIT: "100" };
+
 // * npm run test:e2e:analytics: the opt-in real-gtag group, on the analytics server only
 const isRealGtagOnly = Boolean(process.env["E2E_REAL_GTAG"]);
 const MAIN_SERVER = {
@@ -26,7 +29,7 @@ const MAIN_SERVER = {
   reuseExistingServer: !process.env["CI"] && !isProd,
   timeout: isProd ? PROD_SERVER_TIMEOUT_MS : DEV_SERVER_TIMEOUT_MS,
   // * empty, not unset: an empty value wins over .env.production's ID in a production build
-  env: { PORT, NEXT_PUBLIC_GA_ID: "", ...E2E_DEV_ENV },
+  env: { PORT, NEXT_PUBLIC_GA_ID: "", ...E2E_MAIL_ENV, ...E2E_DEV_ENV },
 };
 
 export default defineConfig({

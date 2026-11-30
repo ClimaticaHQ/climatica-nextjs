@@ -464,6 +464,7 @@
       "about": "À propos",
       "guide": "Guide d'utilisation",
       "data": "Données et méthodes",
+      "feedback": "Avis",
       "contents": "Sommaire",
       "breadcrumb": "Vous êtes ici"
     },
@@ -479,6 +480,10 @@
       "data": {
         "title": "Données et méthodes",
         "description": "D'où viennent les valeurs, ce qu'elles décrivent et comment les indicateurs sont calculés."
+      },
+      "feedback": {
+        "title": "Avis",
+        "description": "Dites-nous ce qui fonctionne, ce qui ne fonctionne pas ou ce que vous aimeriez voir. L'équipe lit chaque message."
       }
     },
     "sections": {
@@ -575,6 +580,7 @@
         "account": "Aucun compte n'est nécessaire, et Climatica ne vous demande pas qui vous êtes. Si vous acceptez les statistiques, Google Analytics enregistre un identifiant aléatoire dans un cookie pour distinguer les visites répétées.",
         "storage": "Vos paramètres et vos lieux récents restent dans le stockage de ce navigateur, et votre langue dans un cookie. Effacer les données du site les réinitialise.",
         "location": "« Utiliser ma position » ne demande votre position au navigateur que lorsque vous appuyez dessus, et n'envoie que les coordonnées, pour récupérer leurs données.",
+        "feedback": "Les messages envoyés avec le <feedback>formulaire d'avis</feedback> parviennent à l'équipe Climatica par e-mail et servent uniquement à répondre et à améliorer l'application.",
         "analytics": "Climatica n'utilise Google Analytics que si vous l'acceptez, pour compter les visites et voir quelles pages et fonctions sont utilisées.",
         "analyticsData": "Sont recueillis : les pages consultées, le défilement jusqu'en bas d'une page, les clics sur des liens vers d'autres sites, les recherches faites dans l'application, les interactions avec les champs de recherche, les téléchargements de fichiers, la langue que vous utilisez dans Climatica, votre position approximative d'après l'adresse IP, ainsi que le type d'appareil et de navigateur. Google traite ces données.",
         "analyticsChoice": "Refuser ne change rien au fonctionnement de Climatica. Vous pouvez modifier votre choix à tout moment dans les <settings>Paramètres</settings> ou via <cookies>Paramètres des cookies</cookies>."
@@ -728,6 +734,61 @@
     },
     "figures": {
       "source": "{place}, normale {period}, grille de {grid} :"
+    },
+    "feedback": {
+      "typeLabel": "Que souhaitez-vous envoyer ?",
+      "types": {
+        "feedback": "Avis",
+        "suggestion": "Suggestion",
+        "bug": "Bug"
+      },
+      "typeDescriptions": {
+        "feedback": "Ce que vous en pensez.",
+        "suggestion": "Une idée ou une fonction manquante.",
+        "bug": "Quelque chose ne fonctionne pas."
+      },
+      "message": "Message",
+      "placeholders": {
+        "feedback": "Qu'est-ce qui fonctionne bien pour vous, et qu'est-ce qui ne va pas ?",
+        "suggestion": "Qu'aimeriez-vous que Climatica fasse ?",
+        "bug": "Que s'est-il passé, et qu'attendiez-vous ? Les étapes pour y arriver nous aident le plus."
+      },
+      "messageErrors": {
+        "tooShort": "Écrivez au moins {min} caractères.",
+        "tooLong": "Restez sous {max} caractères.",
+        "invalid": "Vérifiez ce message."
+      },
+      "email": "E-mail",
+      "emailHint": "(facultatif, si vous souhaitez une réponse)",
+      "emailErrors": {
+        "invalid": "Saisissez une adresse e-mail valide ou laissez le champ vide."
+      },
+      "attachDetails": "Joindre les informations techniques",
+      "detailsIntro": "Envoyé avec votre message :",
+      "showDetails": "Voir ce qui est envoyé",
+      "hideDetails": "Masquer",
+      "details": {
+        "path": "Page",
+        "appVersion": "Version de l'application",
+        "language": "Langue de l'interface",
+        "browserAndOs": "Navigateur et système",
+        "viewport": "Taille de la fenêtre"
+      },
+      "fullPath": "Inclure l'adresse complète de la page",
+      "fullPathDescription": "Avec les lieux et les filtres qu'elle contient",
+      "privacy": "Envoyé par e-mail à l'équipe Climatica, utilisé uniquement pour répondre et améliorer l'application. <link>Confidentialité</link>",
+      "send": "Envoyer",
+      "sending": "Envoi…",
+      "issue": "<link>Ouvrir un ticket sur GitHub</link>",
+      "sent": "Merci, votre message a été envoyé",
+      "sendAnother": "Envoyer un autre message",
+      "error": "Votre message n'a pas pu être envoyé. Veuillez réessayer.",
+      "unavailable": "Le formulaire n'est pas disponible pour le moment. Écrivez-nous plutôt à <link>{email}</link>.",
+      "honeypot": "Laissez ce champ vide",
+      "tooFast": "Veuillez patienter un instant, puis réessayer.",
+      "rateLimited": "Trop de messages. Réessayez plus tard.",
+      "rateLimitedIn": "Trop de messages. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
+      "invalid": "Certains champs sont à corriger. Vérifiez-les et réessayez."
     }
   },
   "consent": {

@@ -188,6 +188,11 @@ export function AboutPage() {
                     {chunks}
                   </Link>
                 ),
+                feedback: (chunks) => (
+                  <Link href={ROUTES.ABOUT_FEEDBACK} className={C.LINK}>
+                    {chunks}
+                  </Link>
+                ),
                 cookies: (chunks) => (
                   <CookieSettingsButton fallback={chunks}>{chunks}</CookieSettingsButton>
                 ),

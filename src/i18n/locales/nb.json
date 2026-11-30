@@ -464,6 +464,7 @@
       "about": "Om",
       "guide": "Brukerveiledning",
       "data": "Data og metoder",
+      "feedback": "Tilbakemelding",
       "contents": "Innhold",
       "breadcrumb": "Du er her"
     },
@@ -479,6 +480,10 @@
       "data": {
         "title": "Data og metoder",
         "description": "Hvor verdiene kommer fra, hva de beskriver og hvordan indikatorene beregnes."
+      },
+      "feedback": {
+        "title": "Tilbakemelding",
+        "description": "Fortell oss hva som fungerer, hva som ikke gjør det, eller hva du ønsker deg. Teamet leser hver melding."
       }
     },
     "sections": {
@@ -575,6 +580,7 @@
         "account": "Du trenger ingen konto, og Climatica spør ikke hvem du er. Godtar du statistikk, lagrer Google Analytics en tilfeldig identifikator i en informasjonskapsel for å skille gjentatte besøk fra hverandre.",
         "storage": "Innstillingene og de siste stedene dine blir værende i denne nettleserens lagring, og språket i en informasjonskapsel. Sletter du nettstedsdataene, tilbakestilles de.",
         "location": "«Bruk min posisjon» spør nettleseren om posisjonen din bare når du trykker på den, og sender bare koordinatene, for å hente dataene deres.",
+        "feedback": "Meldinger fra <feedback>tilbakemeldingsskjemaet</feedback> går til Climatica-teamet på e-post og brukes bare til å svare og forbedre appen.",
         "analytics": "Climatica bruker Google Analytics bare hvis du godtar det, for å telle besøk og se hvilke sider og funksjoner som brukes.",
         "analyticsData": "Det registrerer sidene du ser på, rulling til bunnen av en side, klikk på lenker til andre nettsteder, søk i appen, bruk av søkefeltene, nedlastinger av filer, språket du bruker i Climatica, omtrentlig posisjon ut fra IP-adressen og typen enhet og nettleser. Google behandler disse dataene.",
         "analyticsChoice": "Avviser du, endrer det ingenting i hvordan Climatica fungerer. Du kan når som helst endre valget ditt i <settings>Innstillinger</settings> eller under <cookies>Innstillinger for informasjonskapsler</cookies>."
@@ -728,6 +734,61 @@
     },
     "figures": {
       "source": "{place}, normalperioden {period}, {grid}-rutenett:"
+    },
+    "feedback": {
+      "typeLabel": "Hva vil du sende?",
+      "types": {
+        "feedback": "Innspill",
+        "suggestion": "Forslag",
+        "bug": "Feil"
+      },
+      "typeDescriptions": {
+        "feedback": "Hva du synes om den.",
+        "suggestion": "En idé eller en funksjon som mangler.",
+        "bug": "Noe fungerer ikke."
+      },
+      "message": "Melding",
+      "placeholders": {
+        "feedback": "Hva fungerer bra for deg, og hva gjør ikke det?",
+        "suggestion": "Hva ønsker du at Climatica skal kunne?",
+        "bug": "Hva skjedde, og hva forventet du? Stegene dit hjelper mest."
+      },
+      "messageErrors": {
+        "tooShort": "Skriv minst {min} tegn.",
+        "tooLong": "Hold deg under {max} tegn.",
+        "invalid": "Sjekk denne meldingen."
+      },
+      "email": "E-post",
+      "emailHint": "(valgfritt, hvis du vil ha svar)",
+      "emailErrors": {
+        "invalid": "Skriv inn en gyldig e-postadresse, eller la feltet stå tomt."
+      },
+      "attachDetails": "Legg ved tekniske detaljer",
+      "detailsIntro": "Sendes med meldingen din:",
+      "showDetails": "Vis hva som sendes",
+      "hideDetails": "Skjul",
+      "details": {
+        "path": "Side",
+        "appVersion": "Appversjon",
+        "language": "Grensesnittspråk",
+        "browserAndOs": "Nettleser og operativsystem",
+        "viewport": "Vindusstørrelse"
+      },
+      "fullPath": "Ta med hele sideadressen",
+      "fullPathDescription": "Med stedene og filtrene i den",
+      "privacy": "Sendes på e-post til Climatica-teamet og brukes bare til å svare og forbedre appen. <link>Personvern</link>",
+      "send": "Send",
+      "sending": "Sender…",
+      "issue": "<link>Opprett en sak på GitHub</link>",
+      "sent": "Takk, meldingen din er sendt",
+      "sendAnother": "Send en til",
+      "error": "Meldingen kunne ikke sendes. Prøv igjen.",
+      "unavailable": "Skjemaet er ikke tilgjengelig nå. Skriv til oss på <link>{email}</link> i stedet.",
+      "honeypot": "La dette feltet stå tomt",
+      "tooFast": "Vent litt og prøv igjen.",
+      "rateLimited": "For mange meldinger. Prøv igjen senere.",
+      "rateLimitedIn": "For mange meldinger. Prøv igjen om {minutes, plural, one {# minutt} other {# minutter}}.",
+      "invalid": "Noen felt må rettes. Sjekk dem og prøv igjen."
     }
   },
   "consent": {

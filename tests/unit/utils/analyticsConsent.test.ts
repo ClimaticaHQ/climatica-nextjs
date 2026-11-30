@@ -139,6 +139,7 @@ describe("the page title sent to Google", () => {
     ["/about", "About"],
     ["/about/guide", "User guide"],
     ["/about/data", "Data & methods"],
+    ["/about/feedback", "Feedback"],
     ["/settings", "Settings"],
     ["/nowhere", "Climatica"],
   ])("%s → %s", (pathname, title) => {

@@ -464,6 +464,7 @@
       "about": "Über",
       "guide": "Benutzerhandbuch",
       "data": "Daten & Methoden",
+      "feedback": "Feedback",
       "contents": "Inhalt",
       "breadcrumb": "Sie sind hier"
     },
@@ -479,6 +480,10 @@
       "data": {
         "title": "Daten & Methoden",
         "description": "Woher die Werte stammen, was sie beschreiben und wie die Indikatoren berechnet werden."
+      },
+      "feedback": {
+        "title": "Feedback",
+        "description": "Sagen Sie uns, was funktioniert, was nicht und was Sie sich wünschen. Jede Nachricht wird vom Team gelesen."
       }
     },
     "sections": {
@@ -575,6 +580,7 @@
         "account": "Sie brauchen kein Konto, und Climatica fragt nicht, wer Sie sind. Wenn Sie der Analyse zustimmen, speichert Google Analytics eine zufällige Kennung in einem Cookie, um wiederholte Besuche zu unterscheiden.",
         "storage": "Ihre Einstellungen und letzten Orte bleiben im Speicher dieses Browsers, Ihre Sprache in einem Cookie. Wenn Sie die Websitedaten löschen, werden sie zurückgesetzt.",
         "location": "„Meinen Standort verwenden“ fragt Ihren Browser nur dann nach Ihrer Position, wenn Sie darauf tippen, und sendet nur die Koordinaten, um ihre Daten abzurufen.",
+        "feedback": "Nachrichten aus dem <feedback>Feedback-Formular</feedback> gehen per E-Mail an das Climatica-Team und werden nur genutzt, um zu antworten und die App zu verbessern.",
         "analytics": "Climatica nutzt Google Analytics nur, wenn Sie zustimmen, um Besuche zu zählen und zu sehen, welche Seiten und Funktionen genutzt werden.",
         "analyticsData": "Erfasst werden die aufgerufenen Seiten, das Scrollen bis zum Seitenende, Klicks auf Links zu anderen Websites, Suchen in der App, Interaktionen mit den Suchfeldern, Dateidownloads, die Sprache, die Sie in Climatica verwenden, Ihr ungefährer Standort anhand der IP-Adresse sowie Geräte- und Browsertyp. Google verarbeitet diese Daten.",
         "analyticsChoice": "Wenn Sie ablehnen, ändert sich nichts an der Funktionsweise von Climatica. Sie können Ihre Wahl jederzeit in den <settings>Einstellungen</settings> oder über <cookies>Cookie-Einstellungen</cookies> ändern."
@@ -728,6 +734,61 @@
     },
     "figures": {
       "source": "{place}, Normalperiode {period}, Raster {grid}:"
+    },
+    "feedback": {
+      "typeLabel": "Was möchten Sie senden?",
+      "types": {
+        "feedback": "Feedback",
+        "suggestion": "Vorschlag",
+        "bug": "Fehler"
+      },
+      "typeDescriptions": {
+        "feedback": "Was Sie davon halten.",
+        "suggestion": "Eine Idee oder eine fehlende Funktion.",
+        "bug": "Etwas funktioniert nicht."
+      },
+      "message": "Nachricht",
+      "placeholders": {
+        "feedback": "Was funktioniert gut für Sie, und was nicht?",
+        "suggestion": "Was soll Climatica können?",
+        "bug": "Was ist passiert, und was haben Sie erwartet? Die Schritte dorthin helfen am meisten."
+      },
+      "messageErrors": {
+        "tooShort": "Schreiben Sie mindestens {min} Zeichen.",
+        "tooLong": "Bitte bleiben Sie unter {max} Zeichen.",
+        "invalid": "Bitte prüfen Sie diese Nachricht."
+      },
+      "email": "E-Mail",
+      "emailHint": "(optional, falls Sie eine Antwort möchten)",
+      "emailErrors": {
+        "invalid": "Geben Sie eine gültige E-Mail-Adresse ein oder lassen Sie das Feld leer."
+      },
+      "attachDetails": "Technische Angaben anhängen",
+      "detailsIntro": "Wird mit Ihrer Nachricht gesendet:",
+      "showDetails": "Anzeigen, was gesendet wird",
+      "hideDetails": "Ausblenden",
+      "details": {
+        "path": "Seite",
+        "appVersion": "App-Version",
+        "language": "Sprache der Oberfläche",
+        "browserAndOs": "Browser und Betriebssystem",
+        "viewport": "Fenstergröße"
+      },
+      "fullPath": "Vollständige Seitenadresse mitsenden",
+      "fullPathDescription": "Mit den Orten und Filtern darin",
+      "privacy": "Geht per E-Mail an das Climatica-Team und dient nur dazu, zu antworten und die App zu verbessern. <link>Datenschutz</link>",
+      "send": "Senden",
+      "sending": "Wird gesendet…",
+      "issue": "<link>Issue auf GitHub eröffnen</link>",
+      "sent": "Danke, Ihre Nachricht wurde gesendet",
+      "sendAnother": "Weitere senden",
+      "error": "Ihre Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
+      "unavailable": "Das Formular ist gerade nicht verfügbar. Schreiben Sie uns stattdessen an <link>{email}</link>.",
+      "honeypot": "Dieses Feld leer lassen",
+      "tooFast": "Bitte warten Sie einen Moment und versuchen Sie es erneut.",
+      "rateLimited": "Zu viele Nachrichten. Versuchen Sie es später erneut.",
+      "rateLimitedIn": "Zu viele Nachrichten. Versuchen Sie es in {minutes, plural, one {# Minute} other {# Minuten}} erneut.",
+      "invalid": "Einige Felder müssen korrigiert werden. Prüfen Sie sie und versuchen Sie es erneut."
     }
   },
   "consent": {

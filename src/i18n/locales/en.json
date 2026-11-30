@@ -464,6 +464,7 @@
       "about": "About",
       "guide": "User guide",
       "data": "Data & methods",
+      "feedback": "Feedback",
       "contents": "Contents",
       "breadcrumb": "You are here"
     },
@@ -479,6 +480,10 @@
       "data": {
         "title": "Data & methods",
         "description": "Where the values come from, what they describe and how the indicators are computed."
+      },
+      "feedback": {
+        "title": "Feedback",
+        "description": "Tell us what works, what doesn't, or what you'd like to see. Every message is read by the team."
       }
     },
     "sections": {
@@ -575,6 +580,7 @@
         "account": "No account is needed, and Climatica doesn't ask who you are. If you accept analytics, Google Analytics stores a random identifier in a cookie to tell repeat visits apart.",
         "storage": "Your settings and recent places stay in this browser's storage, and your language in a cookie. Clearing the site's data resets them.",
         "location": "“Use my location” asks your browser for your position only when you press it, and sends only the coordinates, to fetch their data.",
+        "feedback": "Messages sent with the <feedback>feedback form</feedback> go to the Climatica team by email and are used only to answer and improve the app.",
         "analytics": "Climatica uses Google Analytics only if you accept, to count visits and see which pages and features are used.",
         "analyticsData": "It collects the pages you view, scrolling to the end of a page, clicks on links to other sites, searches made in the app, interactions with the search fields, file downloads, the language you use in Climatica, your approximate location from your IP address, and your device and browser type. Google processes these data.",
         "analyticsChoice": "Rejecting changes nothing in how Climatica works. You can change your choice at any time in <settings>Settings</settings> or with <cookies>Cookie settings</cookies>."
@@ -728,6 +734,61 @@
     },
     "figures": {
       "source": "{place}, {period} normal, {grid} grid:"
+    },
+    "feedback": {
+      "typeLabel": "What would you like to send?",
+      "types": {
+        "feedback": "Feedback",
+        "suggestion": "Suggestion",
+        "bug": "Bug report"
+      },
+      "typeDescriptions": {
+        "feedback": "What you think of it.",
+        "suggestion": "An idea or a missing feature.",
+        "bug": "Something doesn't work."
+      },
+      "message": "Message",
+      "placeholders": {
+        "feedback": "What works well for you, and what doesn't?",
+        "suggestion": "What would you like Climatica to do?",
+        "bug": "What happened, and what did you expect? The steps that lead to it help most."
+      },
+      "messageErrors": {
+        "tooShort": "Write at least {min} characters.",
+        "tooLong": "Keep it under {max} characters.",
+        "invalid": "Check this message."
+      },
+      "email": "Email",
+      "emailHint": "(optional, if you want a reply)",
+      "emailErrors": {
+        "invalid": "Enter a valid email address, or leave the field empty."
+      },
+      "attachDetails": "Attach technical details",
+      "detailsIntro": "Sent with your message:",
+      "showDetails": "Show what's sent",
+      "hideDetails": "Hide",
+      "details": {
+        "path": "Page",
+        "appVersion": "App version",
+        "language": "Interface language",
+        "browserAndOs": "Browser and OS",
+        "viewport": "Window size"
+      },
+      "fullPath": "Include the full page address",
+      "fullPathDescription": "With the places and filters in it",
+      "privacy": "Sent to the Climatica team by email, used only to reply and improve the app. <link>Privacy</link>",
+      "send": "Send",
+      "sending": "Sending…",
+      "issue": "<link>Open an issue on GitHub</link>",
+      "sent": "Thanks, your message was sent",
+      "sendAnother": "Send another",
+      "error": "Your message couldn't be sent. Please try again.",
+      "unavailable": "The form isn't available right now. Write to us at <link>{email}</link> instead.",
+      "honeypot": "Leave this field empty",
+      "tooFast": "Please wait a moment and try again.",
+      "rateLimited": "Too many messages. Try again later.",
+      "rateLimitedIn": "Too many messages. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+      "invalid": "Some fields need attention. Check them and try again."
     }
   },
   "consent": {
