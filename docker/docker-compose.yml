@@ -34,6 +34,15 @@ services:
       timeout: 5s
       retries: 5
 
+  # * development only: catches the feedback form's mail (docker compose --profile dev up -d)
+  mailpit:
+    image: axllent/mailpit:v1.33.1
+    container_name: climatica-mailpit
+    profiles: ["dev"]
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
 volumes:
   solr_data:
   redis_data:
