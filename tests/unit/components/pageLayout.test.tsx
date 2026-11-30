@@ -6,7 +6,12 @@ import type { TDataState } from "@/types";
 import { cleanup, render, screen } from "@testing-library/react";
 import { AxiosError, AxiosHeaders } from "axios";
 import { NextIntlClientProvider } from "next-intl";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/climate-statistics",
+  useSearchParams: () => new URLSearchParams("city=Soria"),
+}));
 
 afterEach(cleanup);
 
@@ -78,7 +83,6 @@ describe("PageLayout", () => {
         />
       </NextIntlClientProvider>,
     );
-    // * no child draws anything: the frame isn't laid out (its :has rule), so no gap remains
     const results = screen.getByTestId("page-results");
     expect(results.matches(":has(> :not(:empty))")).toBe(false);
     expect(results.className).toContain("has-[>:not(:empty)]:flex");

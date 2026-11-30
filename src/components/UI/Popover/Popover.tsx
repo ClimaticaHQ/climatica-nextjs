@@ -1,4 +1,5 @@
 import { usePopover } from "@/hooks/ui/usePopover";
+import type { MouseEvent } from "react";
 import { EPopoverVariant } from "@/enums";
 import {
   POPOVER_BUTTON_CLASSES,
@@ -7,17 +8,16 @@ import {
 } from "./Popover.constant";
 import type { TPopoverProps } from "./Popover.type";
 
-/**
- * A button that shows a small panel below it, right-aligned. Escape or a press outside closes
- * it; Escape puts focus back on the button.
- */
 export function Popover({
   trigger,
   label,
   variant = EPopoverVariant.DEFAULT,
   children,
 }: TPopoverProps) {
-  const { isOpen, toggle, rootRef, buttonRef, panelId } = usePopover();
+  const { isOpen, toggle, close, rootRef, buttonRef, panelId } = usePopover();
+  const handlePanelClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (event.target instanceof Element && event.target.closest("a[href]")) close();
+  };
 
   return (
     <div ref={rootRef} className={POPOVER_ROOT_CLASSES[variant]}>
@@ -38,6 +38,7 @@ export function Popover({
         aria-label={label}
         tabIndex={-1}
         hidden={!isOpen}
+        onClick={handlePanelClick}
         className={C.PANEL}
       >
         {children}

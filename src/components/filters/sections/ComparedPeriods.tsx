@@ -10,7 +10,6 @@ import {
   ARRIVAL_FLASH_ATTRIBUTE,
   DATASETS,
   FILTER_WEATHER_PERIODS_LIMITS,
-  LG_MEDIA_QUERY,
   WEATHER_MAX_YEAR,
   WEATHER_MIN_YEAR,
 } from "@/constants";
@@ -27,7 +26,6 @@ import { useFilterNavigation } from "@/hooks/filters/useFilterNavigation";
 import { useFilters } from "@/hooks/filters/useFilters";
 import { useComparedYears } from "@/hooks/filters/useComparedYears";
 import { useArrivalFlash } from "@/hooks/ui/useArrivalFlash";
-import { useMediaQuery } from "@/hooks/ui/useMediaQuery";
 import type { TClimatePeriod } from "@/constants";
 import type { TFilterChangeHandler, TPair } from "@/types";
 import {
@@ -42,6 +40,7 @@ import { useId, useState } from "react";
 import { FilterNote, FilterSection } from "../FilterSection";
 import {
   COMPARED_PERIODS_CLASSES as C,
+  COMPARED_PERIODS_TEST_ID_PREFIX as TEST_ID_PREFIX,
   PERIOD_PAIR_SIDES,
   YEAR_BADGE_TONE,
 } from "../filters.constant";
@@ -52,16 +51,10 @@ import type {
 } from "../filters.type";
 import { YearInput } from "../YearInput";
 
-/**
- * Compare Periods' own selectors on the page, below lg; every change applies at once. From lg
- * the sidebar has the same section, as part of its draft.
- */
 export function ComparedPeriods() {
   const filters = useFilters();
   const { applyFilters, updateFilters } = useFilterNavigation();
   const availablePeriods = useCityClimatePeriods();
-  const isDesktop = useMediaQuery(LG_MEDIA_QUERY);
-  if (isDesktop) return null;
 
   const handleChange: TFilterChangeHandler = (key, value) =>
     applyFilters(setFilterValue(filters, key, value), EFilterApplyMode.QUICK);
@@ -79,7 +72,6 @@ export function ComparedPeriods() {
   );
 }
 
-/** The two climate periods, or — with Weather — the compared years. */
 export function ComparedPeriodsSection({
   values,
   availablePeriods,
@@ -99,12 +91,18 @@ export function ComparedPeriodsSection({
       availablePeriods={availablePeriods}
       onChange={onChangeMany}
       isCompact={!isOnPage}
+      testIdPrefix={isOnPage ? TEST_ID_PREFIX.PAGE : TEST_ID_PREFIX.SIDEBAR}
     />
   );
 }
 
-/** Period A and Period B, a swap button by B's label; a side never offers the other's period. */
-function PeriodPair({ periods, availablePeriods, onChange, isCompact }: TPeriodPairProps) {
+function PeriodPair({
+  periods,
+  availablePeriods,
+  onChange,
+  isCompact,
+  testIdPrefix,
+}: TPeriodPairProps) {
   const t = useTranslations();
   const labelId = useId();
   const pair: TPair<TClimatePeriod> = [periods.climatePeriodA, periods.climatePeriodB];
@@ -133,8 +131,8 @@ function PeriodPair({ periods, availablePeriods, onChange, isCompact }: TPeriodP
         ariaLabelledBy={`${labelId}-${side}`}
         isStretched
         className="w-full"
-        data-testid={`${testId}-select`}
-        optionTestIdPrefix={`${testId}-option`}
+        data-testid={`${testIdPrefix}-${testId}-select`}
+        optionTestIdPrefix={`${testIdPrefix}-${testId}-option`}
       />
     </div>
   ));
@@ -155,12 +153,10 @@ function PeriodPair({ periods, availablePeriods, onChange, isCompact }: TPeriodP
   );
 }
 
-/** The compared weather years, kept within FILTER_WEATHER_PERIODS_LIMITS. */
 function YearsEditor({ value, onChange, isCompact }: TYearsEditorProps) {
   const t = useTranslations();
   const [year, setYear] = useState<number | undefined>(undefined);
   const [errorKey, setErrorKey] = useState<string | null>(null);
-  // * in the page's order, each year its own marker; one just added flashes where it landed
   const compared = useComparedYears(value);
   const arrivalRef = useArrivalFlash<HTMLDivElement>(compared.years.map(String));
   const isFull = value.length >= FILTER_WEATHER_PERIODS_LIMITS.MAX;

@@ -1,24 +1,26 @@
-import type { ReactNode } from "react";
+import type { ESegmentedSize, ESegmentedVariant } from "@/enums";
+import type { CSSProperties, ReactNode } from "react";
 
 export type TSegmentedOption<TValue extends string> = {
   value: TValue;
-  /** visible from Tailwind's `sm` up; below it the option shows only its icon */
   label: string;
   icon: ReactNode;
+  description?: string | undefined;
 };
 
 export type TSegmentedControlProps<TValue extends string> = {
-  /** accessible name of the whole group */
   label: string;
   options: readonly TSegmentedOption<TValue>[];
   value: TValue;
   onChange: (value: TValue) => void;
-  /** every option inert and dimmed — e.g. a setting that depends on another one that's off */
   isDisabled?: boolean | undefined;
+  isFlat?: boolean | undefined;
+  isIconOnlyBelowSm?: boolean | undefined;
+  isLabelTruncated?: boolean | undefined;
+  size?: ESegmentedSize | undefined;
+  ariaDescribedBy?: string | undefined;
+  variant?: ESegmentedVariant | undefined;
+  labelledBy?: string | undefined;
 };
 
-/** The active pill's box inside the track, in px. */
-export type TIndicatorRect = {
-  left: number;
-  width: number;
-};
+export type TSegmentedRoomStyle = CSSProperties & Record<"--segmented-room", string>;

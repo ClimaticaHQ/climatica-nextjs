@@ -1,8 +1,9 @@
 import { Card } from "@/components/Card";
 import { MartonneBadge } from "@/components/MartonneBadge";
-import { VALUE_DIGITS } from "@/constants";
-import { ECardPadding, ECardSize } from "@/enums";
-import { useFormatNumber } from "@/hooks/ui/useFormatNumber";
+import { EBadgeSize, ECardPadding, ECardSize, EDisplayMetric, EStatsBarItem } from "@/enums";
+import { PENDING_MARTONNE_CLASS } from "@/constants";
+import { Badge } from "@/components/UI/Badge";
+import { useDisplayFormat } from "@/hooks/ui/useDisplayFormat";
 import { buildMartonneTooltip, getMartonneBadge } from "@/utils";
 import { useTranslations } from "next-intl";
 import {
@@ -12,8 +13,8 @@ import {
 } from "./ClimateStatsBar.constant";
 import type { TClimateStatsBarProps } from "./ClimateStatsBar.type";
 import { StatCell } from "@/components/UI/StatCell";
+import { TEXT_PLACEHOLDER_WIDTHS, TextPlaceholder } from "@/components/UI/TextPlaceholder";
 
-/** One place's annual stats: under each chart, and the heat map's regional profile. */
 export function ClimateStatsBar({
   meanTemp,
   annualPrecip,
@@ -21,12 +22,14 @@ export function ClimateStatsBar({
   altitude,
   martonneIndex,
   martonneYear,
+  markers = {},
+  isPending = false,
 }: TClimateStatsBarProps) {
   const t = useTranslations();
-  const formatNumber = useFormatNumber();
-  const showAltitude = altitude !== undefined;
-  const badge = martonneIndex !== null ? getMartonneBadge(martonneIndex) : null;
-  // * a single weather year: the index describes that year alone, and says so
+  const { formatValue } = useDisplayFormat();
+  const showAltitude = altitude !== undefined || isPending;
+  const badge = martonneIndex !== null && !isPending ? getMartonneBadge(martonneIndex) : null;
+  const pending = <TextPlaceholder widthClass={TEXT_PLACEHOLDER_WIDTHS.STAT} />;
   const martonneLabels =
     martonneYear === undefined
       ? {
@@ -39,7 +42,6 @@ export function ClimateStatsBar({
           fullLabel: t("chart.martonneYear", { year: martonneYear }),
           title: buildMartonneTooltip(t("chart.martonneTooltipYear", { year: martonneYear }), t),
         };
-  // * every cell reserves the meta row (Martonne class), so the values line up
   const cell = { hasMetaRow: true, cellClassName: STATS_BAR_STYLE.cell };
 
   return (
@@ -54,29 +56,68 @@ export function ClimateStatsBar({
       >
         <StatCell
           {...cell}
+          marker={markers[EStatsBarItem.MEAN_TEMP]}
           label={t("chart.meanTemp")}
-          value={t("units.celsiusValue", {
-            value: formatNumber(meanTemp, { digits: VALUE_DIGITS.TEMP }),
-          })}
+          value={
+            isPending
+              ? pending
+              : t("units.celsiusValue", {
+                  value: formatValue(meanTemp, { metric: EDisplayMetric.TEMPERATURE }),
+                })
+          }
         />
         <StatCell
           {...cell}
+          marker={markers[EStatsBarItem.ANNUAL_PRECIP]}
           label={t("chart.annualPrec")}
-          value={t("units.mmValue", { value: formatNumber(annualPrecip) })}
+          value={
+            isPending
+              ? pending
+              : t("units.mmValue", {
+                  value: formatValue(annualPrecip, { metric: EDisplayMetric.PRECIPITATION }),
+                })
+          }
         />
-        <StatCell {...cell} label={t("chart.aridMonths")} value={String(aridMonths)} />
+        <StatCell
+          {...cell}
+          marker={markers[EStatsBarItem.ARID_MONTHS]}
+          label={t("chart.aridMonths")}
+          value={
+            isPending ? pending : formatValue(aridMonths, { metric: EDisplayMetric.MONTH_COUNT })
+          }
+        />
         {showAltitude && (
           <StatCell
             {...cell}
+            marker={markers[EStatsBarItem.ALTITUDE]}
             label={t("chart.altitude")}
-            value={t("units.metersValue", { value: formatNumber(altitude) })}
+            value={
+              isPending
+                ? pending
+                : t("units.metersValue", {
+                    value: formatValue(altitude, { metric: EDisplayMetric.ELEVATION }),
+                  })
+            }
           />
         )}
         <StatCell
           {...cell}
+          marker={markers[EStatsBarItem.MARTONNE]}
           {...martonneLabels}
-          meta={badge && <MartonneBadge badge={badge} />}
-          value={formatNumber(martonneIndex, { digits: VALUE_DIGITS.MARTONNE })}
+          meta={
+            badge ? (
+              <MartonneBadge badge={badge} />
+            ) : (
+              isPending && (
+                <Badge tone={PENDING_MARTONNE_CLASS.tone} size={EBadgeSize.SM} isPending>
+                  {t(PENDING_MARTONNE_CLASS.labelKey)}
+                </Badge>
+              )
+            )
+          }
+          value={
+            isPending ? pending : formatValue(martonneIndex, { metric: EDisplayMetric.MARTONNE })
+          }
         />
       </div>
     </Card>

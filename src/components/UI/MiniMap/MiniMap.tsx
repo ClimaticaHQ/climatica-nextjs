@@ -2,16 +2,20 @@
 
 import type { Map as LMap, Marker as LMarker } from "leaflet";
 import { Card } from "@/components/Card";
-import { ECardPadding } from "@/enums";
+import { SegmentedControl } from "@/components/SegmentedControl";
+import { MAP_TILE_CONFIG } from "@/constants";
+import { ECardPadding, ESegmentedSize } from "@/enums";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { OptionMarker } from "@/components/UI/Dropdown/OptionMarker";
-import { MINI_MAP_TOGGLE_CLASSES as T } from "./MiniMap.constant";
+import { MINI_MAP_TOGGLE_BAR_CLASS } from "./MiniMap.constant";
 import type { TMiniMapLocation, TMiniMapProps } from "./MiniMap.type";
 import { getMiniMapIcon } from "./MiniMap.util";
 
 export function MiniMap({ locations, activeIndex, onToggle }: TMiniMapProps) {
+  const t = useTranslations("map");
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<LMap | null>(null);
   const markersRef = useRef<LMarker[]>([]);
@@ -32,7 +36,6 @@ export function MiniMap({ locations, activeIndex, onToggle }: TMiniMapProps) {
         center: initialCenter,
         zoom: 6,
         zoomControl: false,
-        attributionControl: false,
         scrollWheelZoom: false,
         dragging: false,
         doubleClickZoom: false,
@@ -41,7 +44,10 @@ export function MiniMap({ locations, activeIndex, onToggle }: TMiniMapProps) {
         touchZoom: false,
       });
 
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
+      L.tileLayer(MAP_TILE_CONFIG.url, {
+        attribution: MAP_TILE_CONFIG.attribution,
+        referrerPolicy: MAP_TILE_CONFIG.referrerPolicy,
+      }).addTo(map);
       mapRef.current = map;
 
       setTimeout(() => map?.invalidateSize(), 0);
@@ -112,20 +118,19 @@ export function MiniMap({ locations, activeIndex, onToggle }: TMiniMapProps) {
     >
       <div className="flex h-full flex-col">
         {showToggle && (
-          <div className="shrink-0 flex justify-center border-b border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-1.5">
-            <div className="flex rounded-full border border-[var(--color-border)] bg-[var(--color-surface-secondary)] p-0.5">
-              {locations.map((loc, i) => (
-                <button
-                  key={loc.label}
-                  type="button"
-                  onClick={() => onToggle?.(i)}
-                  className={`${T.BUTTON} ${activeIndex === i ? T.ACTIVE : T.IDLE}`}
-                >
-                  {loc.shape && <OptionMarker shape={loc.shape} />}
-                  {loc.label}
-                </button>
-              ))}
-            </div>
+          <div className={MINI_MAP_TOGGLE_BAR_CLASS}>
+            <SegmentedControl
+              label={t("highlightedPlace")}
+              options={locations.map((loc, i) => ({
+                value: String(i),
+                label: loc.label,
+                icon: loc.shape && <OptionMarker shape={loc.shape} />,
+              }))}
+              value={String(activeIndex ?? 0)}
+              onChange={(value) => onToggle?.(Number(value))}
+              size={ESegmentedSize.COMPACT}
+              isLabelTruncated
+            />
           </div>
         )}
 

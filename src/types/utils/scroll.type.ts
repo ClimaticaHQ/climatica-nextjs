@@ -3,8 +3,15 @@ export type TScrollOptions = {
   toBottom?: boolean;
 };
 
-/** Whether content is hidden past a horizontal scroller's start / end. */
 export type TScrollEdges = {
   isStartHidden: boolean;
   isEndHidden: boolean;
+};
+
+export type TActiveSectionArgs = {
+  tops: readonly number[];
+  scrollTop: number;
+  maxScroll: number;
+  line: number;
+  endTolerance: number;
 };

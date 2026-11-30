@@ -23,7 +23,6 @@ export class RedisClient {
             return null;
           }
 
-          // * exponential backoff, capped at 2s
           return Math.min(Math.pow(2, times) * TIME.IN_MILLISECONDS.ONE_HUNDRED_MS, 2000);
         },
         reconnectOnError(error) {
@@ -82,6 +81,14 @@ export class RedisClient {
     } catch (error: any) {
       logger.error(`[Redis] INCR error for key "${key}": ${error.message}`);
       return 0;
+    }
+  }
+
+  public static async expire(key: string, ttl: number): Promise<void> {
+    try {
+      await RedisClient.getInstance().expire(key, ttl);
+    } catch (error: any) {
+      logger.error(`[Redis] EXPIRE error for key "${key}": ${error.message}`);
     }
   }
 

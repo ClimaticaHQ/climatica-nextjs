@@ -15,10 +15,20 @@ export type TSeriesHatchPatternProps = {
 
 export type TSeriesHatchIconProps = {
   hatch: TSeriesHatch;
-  /** the bars' fill under the hatch; absent: the humid fill */
   fill?: string | undefined;
 };
 
 export type TSortArrowIconProps = {
   isDescending: boolean;
+};
+
+export type TNestedCellsIllustrationProps = {
+  ariaLabel: string;
+  coarseLabel: string;
+  fineLabel: string;
+  finePerCoarse: number;
+};
+
+export type TBurgerIconProps = {
+  isOpen: boolean;
 };

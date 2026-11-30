@@ -1,3 +1,4 @@
+import { resolveGridSize } from "@/utils/filters.util";
 import {
   COMPARE_PERIODS_SCROLL_OPTIONS,
   COMPARE_PERIODS_URL_SCHEMA,
@@ -13,7 +14,7 @@ import {
   WEATHER_MAX_YEAR,
   WEATHER_MIN_YEAR,
 } from "@/constants";
-import { ECitySlot, ECompareLayout, type ESortOrder } from "@/enums";
+import { ECitySlot, ECompareLayout, type ESortOrder, EFilterView } from "@/enums";
 import type { EWalterLiethShading } from "@/enums";
 import { useChartModel, useComparisonChartExport } from "@/hooks/charts";
 import { useMarkerSlots } from "@/hooks/charts/useMarkerSlots";
@@ -27,7 +28,7 @@ import {
 } from "@/hooks/data";
 import { useFilters } from "@/hooks/filters";
 import { usePersistedCity } from "@/hooks/persisted";
-import { useGeolocation, useUrlStateSync } from "@/hooks/ui";
+import { useGeolocation, useUrlStateSync, useInitialUrlState } from "@/hooks/ui";
 import type { TChartMode, TChartViewState, TExpandedPanel, TVisibleSeries } from "@/types";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
@@ -38,30 +39,26 @@ import { useScrollToResults } from "./useScrollToResults";
 import { useWeatherYearsChart } from "./useWeatherYearsChart";
 import { useWeatherYearsViewState } from "./useWeatherYearsViewState";
 
-/**
- * Compare Periods: one city's climate periods A and B, or — with Weather — its compared years.
- * Each dataset's series, state and features come from its own hook; the view state, the city
- * and the URL are the page's.
- */
 export function useComparePeriodsPage(): TComparePeriodsPage {
   const t = useTranslations();
-  const { city, selectCity } = usePersistedCity();
+  const { city, selectCity, renameCity } = usePersistedCity();
   const filters = useFilters();
-  const { dataset, gridSize, months, variables } = filters;
+  const { dataset, months, variables } = filters;
+  const gridSize = resolveGridSize(filters, EFilterView.COMPARE_PERIODS);
   const periods = filters.weatherPeriods;
   const isClimate = dataset === DATASETS.CLIMATE;
-  const [layout, setLayout] = useState<ECompareLayout>(DEFAULT_COMPARE_LAYOUT);
+  const initial = useInitialUrlState(COMPARE_PERIODS_URL_SCHEMA);
+  const [layout, setLayout] = useState<ECompareLayout>(initial.layout ?? DEFAULT_COMPARE_LAYOUT);
   const [wlShading, setWlShading] = useState<EWalterLiethShading>(
-    WALTER_LIETH_COMPARISON.DEFAULT_SHADING,
+    initial.wlShading ?? WALTER_LIETH_COMPARISON.DEFAULT_SHADING,
   );
-  const [chartMode, setChartMode] = useState<TChartMode>(DEFAULT_CHART_MODE);
+  const [chartMode, setChartMode] = useState<TChartMode>(initial.chartMode ?? DEFAULT_CHART_MODE);
   // * kept while overlay is shown, so going back to split restores it
-  const [expanded, setExpanded] = useState<TExpandedPanel>(null);
+  const [expanded, setExpanded] = useState<TExpandedPanel>(initial.expanded ?? null);
   const [visible, setVisible] = useState<TVisibleSeries | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   const years = useWeatherYearsViewState({ years: periods, isWeather: !isClimate, chartMode });
-  const [sortOrder, setSortOrder] = useState<ESortOrder>(DEFAULT_SORT_ORDER);
-  // * each year's marker, kept through sorting, additions and removals
+  const [sortOrder, setSortOrder] = useState<ESortOrder>(initial.sortOrder ?? DEFAULT_SORT_ORDER);
   const markers = useMarkerSlots(periods.map(String));
 
   const { pushUrlState, shareUrl } = useUrlStateSync({
@@ -200,9 +197,12 @@ export function useComparePeriodsPage(): TComparePeriodsPage {
       onCitySelect: pickCity,
       // * your location is this page's city only — it doesn't follow to the other pages
       onLocate: () =>
-        locate((located) => {
-          scroll.markPicked();
-          selectCity(located);
+        locate({
+          onLocated: (located) => {
+            scroll.markPicked();
+            selectCity(located);
+          },
+          onRenamed: renameCity,
         }),
       onClearLocationError: clearLocationError,
     },

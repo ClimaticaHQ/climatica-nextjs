@@ -1,14 +1,17 @@
 {
   "name": "Climatica",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "packageManager": "npm@11.11.1",
   "description": "Web application for exploring, comparing, and analyzing climate and weather metrics using WorldClim data",
+  "license": "MIT",
   "author": {
     "name": "Andrii Kononenko [wastxrq]",
     "email": "wastardy.k@gmail.com"
   },
   "private": true,
   "scripts": {
+    "bench": "tsx scripts/benchmark/run.ts",
+    "figures:climates": "tsx scripts/info-figures/fetchTypicalClimates.ts",
     "build": "next build",
     "check": "npm run type-check && npm run lint && npm run format:check",
     "dev": "next dev",
@@ -22,6 +25,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
+    "preview": "next build && next start -p 3100",
     "solr:schema": "node docker/solr/scripts/apply-schema.mjs",
     "solr:import": "docker cp docker/solr/data/cities.csv climatica-solr:/var/solr/data/cities.csv && docker exec climatica-solr post -c cities -params 'f.names.split=true&f.names.separator=%7C' /var/solr/data/cities.csv",
     "solr:reindex": "npm run solr:schema && npm run solr:import",
@@ -35,11 +39,14 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:debug": "playwright test --debug",
+    "test:e2e:prod": "E2E_SERVER=prod playwright test",
+    "test:e2e:analytics": "E2E_REAL_GTAG=1 playwright test --project=analytics --grep @real-gtag",
     "test:python": "./.venv/bin/pytest docker/solr/scripts/",
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
     "@logtape/logtape": "^2.1.1",
+    "@next/third-parties": "^16.4.5",
     "@t3-oss/env-nextjs": "^0.13.11",
     "@tanstack/react-query": "^4.43.0",
     "axios": "^1.13.6",
@@ -47,6 +54,7 @@
     "leaflet": "^1.9.4",
     "next": "16.2.6",
     "next-intl": "^4.12.0",
+    "nodemailer": "^10.6.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-leaflet": "^5.0.0",
@@ -61,6 +69,7 @@
     "@testing-library/react": "^16.3.3",
     "@types/leaflet": "^1.9.21",
     "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitest/coverage-v8": "^4.1.7",
@@ -69,6 +78,7 @@
     "jsdom": "^29.1.1",
     "prettier": "^3.8.1",
     "tailwindcss": "^4",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "typescript-eslint": "^8.48.0",
     "vitest": "^4.1.7"

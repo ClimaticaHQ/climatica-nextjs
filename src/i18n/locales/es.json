@@ -1,7 +1,8 @@
 {
   "navbar": {
     "toggleMenu": "Abrir o cerrar menú",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "about": "Acerca de"
   },
   "pages": {
     "climateStatistics": {
@@ -30,7 +31,7 @@
     "coordsResult": "Ir a las coordenadas"
   },
   "climateStatistics": {
-    "cellResolution": "Resolución de celda:",
+    "cellResolution": "Resolución de celda",
     "stats": {
       "avgTmax": "Temp. máx promedio",
       "avgTmin": "Temp. mín promedio",
@@ -165,6 +166,7 @@
       "veryHumid": "Muy húmedo (relleno sólido): más de 100 mm, escala comprimida 1:10",
       "frost": "Banda de helada: meses con mínima media inferior a 0 °C"
     },
+    "wlGuideLearnMore": "Más sobre este diagrama",
     "wlShading": "Sombreado",
     "wlShadingNone": "Ninguno",
     "mode": "Tipo de gráfico",
@@ -203,7 +205,8 @@
     "scrollHint": "Desliza para ver todos los meses"
   },
   "loading": {
-    "dataUpdated": "Datos actualizados: {location}, {period}"
+    "dataUpdated": "Datos actualizados: {location}, {period}",
+    "chart": "Cargando gráfico"
   },
   "errors": {
     "fetchClimateData": "No se pudieron obtener los datos climáticos",
@@ -211,7 +214,8 @@
     "searchUnavailable": "La búsqueda de ciudades no está disponible ahora mismo. Inténtalo de nuevo en un momento.",
     "dataSourceUnavailable": "El servicio de datos climáticos no responde. Inténtalo de nuevo en un momento.",
     "connection": "No se pudo conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
-    "placeLookupFailed": "No se pudo consultar el nombre del lugar de este punto; se muestran sus coordenadas."
+    "placeLookupFailed": "No se pudo consultar el nombre del lugar de este punto; se muestran sus coordenadas.",
+    "reportProblem": "Informar de un problema"
   },
   "geolocation": {
     "notSupported": "Tu navegador no admite geolocalización",
@@ -219,18 +223,21 @@
     "permissionDenied": "Acceso a ubicación denegado. Permite la ubicación en la configuración del navegador",
     "unavailable": "No se pudo determinar tu ubicación",
     "timeout": "La solicitud de ubicación agotó el tiempo de espera. Inténtalo de nuevo",
-    "unknown": "Ocurrió un error desconocido"
+    "unknown": "Ocurrió un error desconocido",
+    "pointLabel": "Mi ubicación {lat}, {lng}",
+    "yourLocation": "Tu ubicación"
   },
   "map": {
     "selectedFromMap": "Seleccionado desde el mapa",
     "pointLabel": "Punto del mapa {lat}, {lng}",
-    "gridCell": "Celda de cuadrícula: {size}"
+    "gridCell": "Celda de cuadrícula: {size}",
+    "highlightedPlace": "Lugar destacado en el mapa"
   },
   "cellSizes": {
-    "10m": "10 min (~324 km2)",
-    "5m": "5 min (~81 km2)",
-    "2_5m": "2.5 min (~20.25 km2)",
-    "30s": "30 seg (~1 km2)",
+    "10m": "10 min (~{area} km²)",
+    "5m": "5 min (~{area} km²)",
+    "2_5m": "2.5 min (~{area} km²)",
+    "30s": "30 seg (~{area} km²)",
     "onlyForPeriod": "Solo para Clima {period}"
   },
   "cellSizesShort": {
@@ -254,12 +261,14 @@
       "value": "{name}: {value}",
       "variablesCount": "{count, plural, one {# variable} other {# variables}}",
       "allMonths": "Todos los meses",
-      "monthsCount": "{count, plural, one {# mes} other {# meses}}"
+      "monthsCount": "{count, plural, one {# mes} other {# meses}}",
+      "unavailable": "{name}: {reason}. Ver por qué"
     },
     "sheet": {
       "apply": "Aplicar",
       "reset": "Restablecer"
-    }
+    },
+    "resolutionHelp": "¿Qué significan las resoluciones?"
   },
   "validation": {
     "year": {
@@ -396,13 +405,23 @@
     "sections": {
       "language": "Idioma",
       "appearance": "Apariencia",
-      "chartsAndFilters": "Gráficos y filtros"
+      "chartsAndFilters": "Gráficos y filtros",
+      "privacy": "Privacidad",
+      "feedback": "Comentarios"
     },
     "theme": "Tema",
     "themeOptions": {
       "light": "Claro",
       "dark": "Oscuro",
       "system": "Sistema"
+    },
+    "textSize": "Tamaño del texto",
+    "textSizeOptions": {
+      "smaller": "Más pequeño",
+      "small": "Pequeño",
+      "default": "Predeterminado",
+      "large": "Grande",
+      "larger": "Más grande"
     },
     "autoScroll": "Desplazamiento automático a resultados",
     "syncCity": "Sincronizar ciudad seleccionada en todas las páginas",
@@ -428,14 +447,363 @@
     "descriptions": {
       "animations": "Transiciones suaves cuando cambian los gráficos y los datos",
       "updateHighlight": "Cómo se marca una tarjeta cuando se actualizan sus datos",
-      "autoApplyFilters": "Los cambios de filtros se aplican al instante; desactivado, esperan a «Aplicar filtros»",
+      "autoApplyFilters": "Desactivado, los cambios esperan a «Aplicar filtros»",
       "syncCity": "La ciudad que eliges en una página se abre también en las demás",
       "syncFilters": "Los filtros que eliges en una página se aplican también en las demás",
       "autoScroll": "Baja hasta los resultados después de elegir una ciudad",
-      "chartBarStyle": "Cómo se distinguen las ciudades o los períodos en los gráficos superpuestos"
+      "chartBarStyle": "Cómo se distinguen las ciudades o los períodos en los gráficos superpuestos",
+      "analytics": "Permite que Google Analytics cuente las visitas y vea qué páginas y funciones se usan. Desactivarla no cambia nada en el funcionamiento de Climatica.",
+      "feedback": "Informa de un problema o cuéntanos qué te gustaría ver"
     },
     "hints": {
       "turnOnAnimations": "Activa las animaciones para elegir un resaltado"
+    },
+    "analytics": "Analítica",
+    "feedback": "Enviar comentarios",
+    "openFeedback": "Abrir el formulario"
+  },
+  "info": {
+    "externalLink": "(se abre en una pestaña nueva)",
+    "nav": {
+      "label": "Páginas de información",
+      "about": "Acerca de",
+      "guide": "Guía de uso",
+      "data": "Datos y métodos",
+      "feedback": "Comentarios",
+      "contents": "Contenido",
+      "breadcrumb": "Estás aquí"
+    },
+    "pages": {
+      "about": {
+        "title": "Acerca de Climatica",
+        "description": "Datos climáticos de cualquier lugar de la Tierra, sin software SIG."
+      },
+      "guide": {
+        "title": "Guía de uso",
+        "description": "Cómo encontrar un lugar, leer los diagramas, comparar, filtrar y exportar."
+      },
+      "data": {
+        "title": "Datos y métodos",
+        "description": "De dónde vienen los valores, qué describen y cómo se calculan los indicadores."
+      },
+      "feedback": {
+        "title": "Comentarios",
+        "description": "Cuéntanos qué funciona, qué no o qué te gustaría ver. El equipo lee cada mensaje."
+      }
+    },
+    "sections": {
+      "howItWorks": "Cómo funciona",
+      "dataSources": "Fuentes de datos",
+      "team": "Equipo",
+      "sourceCode": "Código fuente y versiones",
+      "cite": "Cómo citar",
+      "privacy": "Privacidad",
+      "findPlace": "Encontrar un lugar",
+      "walterLieth": "Leer un diagrama de Walter-Lieth",
+      "compare": "Comparar lugares y períodos",
+      "filters": "Filtros",
+      "export": "Exportar y compartir",
+      "questions": "Preguntas",
+      "cellValues": "Qué describe un valor",
+      "resolutions": "Resoluciones espaciales",
+      "periods": "Períodos y variables",
+      "indicators": "Indicadores climáticos",
+      "references": "Referencias"
+    },
+    "about": {
+      "hero": {
+        "description": "Climatica te permite explorar de forma interactiva el conjunto de datos global WorldClim, con diagramas de Walter-Lieth, gráficos climáticos y mapas. Elige cualquier punto de tierra firme para ver sus normales climáticas o el tiempo de un año concreto, compara dos lugares o dos períodos, o mira en un mapa cómo varía el clima en toda una región. Sin cuenta y sin instalar nada.",
+        "openCityClimate": "Abrir Clima de Ciudad",
+        "readGuide": "Leer la guía de uso"
+      },
+      "facts": {
+        "resolutions": "Resoluciones espaciales",
+        "resolutionsRange": "De {finest} a {coarsest}",
+        "normals": "Normales climáticas",
+        "normalsRange": "De {first} a {last}",
+        "weatherYears": "Años de tiempo",
+        "weatherYearsCount": "{count} años de datos mensuales",
+        "languages": "Idiomas de la interfaz"
+      },
+      "howItWorks": {
+        "intro": "Cada valor en pantalla recorre el mismo camino, desde un archivo global de rásteres hasta tu navegador.",
+        "steps": {
+          "archive": {
+            "label": "Fuente",
+            "title": "Archivo WorldClim",
+            "text": "Rásteres mensuales globales de temperatura y precipitación: normales climáticas de 30 años y tiempo anual reescalado a partir de CRU TS."
+          },
+          "scrapi": {
+            "label": "Servicio",
+            "title": "SCRAPI",
+            "text": "Una API de la {university} que responde preguntas sobre los rásteres: los valores de una celda, un rectángulo o un polígono, y las teselas de mapa que dibujan una variable sobre una región."
+          },
+          "climatica": {
+            "label": "Interfaz",
+            "title": "Climatica",
+            "text": "Pide a SCRAPI las celdas que eliges y las dibuja como diagramas, tablas y mapas, guardando las respuestas en caché para que las preguntas repetidas sean rápidas."
+          }
+        }
+      },
+      "sources": {
+        "intro": "Climatica no guarda datos climáticos propios. Los valores, los nombres de lugares y los mapas proceden de estas fuentes.",
+        "scrapi": {
+          "text": "SCRAPI es la API de la que Climatica lee cada valor. Publica los rásteres de WorldClim como datos enlazados y responde consultas de puntos, regiones y metadatos.",
+          "author": "Creada por <link>{author}</link>",
+          "docs": "Leer la documentación de SCRAPI"
+        },
+        "worldclim": "Superficies climáticas globales de alta resolución: las normales climáticas y el tiempo mensual reescalado.",
+        "cruTs": "Las observaciones mensuales en malla de la Climatic Research Unit, de las que se reescala el tiempo anual de WorldClim.",
+        "geonames": "El nomenclátor detrás de la búsqueda de ciudades: nombres de lugares en muchos idiomas, coordenadas y poblaciones.",
+        "osm": "El mapa base de todos los mapas de Climatica.",
+        "visit": "Visitar {name}"
+      },
+      "team": {
+        "roles": {
+          "development": "Diseño y desarrollo",
+          "supervisionScrapi": "Supervisión; autor de SCRAPI",
+          "supervision": "Supervisión",
+          "forestManagement": "Experto en gestión forestal",
+          "designAdvice": "Asesoramiento en diseño y desarrollo"
+        }
+      },
+      "code": {
+        "version": "Versión",
+        "licence": "Licencia",
+        "stack": "Hecho con",
+        "repository": "Código fuente en GitHub",
+        "changelog": "Registro de cambios"
+      },
+      "cite": {
+        "intro": "Si Climatica te resulta útil en tu trabajo, cítalo así:",
+        "copyCitation": "Copiar cita",
+        "copyBibtex": "Copiar BibTeX",
+        "copied": "Copiado al portapapeles",
+        "failed": "No se pudo copiar. Selecciona el texto y cópialo a mano."
+      },
+      "privacy": {
+        "account": "No necesitas una cuenta, y Climatica no te pregunta quién eres. Si aceptas la analítica, Google Analytics guarda un identificador aleatorio en una cookie para distinguir las visitas repetidas.",
+        "storage": "Tus ajustes y lugares recientes se quedan en el almacenamiento de este navegador, y tu idioma en una cookie. Al borrar los datos del sitio se restablecen.",
+        "location": "«Usar mi ubicación» pide tu posición al navegador solo cuando lo pulsas, y envía únicamente las coordenadas para obtener sus datos.",
+        "feedback": "Los mensajes del <feedback>formulario de comentarios</feedback> llegan al equipo de Climatica por correo y solo se usan para responder y mejorar la app.",
+        "analytics": "Climatica usa Google Analytics solo si lo aceptas, para contar las visitas y ver qué páginas y funciones se usan.",
+        "analyticsData": "Recoge las páginas que ves, el desplazamiento hasta el final de una página, los clics en enlaces a otros sitios, las búsquedas hechas en la aplicación, las interacciones con los campos de búsqueda, las descargas de archivos, el idioma que usas en Climatica, tu ubicación aproximada a partir de la IP y el tipo de dispositivo y de navegador. Google trata estos datos.",
+        "analyticsChoice": "Rechazarlo no cambia nada en el funcionamiento de Climatica. Puedes cambiar tu elección en cualquier momento en <settings>Ajustes</settings> o en <cookies>Ajustes de cookies</cookies>."
+      }
+    },
+    "guide": {
+      "findPlace": {
+        "intro": "Clima de Ciudad, Comparar Ciudades y Comparar Períodos parten de un lugar. Hay cuatro formas de elegirlo.",
+        "ways": {
+          "name": {
+            "title": "Buscar por nombre",
+            "text": "Escribe una ciudad o pueblo en el buscador y elígelo de la lista. Los nombres funcionan en muchos idiomas."
+          },
+          "coordinates": {
+            "title": "Escribir coordenadas",
+            "text": "Introduce latitud y longitud, por ejemplo 46.4907, 11.3398, y elige «Ir a las coordenadas». La etiqueta nombra la localidad más cercana."
+          },
+          "map": {
+            "title": "Hacer clic en el mapa",
+            "text": "Haz clic en cualquier punto de tierra firme. Los datos son de ese punto exacto; la etiqueta nombra la localidad más cercana."
+          },
+          "location": {
+            "title": "Usar mi ubicación",
+            "text": "La posición de tu navegador, si la permites. Los datos son de donde estás; la etiqueta nombra la localidad más cercana."
+          }
+        }
+      },
+      "walterLieth": {
+        "intro": "Un diagrama de Walter-Lieth muestra el año de un lugar de un vistazo: las curvas de temperatura y precipitación, y las áreas entre ellas que distinguen los meses húmedos de los áridos.",
+        "scale": "Las dos curvas comparten un eje con una escala fija, 1 °C por cada {ratio} mm, de modo que un mes cuya curva de precipitación queda por debajo de la de temperatura es árido. Por encima de {breakpoint} mm, la precipitación se comprime {compression} veces para que quepan los meses muy lluviosos.",
+        "origin": "Heinrich Walter y Helmut Lieth introdujeron el diagrama en su Klimadiagramm-Weltatlas (1960–1967), y la ecología y la biogeografía lo siguen usando para comparar climas de un vistazo. Su escala de 1 °C por cada {ratio} mm sigue la regla de Gaussen: un mes es seco cuando su precipitación en mm es inferior al doble de su temperatura en °C, justo donde la curva de precipitación baja de la de temperatura.",
+        "climates": {
+          "title": "Climas típicos",
+          "koppen": "Tipo de clima de Köppen–Geiger",
+          "cities": {
+            "madrid": "Madrid",
+            "london": "Londres",
+            "beijing": "Pekín",
+            "cairo": "El Cairo",
+            "kyiv": "Kiev"
+          },
+          "descriptions": {
+            "madrid": "Mediterráneo: verano seco",
+            "london": "Oceánico: húmedo todo el año",
+            "beijing": "Monzónico: verano lluvioso, invierno seco y helado",
+            "cairo": "Desierto cálido: árido todo el año",
+            "kyiv": "Continental húmedo: larga banda de helada"
+          },
+          "open": "Abrir en {page}",
+          "classification": "Los tipos de clima siguen la clasificación de Köppen–Geiger.",
+          "mapsLink": "Mapas de Köppen–Geiger (Beck et al., 2023)"
+        },
+        "limits": {
+          "title": "Limitaciones",
+          "arid": "El período árido es una regla práctica: solo compara la lluvia con la temperatura e ignora la evaporación, el viento y el suelo.",
+          "cell": "Los valores son medias de 30 años (o un año en el conjunto Tiempo) de <link>la celda del ráster</link>, no del punto exacto.",
+          "frost": "Climatica simplifica la banda de helada: el diagrama original distingue los meses con helada segura (mínima media inferior a 0 °C) de los meses con helada posible (mínima absoluta inferior a 0 °C). WorldClim no tiene mínimas absolutas, así que solo se muestran los primeros."
+        }
+      },
+      "compare": {
+        "cities": "Dos lugares lado a lado, para el mismo período o año: la tabla de estadísticas, los dos diagramas y la diferencia entre ellos.",
+        "periods": "Un lugar a lo largo de normales climáticas o años de tiempo, para ver cómo ha cambiado su clima.",
+        "layouts": {
+          "split": "Lado a lado: cada serie en su propio panel. Amplía uno a toda la tarjeta cuando necesites detalle.",
+          "overlay": "Superpuesto: las series en un mismo diagrama, distinguidas por la forma de sus marcadores, con una de ellas sombreada."
+        }
+      },
+      "filters": {
+        "sidebar": "Los filtros (conjunto de datos, período o año, variables, resolución y meses) están en la barra lateral en pantallas anchas y tras el chip «Filtros» en el móvil. Cámbialos y pulsa «{apply}».",
+        "autoApply": "En <link>Ajustes</link> puedes activar o desactivar la aplicación automática: activada, los filtros se aplican al cambiarlos; desactivada, esperan a «{apply}». También puedes mantener el lugar y los filtros sincronizados entre páginas."
+      },
+      "export": {
+        "intro": "El menú de exportación sobre cada gráfico guarda lo que ves:",
+        "share": "Cada página guarda en la dirección su lugar, sus filtros y su vista, así que al copiar la URL compartes exactamente esa vista. Las imágenes exportadas también llevan el enlace."
+      },
+      "questions": {
+        "resolution": {
+          "question": "¿Por qué cambian los valores al cambiar la resolución?",
+          "answer": "Cada valor describe toda la celda de la malla que rodea tu punto, y una celda más gruesa abarca más terreno, a menudo con otras altitudes y paisajes. El cambio es esperable. <link>Mira en qué se diferencian las resoluciones</link>."
+        },
+        "elevation": {
+          "question": "¿Por qué la altitud no coincide con la altitud oficial del lugar?",
+          "answer": "Es la altitud media de la celda, no la del centro de una localidad ni la de una estación meteorológica. En valles y laderas, una celda puede estar cientos de metros por encima o por debajo del pueblo; una resolución más fina se acerca más."
+        },
+        "thirtySeconds": {
+          "question": "¿Por qué {finest} no está disponible para todos los períodos?",
+          "answer": "WorldClim publica rásteres de {finest} solo para sus normales climáticas {period}. SCRAPI calcula las demás normales a partir de los datos anuales de tiempo de WorldClim, que llegan hasta {fallback}, así que esos períodos también."
+        }
+      },
+      "moreQuestions": "¿No has encontrado la respuesta? <link>Escríbenos</link>"
+    },
+    "data": {
+      "cell": {
+        "whole": "Cada valor que muestra Climatica pertenece a la celda del ráster que contiene tu punto, no al punto en sí. El mapa marca el contorno de esa celda.",
+        "mixed": "Una celda gruesa puede abarcar el fondo de un valle y las laderas que lo rodean, o una costa y el terreno que hay detrás. Su valor es la media de todo ello, así que puede no coincidir exactamente con ningún punto concreto.",
+        "example": "Bolzano (normal {period}) es un buen ejemplo. La ciudad se asienta en el fondo de un valle alpino, a unos {valleyElevation} m. A {coarseGrid} su celda abarca las montañas de alrededor además del fondo del valle, así que su altitud media es de {coarseElevation} m y su temperatura media anual de {coarseTemperature} °C. A {fineGrid} la celda solo abarca el fondo del valle: {fineElevation} m y {fineTemperature} °C, mucho más cerca de la propia ciudad.",
+        "illustrationLabel": "Esquema de dos celdas que contienen el mismo punto. {coarse}: la celda grande, entre sus vecinas. {fine}: la celda pequeña dentro de ella, con el punto.",
+        "illustrationCaption": "Celdas que contienen el mismo punto a dos resoluciones (esquema, tamaños en el ecuador).",
+        "calloutTitle": "Los valores cambian con la resolución: es lo esperable.",
+        "calloutText": "Cada período se abre con la resolución más fina disponible para él. Elige una resolución más gruesa para ver la media de un área mayor.",
+        "cellLabel": "Celda de {size} (~{area} km²)"
+      },
+      "resolutions": {
+        "intro": "Las mallas de WorldClim se miden en minutos y segundos de arco. Una celda es casi cuadrada en el ecuador y se estrecha hacia los polos.",
+        "caption": "Resoluciones espaciales, tamaño de sus celdas y disponibilidad",
+        "resolution": "Resolución",
+        "area": "Área en el ecuador",
+        "roughly": "Aproximadamente",
+        "availability": "Disponible para",
+        "areaValue": "≈ {value} km²",
+        "comparisons": {
+          "malta": "Más o menos como Malta",
+          "paris": "Algo más pequeña que París",
+          "pitches": "≈ {count} campos de fútbol"
+        },
+        "worldclimRounding": "WorldClim redondea la celda de {size} a ~{area} km².",
+        "everywhere": "Todas las normales climáticas y todos los años de tiempo",
+        "onlyFor": "Solo la normal climática {periods}"
+      },
+      "periods": {
+        "climateIntro": "Medias de 30 años de cada mes (normales climáticas):",
+        "fromWorldClim": "la normal de WorldClim 2.1",
+        "averaged": "promediada a partir de los datos anuales de tiempo",
+        "climateVariables": "Variables: {variables}. {restricted} solo para {period}.",
+        "weatherIntro": "Los valores mensuales de cada año, {first}–{last}: CRU TS reescalado por WorldClim.",
+        "weatherVariables": "Variables: {variables}."
+      },
+      "indicators": {
+        "intro": "Climatica calcula tres indicadores a partir de los valores mensuales. T es la temperatura media de un mes (la media de su máxima y su mínima) y P su precipitación.",
+        "arid": {
+          "title": "Mes árido",
+          "text": "Precipitación inferior al doble de la temperatura media: la curva de precipitación por debajo de la de temperatura en un diagrama de Walter-Lieth. Un mes con P = 2T exactamente cuenta como húmedo."
+        },
+        "frost": {
+          "title": "Mes de helada",
+          "text": "Una temperatura mínima media por debajo de 0 °C, marcada por la franja de helada bajo el diagrama."
+        },
+        "martonne": {
+          "title": "Índice de aridez de De Martonne",
+          "text": "Precipitación anual (mm) dividida entre la temperatura media anual más 10 °C; cuanto más bajo, más seco. No está definido donde la temperatura media anual es de −10 °C o menos."
+        },
+        "figure": {
+          "aridBar": "Un mes árido: su barra de precipitación se dibuja en el color árido, porque la precipitación es inferior al doble de la temperatura media (P < 2T).",
+          "frostLine": "Un mes de helada: la línea de temperatura mínima queda por debajo de 0 °C.",
+          "aridCount": "Meses áridos: cuántos meses del año son áridos.",
+          "martonne": "El índice de aridez de De Martonne del año, con su clase."
+        }
+      }
+    },
+    "footer": {
+      "researchGroup": "Grupo de investigación {group}",
+      "feedback": "Enviar comentarios"
+    },
+    "figures": {
+      "source": "{place}, normal {period}, malla de {grid}:"
+    },
+    "feedback": {
+      "typeLabel": "¿Qué te gustaría enviar?",
+      "types": {
+        "feedback": "Comentario",
+        "suggestion": "Sugerencia",
+        "bug": "Error"
+      },
+      "typeDescriptions": {
+        "feedback": "Lo que opinas de ella.",
+        "suggestion": "Una idea o una función que falta.",
+        "bug": "Algo no funciona."
+      },
+      "message": "Mensaje",
+      "placeholders": {
+        "feedback": "¿Qué te funciona bien y qué no?",
+        "suggestion": "¿Qué te gustaría que hiciera Climatica?",
+        "bug": "¿Qué ha pasado y qué esperabas? Los pasos para llegar ahí son lo que más ayuda."
+      },
+      "messageErrors": {
+        "tooShort": "Escribe al menos {min} caracteres.",
+        "tooLong": "No pases de {max} caracteres.",
+        "invalid": "Revisa este mensaje."
+      },
+      "email": "Correo electrónico",
+      "emailHint": "(opcional, si quieres respuesta)",
+      "emailErrors": {
+        "invalid": "Escribe un correo válido o deja el campo vacío."
+      },
+      "attachDetails": "Adjuntar datos técnicos",
+      "detailsIntro": "Se envían con tu mensaje:",
+      "showDetails": "Ver qué se envía",
+      "hideDetails": "Ocultar",
+      "details": {
+        "path": "Página",
+        "appVersion": "Versión de la app",
+        "language": "Idioma de la interfaz",
+        "browserAndOs": "Navegador y sistema operativo",
+        "viewport": "Tamaño de la ventana"
+      },
+      "fullPath": "Incluir la dirección completa de la página",
+      "fullPathDescription": "Con los lugares y filtros que contiene",
+      "privacy": "Se envía por correo al equipo de Climatica y solo se usa para responder y mejorar la aplicación. <link>Privacidad</link>",
+      "send": "Enviar",
+      "sending": "Enviando…",
+      "issue": "<link>Abre una incidencia en GitHub</link>",
+      "sent": "Gracias, tu mensaje se ha enviado",
+      "sendAnother": "Enviar otro",
+      "error": "No se ha podido enviar tu mensaje. Inténtalo de nuevo.",
+      "unavailable": "El formulario no está disponible ahora. Escríbenos a <link>{email}</link>.",
+      "honeypot": "Deja este campo vacío",
+      "tooFast": "Espera un momento e inténtalo de nuevo.",
+      "rateLimited": "Demasiados mensajes. Inténtalo más tarde.",
+      "rateLimitedIn": "Demasiados mensajes. Inténtalo de nuevo en {minutes, plural, one {# minuto} other {# minutos}}.",
+      "invalid": "Algunos campos necesitan atención. Revísalos e inténtalo de nuevo."
     }
+  },
+  "consent": {
+    "label": "Consentimiento de analítica",
+    "text": "Climatica quiere usar Google Analytics para contar las visitas y ver qué páginas y funciones se usan. No se envía nada a Google si no aceptas.",
+    "privacy": "Privacidad",
+    "accept": "Aceptar",
+    "reject": "Rechazar",
+    "cookieSettings": "Ajustes de cookies"
   }
 }

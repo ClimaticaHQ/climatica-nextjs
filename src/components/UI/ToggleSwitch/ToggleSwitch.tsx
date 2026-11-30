@@ -7,12 +7,13 @@ export function ToggleSwitch({
   checked,
   onChange,
   isDisabled = false,
+  isSwitchFirst = false,
 }: TToggleSwitchProps) {
   const descriptionId = useId();
 
   return (
     <label
-      className={`flex items-center justify-between gap-4 ${isDisabled ? "cursor-not-allowed" : "cursor-pointer"}`}
+      className={`flex items-center ${isSwitchFirst ? "flex-row-reverse justify-end gap-3" : "justify-between gap-4"} ${isDisabled ? "cursor-not-allowed" : "cursor-pointer"}`}
     >
       <span className="flex min-w-0 flex-col gap-0.5">
         <span

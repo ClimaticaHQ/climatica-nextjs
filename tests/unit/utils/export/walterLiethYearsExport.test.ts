@@ -13,7 +13,6 @@ const COLORS: TExportChartColors = {
   textSecondary: "#666",
   border: "#ccc",
   bg: "#fff",
-  bgSecondary: "#f5f5f5",
   tmax: "#f00",
   tmin: "#00f",
   tavg: "#f80",
@@ -63,7 +62,6 @@ describe("buildWalterLiethYearsBody", () => {
 
   it("draws one card per year, named by the year and its shape, in graphite", () => {
     for (const label of ["2021", "1967", "1990"]) expect(body).toContain(`>${label}</text>`);
-    // * each card's header marker: the year's shape in the markers' graphite
     expect(
       body.match(new RegExp(`<path d="[^"]+" fill="${COLORS.seriesMarker}" />`, "g"))?.length,
     ).toBe(3);

@@ -1,3 +1,4 @@
+import { resolveGridSize } from "@/utils/filters.util";
 import type { THeatMapPage, TMapTarget } from "@/app/heat-map/_components/HeatMap.type";
 import {
   computeHeatmapStats,
@@ -10,7 +11,7 @@ import {
   DATASETS,
   VARIABLE_LABELS,
 } from "@/constants";
-import { ECitySlot } from "@/enums";
+import { ECitySlot, EFilterView } from "@/enums";
 import { useGetDatasetVersion, useGetHeatmapData, useGetRegionalProfile } from "@/hooks/data";
 import { useFilters } from "@/hooks/filters";
 import { usePersistedCity } from "@/hooks/persisted";
@@ -27,13 +28,11 @@ import { useHeatMapSelection } from "./useHeatMapSelection";
 import { useNoPeriodDataMessage } from "./useNoPeriodDataMessage";
 import { useTooManyCellsMessage } from "./useTooManyCellsMessage";
 
-/**
- * Region Heatmap: one variable over a drawn box or polygon — the region's stats, its cells on
- * the map and its climate profile. A picked city moves the map; it doesn't select a region.
- */
 export function useHeatMapPage(): THeatMapPage {
   const t = useTranslations();
-  const { dataset, climatePeriod, weatherYear, gridSize, variables, months } = useFilters();
+  const filters = useFilters();
+  const { dataset, climatePeriod, weatherYear, variables, months } = filters;
+  const gridSize = resolveGridSize(filters, EFilterView.HEAT_MAP);
   const isClimate = dataset === DATASETS.CLIMATE;
   const selectedMonths = months === "all" ? [] : months;
   const periodLabel = isClimate ? CLIMATE_PERIOD_LABELS[climatePeriod] : String(weatherYear);
@@ -45,7 +44,6 @@ export function useHeatMapPage(): THeatMapPage {
   const { bbox, polygon } = region.selection;
   const area = polygon ? { polygon } : bbox ? { bbox } : null;
   const bounds = polygon ? getPolygonBounds(polygon) : bbox;
-  // * a region over the cell cap isn't loaded: the page suggests a coarser resolution instead
   const isTooLarge = isHeatmapCellLimitExceeded(bounds, gridSize);
   const regionData = {
     area: isTooLarge ? null : area,
@@ -66,7 +64,7 @@ export function useHeatMapPage(): THeatMapPage {
   const { data: datasetAttribution = null } = useGetDatasetVersion();
 
   const [mapTarget, setMapTarget] = useState<TMapTarget | null>(null);
-  const { pickCity } = useCitySelection({
+  const { pickCity, renamePick } = useCitySelection({
     slot: ECitySlot.MAP,
     onPicked: (city: TCity) => setMapTarget({ lat: city.lat, lng: city.lng }),
   });
@@ -77,7 +75,6 @@ export function useHeatMapPage(): THeatMapPage {
   const tooManyCells = useTooManyCellsMessage(gridSize);
   const state = resolveDataState({
     isLoading: cells.isLoading,
-    // * the page's one message also reports a failed regional profile
     error: cells.error ?? profileError,
     hasData,
     emptyMessages: !region.hasSelection
@@ -129,7 +126,6 @@ export function useHeatMapPage(): THeatMapPage {
 
   return {
     state,
-    // * the region's stats: none while empty, so only new stats replacing shown ones flash
     update: {
       series: { [DATA_UPDATE_REGION_SERIES]: hasData ? stats : null },
       isFetching: cells.isFetching,
@@ -140,7 +136,7 @@ export function useHeatMapPage(): THeatMapPage {
       isLocating,
       locationError: locationError !== null ? t(locationError) : null,
       onCitySelect: pickCity,
-      onLocate: () => locate(pickCity),
+      onLocate: () => locate({ onLocated: pickCity, onRenamed: renamePick }),
       onClearLocationError: clearLocationError,
     },
     toolbar: {
@@ -185,10 +181,7 @@ export function useHeatMapPage(): THeatMapPage {
   };
 }
 
-/**
- * With syncCity on, a city picked on another page moves this map to it. Only a change does:
- * on the first render the map keeps its own view.
- */
+/** only a change moves the map: on the first render it keeps its own view */
 function usePersistedCityFollow(onMove: (target: TMapTarget) => void) {
   const { city } = usePersistedCity();
   const { syncCity, hasHydrated } = useSettingsStore();

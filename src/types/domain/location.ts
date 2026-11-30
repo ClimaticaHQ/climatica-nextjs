@@ -8,6 +8,8 @@ export type TCitySearchParams = {
   query: string;
 };
 
+export type TNearestCityParams = TCoordinates & { lang: string };
+
 export type TCity = {
   id: string;
   label: string;

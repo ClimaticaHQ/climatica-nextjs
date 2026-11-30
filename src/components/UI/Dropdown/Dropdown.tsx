@@ -44,14 +44,13 @@ export default function Dropdown({
         data-testid={testId}
         onClick={() => setIsOpen((o) => !o)}
         id={buttonId}
-        // * named by its label, then its value: "Period A 1970–2000"
         aria-labelledby={ariaLabelledBy === undefined ? undefined : `${ariaLabelledBy} ${buttonId}`}
         aria-expanded={isOpen}
         className={`
           ${isStretched ? "w-full justify-between" : ""}
-          flex items-center gap-2 px-3 py-1.5
+          touch-target flex items-center gap-2 px-3 py-1.5
           ${FORM_CONTROL_CLASSES.FRAME} ${FORM_CONTROL_CLASSES.BORDER_COLOR} ${FORM_CONTROL_CLASSES.HOVER}
-          text-[length:var(--font-base)] md:text-[length:var(--font-sm)]
+          text-[length:var(--font-touch-body)] lg:text-[length:var(--font-sm)]
           text-[var(--color-text-secondary)]
           transition-colors duration-150
         `}
@@ -95,8 +94,8 @@ export default function Dropdown({
               setIsOpen(false);
             }}
             className={`
-              block w-full text-left px-3 py-2
-              text-[length:var(--font-base)]
+              block w-full text-left px-3 py-2 max-lg:flex max-lg:min-h-target max-lg:flex-col max-lg:justify-center
+              text-[length:var(--font-base)] max-lg:text-[length:var(--font-touch-body)]
               transition-colors duration-100
               ${
                 option.disabled
@@ -107,7 +106,6 @@ export default function Dropdown({
               }
             `}
           >
-            {/* * a disabled option's label fades; its description stays readable */}
             <span
               className={`inline-flex items-center gap-1.5 ${option.disabled ? "opacity-40" : ""}`}
             >
@@ -117,7 +115,7 @@ export default function Dropdown({
             {option.description !== undefined && (
               <span
                 id={`${buttonId}-${option.value}-desc`}
-                className="block text-[length:var(--font-xs)] text-[var(--color-text-secondary)]"
+                className="block text-[length:var(--font-xs)] text-[var(--color-text-secondary)] max-lg:text-[length:var(--font-touch-secondary)]"
               >
                 {option.description}
               </span>

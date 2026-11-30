@@ -14,7 +14,7 @@ Router calls happen only in these hooks:
 | [`useFilterNavigation`](../src/hooks/filters/useFilterNavigation.ts)     | filter params                          | `applyFilters(next, mode)`: replace (`QUICK`) or push (`APPLY`); page params kept            |
 | [`useUrlStateSync`](../src/hooks/ui/useUrlStateSync.ts)                  | a page's own params, by its URL schema | replace when page state drifts; `pushUrlState` for explicit actions; filter params untouched |
 | [`useChartModeUrl`](../src/hooks/url/useChartModeUrl.ts)                 | `chart`                                | replace                                                                                      |
-| [`useNavbarNavigation`](../src/hooks/url/useNavbarNavigation.ts)         | navbar, logo and settings links        | push to another page                                                                         |
+| [`useNavbarNavigation`](../src/hooks/url/useNavbarNavigation.ts)         | navbar, logo, settings and Info links  | push to another page                                                                         |
 | [`useCanonicalFilterUrl`](../src/hooks/filters/useCanonicalFilterUrl.ts) | canonical filter params                | replace once when the URL isn't canonical                                                    |
 | [`useLocaleSwitch`](../src/hooks/url/useLocaleSwitch.ts)                 | the `NEXT_LOCALE` cookie               | saves the cookie, then `router.refresh()`                                                    |
 
@@ -32,7 +32,10 @@ Compare Periods' `order` and `markers`) parse it read-only.
 - **ownWrite**: the URL caught up with the hook's own write; nothing to do.
 
 Nothing is read or written before the first client render (the persisted cities load then).
-Fields the URL carries win; the rest keep their persisted value or default.
+Fields the URL carries win; the rest keep their persisted value or default. The page's view
+fields (chart mode, layout, shading, expanded panel, sort order) start from
+[`useInitialUrlState`](../src/hooks/ui/useInitialUrlState.ts) — the URL as the first render,
+the server's too, finds it — so the first paint is already the view the URL asks for.
 
 Writes are scheduled and re-checked when they run
 ([`canWriteUrlState`](../src/utils/urlStateGuard.util.ts)): a write is dropped if the page is no
@@ -183,17 +186,20 @@ query keys are still cached, so their data shows at once. With a sheet open, Bac
 Data hooks ([`src/hooks/data/`](../src/hooks/data)) build TanStack Query keys from what decides
 the request:
 
-| Hook                                 | Query key                                                     |
-| ------------------------------------ | ------------------------------------------------------------- |
-| `useGetClimateData`                  | `["climate", lat, lng, gridSize, "climate" \| weatherYear]`   |
-| `useGetCompareData`                  | `["compare", latA, lngA, latB, lngB, gridSize, …]`            |
-| `useGetComparePeriods`               | `["compare-periods", lat, lng, gridSize, "climate" \| years]` |
-| `useGetMultiPeriodData`              | one per year: `["compare-period", lat, lng, gridSize, year]`  |
-| `useGetHeatmapData`                  | `["heatmap", area, gridSize, variable, dataset]`              |
-| `useGetRegionalProfile`              | `["regional-profile", area, gridSize, dataset]`               |
-| `useGetAltitude`, `useGetCellBounds` | `["altitude" / "cellBounds", lat, lng, gridSize]`             |
+| Hook                    | Query key                                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------------- |
+| `useGetClimateData`     | `["climate", lat, lng, gridSize, "climate" \| weatherYear]`                                             |
+| `useGetCompareData`     | `["compare", latA, lngA, latB, lngB, gridSize, …]`                                                      |
+| `useGetComparePeriods`  | `["compare-periods", lat, lng, gridSize, "climate" \| years]`                                           |
+| `useGetMultiPeriodData` | one per year: `["compare-period", lat, lng, gridSize, year]`                                            |
+| `useGetHeatmapData`     | `["heatmap", area, gridSize, variable, dataset]`                                                        |
+| `useGetRegionalProfile` | `["regional-profile", area, gridSize, dataset]`                                                         |
+| `useGetPointCells`      | `["pointCells", lat, lng]`, shared by `useGetCellBounds` and `useGetAltitude` (each `select`s its grid) |
+| `useGetAltitude`        | then `["altitude", cellIri]`                                                                            |
 
 - A filter in a key refetches (`keepPreviousData` keeps the old data meanwhile).
+- A point's cells come in one `cellofpoint` request for every grid, so a grid change reselects
+  instead of refetching; points in one cell share their altitude.
 - Climate normals for a point come in one request for every period, so the period is applied to
   loaded data; point requests always ask for the same variables, so variables and months only
   change what's drawn.
@@ -203,7 +209,9 @@ the request:
 
 ## Parameter reference
 
-A param at its default is left out.
+A param at its default is left out. `grid`'s default is none chosen, so it's written exactly
+when the reader picked one (or a link named one), even where it equals the view's default
+([filters.md](filters.md#resolution)).
 
 | Param                            | Owner   | Pages                                            | Default                                      | Allowed values                                       | Legacy            |
 | -------------------------------- | ------- | ------------------------------------------------ | -------------------------------------------- | ---------------------------------------------------- | ----------------- |
@@ -211,7 +219,7 @@ A param at its default is left out.
 | `period`                         | filters | City Climate, Compare Cities, Heat map (Climate) | `c1970-2000`                                 | a climate period (`CLIMATE_PERIODS`)                 |                   |
 | `year`                           | filters | City Climate, Compare Cities, Heat map (Weather) | `WEATHER_MAX_YEAR`                           | `WEATHER_MIN_YEAR`–`WEATHER_MAX_YEAR`                |                   |
 | `var`                            | filters | all                                              | `tmax,tmin,prec`                             | also `srad`, `wind`, `vapr` (Climate 1970–2000 only) |                   |
-| `grid`                           | filters | all                                              | `2.5m`                                       | `10m`, `5m`, `2.5m`, `30s` (Climate 1970–2000 only)  |                   |
+| `grid`                           | filters | all                                              | none chosen: the view's finest offered       | `10m`, `5m`, `2.5m`, `30s` (Climate 1970–2000 only)  |                   |
 | `months`                         | filters | all (disabled on the heat map)                   | `all`                                        | `all` or 1–12, comma list                            |                   |
 | `period1`, `period2`             | filters | Compare Periods (Climate)                        | `c1970-2000`, `c1991-2020`                   | climate periods, never equal                         |                   |
 | `periods`                        | filters | Compare Periods (Weather)                        | `2021,1967`                                  | 2–5 weather years, in the order added                | `year1` + `year2` |
@@ -241,7 +249,7 @@ The locale isn't in the URL: it's the `NEXT_LOCALE` cookie.
 | The city name resolved after a map click                                       | replace         | the city before the click    |
 | Drawing or clearing a heat map selection                                       | push            | the previous selection       |
 | Layout, shading, expanded panel, pair, shown years, order, markers, chart type | replace         | skips the change             |
-| Navbar, logo or settings link                                                  | push            | the previous page            |
+| Navbar, logo, settings or Info link                                            | push            | the previous page            |
 | Language switch                                                                | none            | —                            |
 | Opening a filters sheet                                                        | push (same URL) | closes the sheet             |
 

@@ -98,12 +98,7 @@ describe("SolrService.searchCities", () => {
     expect(results[0].label).toBe("Roma");
   });
 
-  // Regression test: a hardcoded per-language config (Solr's solrconfig.xml "fl"
-  // request-handler default) once stripped label_<lang> for any locale beyond
-  // en/uk/es out of the Solr response entirely, so doc.label_el was always
-  // undefined and this fell through to label_en regardless of lang. This test
-  // proves mapToCity actually reads label_el when the doc has one, not just
-  // that getLabelField *resolves* to the right field name.
+  // regression: solrconfig.xml's fl default once stripped label_<lang> beyond en/uk/es
   it("uses label_el when lang is el and the doc has a distinct Greek label", async () => {
     stubFetch(
       makeSolrResponse([makeSolrDoc({ label_en: "Andorra la Vella", label_el: "Ανδόρρα" })]),
@@ -162,5 +157,39 @@ describe("SolrService.getLabelField", () => {
 
   it("falls back to label_en for a lang outside the supported locale list", () => {
     expect(SolrService.getLabelField("xx")).toBe("label_en");
+  });
+});
+
+describe("SolrService.findNearestCity", () => {
+  it("names the nearest place in the language", async () => {
+    stubFetch(makeSolrResponse([makeSolrDoc()]));
+    const city = await SolrService.findNearestCity({ lat: 41.9, lng: 12.5, lang: "uk" });
+    expect(city).toMatchObject({ id: "3169070", label: "Рим", lat: 41.8919, lng: 12.5113 });
+  });
+
+  it("falls back to the English label where the index has none in the language", async () => {
+    stubFetch(makeSolrResponse([makeSolrDoc({ label_uk: undefined })]));
+    const city = await SolrService.findNearestCity({ lat: 41.9, lng: 12.5, lang: "uk" });
+    expect(city?.label).toBe("Rome");
+  });
+
+  it("answers null when no place is within the radius", async () => {
+    stubFetch(makeSolrResponse([]));
+    expect(await SolrService.findNearestCity({ lat: 0, lng: -30, lang: "en" })).toBeNull();
+  });
+
+  it("asks the /cities handler with the nearest-place query", async () => {
+    stubFetch(makeSolrResponse([]));
+    await SolrService.findNearestCity({ lat: 41.9, lng: 12.5, lang: "en" });
+    const url = String(vi.mocked(fetch).mock.calls[0]?.[0]);
+    expect(url).toContain("/solr/cities/cities?");
+    expect(new URL(url).searchParams.get("sort")).toMatch(/^hsin\(/);
+  });
+
+  it("throws on an outage, rather than answering no place", async () => {
+    stubFetch({}, false);
+    await expect(
+      SolrService.findNearestCity({ lat: 41.9, lng: 12.5, lang: "en" }),
+    ).rejects.toThrow();
   });
 });

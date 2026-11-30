@@ -80,8 +80,21 @@ flowchart TD
 ```
 
 [`ChartSection`](../src/components/charts/ChartSection.tsx) — the only export of
-`components/charts` — also draws the export menu and, while loading, the skeletons; empty and
-error messages are the page layout's. [`ChartCard`](../src/components/charts/ChartCard.tsx) draws
+`components/charts` — also draws the export menu; empty and error messages are the page
+layout's.
+
+**Loading:** the section renders for real from what is known (series, view state): the stats
+table, the card's header, toolbar and legend, the stats bar's cells. `ChartLoadingContext` makes
+each plot a [`ChartSkeleton`](../src/components/UI/ChartSkeleton/ChartSkeleton.tsx) in the plot's
+own height class (`getPlotHeightClass`, `CHART_PLOT.HEIGHT`) and each value a `TextPlaceholder`
+in its line (a Martonne class a pending `Badge`), so the plots match within 1px and the card
+moves only where real data wrap text differently. The charts render through frames without
+chart code (`WalterLiethFrame`, `StandardClimateChartFrame`; the overlays swap their plot in
+place), so the tree is the same before and after the data: only the plot is swapped, and
+nothing under it — a values table opened meanwhile — is remounted. The section is `aria-busy`
+with a hidden "Loading chart"; `ChartTransition` keeps its layer and fades it in as the data
+land (no fade with motion off). The body follows the URL's layout while loading, and a series
+still loading never turns an overlay into the side by side. [`ChartCard`](../src/components/charts/ChartCard.tsx) draws
 the header (title, switches, toolbar) above the body and crossfades when chart type, layout or
 data changes. Every page uses the same card and frame, with the `PANEL` padding (smaller below
 `sm`). A Walter-Lieth overlay of a shadable pair needs both series complete; otherwise the side by side
@@ -98,8 +111,8 @@ under the chips in one sideways-scrolling row.
 
 - **Header:** title on the left, wrapping (a pair's names wrap whole, never cut); switches on the
   right, top-aligned.
-- **Plot:** about 1 : 1.1, narrow axes (`getAxisStyle(…, isNarrow)`), four round ticks per
-  standard axis whose span is the domain (`getStandardYAxes`), one-letter month initials from the
+- **Plot:** about 1 : 1.1, narrow axes (`getAxisStyle(…, isNarrow)`), at most six °C ticks and
+  four mm ticks, each axis ending on ticks (`getStandardYAxes`), one-letter month initials from the
   locale (`formatMonthLabel`), single-series bars 55 % of the month, curves 2.2 px. One series
   never scrolls.
 - **Comparison bars** (`PHONE_OVERLAY_BARS`): fixed widths instead of squeezing the year — 14 px
@@ -126,8 +139,18 @@ With a mouse: tooltips, hover focus and the month band, as usual.
 
 ### Standard chart
 
-A Recharts `ComposedChart` with °C left (the model's scales) and mm right (0 to `rightMax`). The
-two axes aren't tied, unlike Walter-Lieth's ([climate-indices.md](climate-indices.md)).
+A Recharts `ComposedChart` with °C left (the model's scales) and mm right from 0. The two axes
+aren't tied, unlike Walter-Lieth's ([climate-indices.md](climate-indices.md)); the grid follows
+the °C ticks. The °C axis (`getStandardTempAxis` → `getTemperatureAxis`, screen and export) is
+the scales rounded outwards to the smallest step of 5, 10, 20, 50 whose rounded range keeps at
+most `STANDARD_TEMP_MAX_TICKS` ticks (9; 6 on a phone): both ends are labelled ticks, every
+value lies inside, and each end has less than one step of room (the scales are already rounded
+to 5 °C, so with 5 °C steps the domain is the scales themselves). Bolzano, −5…30 °C: every 5 °C;
+on a phone −10…30 every 10. A minimum exactly on a tick adds no step. The Walter-Lieth diagram
+keeps its own ticks. The mm ticks
+(`getPrecipitationTicks`, screen and export) are multiples of the smallest step of 10, 20, 25,
+50… that keeps at most 7, and the axis ends on the first one at or above `rightMax` (0, 20 …
+100, never … 80, 90); on a phone, four round ticks.
 
 - **Colours:** semantic only; an entity is told apart by its shape
   ([colors.md](colors.md#entities-shapes-and-hatches-not-colours)).
@@ -140,6 +163,13 @@ two axes aren't tied, unlike Walter-Lieth's ([climate-indices.md](climate-indice
   the variables filter and follow it; the last one on is locked. Card-level UI state, kept across
   layouts and chart types; Walter-Lieth ignores it.
 - **Month filter:** months outside it are dimmed, not removed.
+- **0 °C line:** when the °C domain crosses 0 (`crossesZeroTemperature`), `StandardChartAxes`
+  draws a thin dashed line at 0 °C (`CHART_ZERO_LINE`), above the grid and behind the data, so
+  single, split and overlay all get it, as does the Info figure. No legend entry, nothing for
+  screen readers. Walter-Lieth has none (its frost band shows frost). The SVG / PNG export draws
+  the same line from the same constant and check (`buildZeroLine`), after the grid, in its single,
+  split and overlay charts. Its colour, `--color-chart-reference-line`, sits between the grid's
+  and the axis lines' in both themes.
 
 ### Overlay and side by side
 
@@ -237,10 +267,17 @@ month's mean temperature and precipitation, one column under each month of the p
 follows the width the chart gives it (a container query): below 30rem a disclosure opens a
 vertical table instead. It has no row hover: it highlights the hovered month's column.
 
-In the standard overlay (`hasSections`) each unit is a section, and rows are headed by short
-labels (`getEntityShortLabels`: 1967, ’70–’00, MAD). The header column is the plot's left axis
-width, so longer labels are cut, with the full name in the title. Hovering a header focuses its
-entity. The Walter-Lieth overlay keeps the unit in each row, with the entities' markers.
+In an overlay (standard and Walter-Lieth) each row is headed by its unit in its colour, with the
+series' markers stacked beside it, one level with each value line, the unit centred across them
+(`UnitLabel`): two rows, one divider. The header column is the plot's left axis width, so the
+markers show the shape only (`SeriesMarker`, the shape of the series' legend entry, chip and
+points); the hatch stays in the legend and the bars. On a phone "mm" and a shape just fill the
+33px column; centring is `safe`, so anything wider spills right, never past the left edge. In
+the standard overlay each marker is named (`HeaderMarker`): `role="img"` with the full name
+(1961–1990, 2021, Paris) as its `aria-label` and `title`; hovering or focusing it focuses its
+entity, and while another is focused it takes the context colour. The Walter-Lieth overlay's
+markers are decoration. The export heads these rows with the unit and text labels instead
+(`getRowHeaders`, docs/export.md).
 
 ## Chart blocks
 

@@ -17,7 +17,6 @@ const chipLabels = (page: Page) =>
     .locator("main [aria-haspopup=dialog]")
     .evaluateAll((chips) => chips.map((chip) => chip.getAttribute("aria-label")));
 
-/** Opens the n-th dropdown inside the open sheet and picks an option by its value. */
 async function pickInSheet(page: Page, dropdownIndex: number, value: string) {
   const sheet = page.getByRole("dialog");
   await sheet.locator("button[aria-expanded]").nth(dropdownIndex).click();
@@ -32,10 +31,10 @@ async function openFullSheet(page: Page) {
 test.describe("Mobile filters", () => {
   test("a single-choice chip applies with replace and survives a reload", async ({ page }) => {
     await page.goto(CITY_URL);
-    await expect(page.getByRole("button", { name: "Resolution: 2.5 min" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Resolution: 30 sec" })).toBeVisible();
     const lengthBefore = await historyLength(page);
 
-    await page.getByRole("button", { name: "Resolution: 2.5 min" }).click();
+    await page.getByRole("button", { name: "Resolution: 30 sec" }).click();
     await pickInSheet(page, 0, "10m");
 
     await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -88,7 +87,6 @@ test.describe("Mobile filters", () => {
       expect(page.url()).toBe(urlBefore);
       await expect(page.getByRole("button", { name: "Filters, none changed" })).toBeVisible();
 
-      // * reopened, the sheet starts from the applied filters again
       await openFullSheet(page);
       await expect(page.getByRole("dialog").locator("button[aria-expanded]").first()).toContainText(
         "1970–2000",
@@ -105,7 +103,7 @@ test.describe("Mobile filters", () => {
       if (DATA_REQUEST.test(request.url())) requests.push(request.url());
     });
     await page.goto(CITY_URL);
-    await page.getByRole("button", { name: "Resolution: 2.5 min" }).click();
+    await page.getByRole("button", { name: "Resolution: 30 sec" }).click();
     await pickInSheet(page, 0, "10m");
     await expect(page).toHaveURL(/grid=10m/);
     await openFullSheet(page);
@@ -137,7 +135,7 @@ test.describe("Mobile filters", () => {
   }) => {
     await page.goto(CITY_URL);
     const disabledVariables = page.getByRole("button", {
-      name: "Variables: Not available in Walter-Lieth view",
+      name: "Variables: Not available in Walter-Lieth view. Show why",
     });
     await expect(disabledVariables).toBeVisible();
 
@@ -156,13 +154,13 @@ test.describe("Mobile filters", () => {
     page,
   }) => {
     await page.goto(PERIODS_URL);
-    // * below lg the selectors are on the page, applying at once — not in the (hidden) sidebar
-    await expect(page.locator("main").getByTestId("period-b-select")).toBeVisible();
-    await expect(page.locator("aside").getByTestId("period-b-select")).toHaveCount(0);
-    await page.getByTestId("period-b-select").click();
-    await page.getByTestId("period-b-option-c1981-2010").click();
+    const periodB = page.getByRole("button", { name: /^Period B/ });
+    await expect(periodB).toHaveCount(1);
+    await expect(page.locator("main").getByRole("button", { name: /^Period B/ })).toBeVisible();
+    await expect(page.locator("aside").getByTestId("sidebar-period-b-select")).toBeHidden();
+    await periodB.click();
+    await page.getByTestId("page-period-b-option-c1981-2010").click();
     await expect(page).toHaveURL(/period2=c1981-2010/);
-    // * Period A is the default, so it isn't written
     expect(param(page, "period1")).toBeNull();
 
     await page.getByRole("button", { name: "Swap periods" }).click();
@@ -186,11 +184,11 @@ test.describe("Mobile filters", () => {
 
   test("Back with a sheet open closes it without changing the URL", async ({ page }) => {
     await page.goto(CITY_URL);
-    await expect(page.getByRole("button", { name: "Resolution: 2.5 min" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Resolution: 30 sec" })).toBeVisible();
     const urlBefore = page.url();
 
     for (const open of [
-      () => page.getByRole("button", { name: "Resolution: 2.5 min" }).click(),
+      () => page.getByRole("button", { name: "Resolution: 30 sec" }).click(),
       () => openFullSheet(page),
     ]) {
       await open();
@@ -199,7 +197,6 @@ test.describe("Mobile filters", () => {
       await expect(page.getByRole("dialog")).toHaveCount(0);
       expect(page.url()).toBe(urlBefore);
     }
-    // * still on the page: Back left only the sheets' own entries
     await expect(page.getByRole("button", { name: /^Filters/ })).toBeVisible();
   });
 });

@@ -1,12 +1,13 @@
 import { InfoIcon } from "@/components/svg";
+import { InfoSectionLink } from "@/components/UI/InfoSectionLink";
 import { Popover } from "@/components/UI/Popover";
+import { INFO_SECTION_IDS } from "@/constants";
 import { useTranslations } from "next-intl";
 import {
   WALTER_LIETH_GUIDE_CLASSES as C,
   WALTER_LIETH_GUIDE_ITEMS,
 } from "./WalterLiethGuide.constant";
 
-/** "How to read this diagram": the WL conventions in a small popover. */
 export function WalterLiethGuide() {
   const t = useTranslations();
   const title = t("chart.wlGuideButton");
@@ -26,6 +27,11 @@ export function WalterLiethGuide() {
           <li key={key}>{t(`chart.wlGuide.${key}`)}</li>
         ))}
       </ul>
+      <p className={C.FOOTER}>
+        <InfoSectionLink sectionId={INFO_SECTION_IDS.WALTER_LIETH}>
+          {t("chart.wlGuideLearnMore")}
+        </InfoSectionLink>
+      </p>
     </Popover>
   );
 }

@@ -1,15 +1,14 @@
-import type { EStatValueSize } from "@/enums";
+import type { ReactNode } from "react";
+import type { EStatLabelSize, EStatValueSize } from "@/enums";
 import type { TUpdateFlashKeys } from "@/types";
 
 export type TStatCardProps = {
   label: string;
-  value: string;
-  /** a unit after the value, smaller: "°C", "mm" */
+  value: ReactNode;
   unit?: string | undefined;
-  /** a line under the value */
   sub?: string | undefined;
   valueColor?: string | undefined;
   valueSize?: EStatValueSize | undefined;
-  /** the series whose data updates flash the card — every series of the page by default */
+  labelSize?: EStatLabelSize | undefined;
   flashKeys?: TUpdateFlashKeys | undefined;
 };

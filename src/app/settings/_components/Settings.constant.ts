@@ -1,19 +1,43 @@
 import { FlashBorderIcon, FlashGlowIcon, MonitorIcon, MoonIcon, SunIcon } from "@/components/svg";
 import { FOCUS_RING_CLASS } from "@/constants";
-import { ETheme, EUpdateFlashVariant } from "@/enums";
+import { ESettingsControlPlacement, ETextSize, ETheme, EUpdateFlashVariant } from "@/enums";
 import type { TBarStyleOption } from "./Settings.type";
 
-// * each section's title id — the section is named by it
 export const SETTINGS_SECTION_IDS = {
   LANGUAGE: "settings-language",
   APPEARANCE: "settings-appearance",
   CHARTS_AND_FILTERS: "settings-charts-and-filters",
+  PRIVACY: "settings-privacy",
+  FEEDBACK: "settings-feedback",
 } as const;
 
 export const THEME_OPTIONS = [
   { value: ETheme.LIGHT, labelKey: "settings.themeOptions.light", Icon: SunIcon },
   { value: ETheme.DARK, labelKey: "settings.themeOptions.dark", Icon: MoonIcon },
   { value: ETheme.SYSTEM, labelKey: "settings.themeOptions.system", Icon: MonitorIcon },
+] as const;
+
+export const TEXT_SIZE_OPTIONS = [
+  {
+    value: ETextSize.SMALLER,
+    labelKey: "settings.textSizeOptions.smaller",
+  },
+  {
+    value: ETextSize.SMALL,
+    labelKey: "settings.textSizeOptions.small",
+  },
+  {
+    value: ETextSize.DEFAULT,
+    labelKey: "settings.textSizeOptions.default",
+  },
+  {
+    value: ETextSize.LARGE,
+    labelKey: "settings.textSizeOptions.large",
+  },
+  {
+    value: ETextSize.LARGER,
+    labelKey: "settings.textSizeOptions.larger",
+  },
 ] as const;
 
 export const UPDATE_HIGHLIGHT_OPTIONS = [
@@ -29,7 +53,6 @@ export const UPDATE_HIGHLIGHT_OPTIONS = [
   },
 ] as const;
 
-// * the charts and filters section's switches, in order
 export const BEHAVIOUR_SETTINGS = [
   {
     key: "autoApplyFilters",
@@ -53,7 +76,6 @@ export const BEHAVIOUR_SETTINGS = [
   },
 ] as const;
 
-// * the bar style cards, in BAR_STYLES' order: the default first
 export const BAR_STYLE_OPTIONS = [
   {
     value: "plain",
@@ -72,13 +94,10 @@ export const BAR_STYLE_OPTIONS = [
   },
 ] as const satisfies readonly TBarStyleOption[];
 
-// * a bar style card's thumbnail (px, at the real chart's scale, so its gaps and hatches are the
-// * chart's): three months of three entities' bars, a Tmax and a Tmin curve over them
 export const BAR_STYLE_PREVIEW = {
   WIDTH: 120,
   HEIGHT: 76,
   PLOT: { LEFT: 6, RIGHT: 6, TOP: 8, BOTTOM: 6 },
-  // * per month, each entity's bar: its height (a share of the plot) and whether it's arid
   MONTHS: [
     [
       { height: 0.5, isArid: false },
@@ -96,7 +115,6 @@ export const BAR_STYLE_PREVIEW = {
       { height: 0.56, isArid: false },
     ],
   ],
-  // * each curve at the months' centres: a share of the plot from its top
   CURVES: [
     { variable: "tmax", points: [0.2, 0.08, 0.24] },
     { variable: "tmin", points: [0.52, 0.42, 0.58] },
@@ -111,45 +129,76 @@ export const SETTINGS_ROW_IDS = {
   BAR_STYLE: "settings-chart-bar-style",
 } as const;
 
-export const SETTINGS_CLASSES = {
-  // * one readable column — a label this far from its control is hard to follow on a wide screen
-  CARD: "mx-auto w-full max-w-2xl",
-  GROUPS: "flex flex-col divide-y divide-[var(--color-border)]",
-  GROUP: "py-5 first:pt-1 last:pb-1",
-  HEADING: "mb-1 text-[length:var(--font-md)] font-semibold text-[var(--color-text)]",
-  // * every row the same height rhythm, a hairline between rows
-  ROWS: "flex flex-col divide-y divide-[var(--color-border)] *:py-3 *:last:pb-0",
-  ROW: "flex items-center justify-between gap-4",
-  // * a control too wide to sit beside its label on a phone: under it there, centred
-  ROW_WIDE:
-    "flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4",
-  CONTROL_WIDE: "self-center sm:self-auto",
-  TEXT: "flex min-w-0 flex-col gap-0.5",
-  LABEL: "text-[length:var(--font-sm)] text-[var(--color-text)]",
-  DESCRIPTION: "text-[length:var(--font-xs)] text-[var(--color-text-secondary)]",
-  DISABLED_LABEL: "opacity-50",
-  // * the description and the disabled hint share one cell, so the row is as tall as the longer
-  // * of the two whichever shows
-  TEXT_STACK: "grid *:col-start-1 *:row-start-1",
-  HIDDEN_TEXT: "invisible",
-  // * the sub-settings: indented under their parent behind a thin line, no divider between
-  DEPENDENT: "flex flex-col gap-3",
-  DEPENDENT_CHILDREN: "ml-2 flex flex-col gap-3 border-l border-[var(--color-border)] pl-4",
+export const SETTINGS_DESCRIPTION_IDS = {
+  TEXT_SIZE: "settings-text-size-description",
+  UPDATE_HIGHLIGHT: "settings-update-highlight-description",
+  BAR_STYLE: "settings-chart-bar-style-description",
+  FEEDBACK: "settings-feedback-description",
 } as const;
 
-// * the bar style cards: macOS Appearance-style on desktop (the selected thumbnail ringed, its
-// * name bold); below `sm` iOS-style, a round indicator under each name
+// * a band of the background, not a border: a border can't be thinner than 1 CSS px
+const HAIRLINE =
+  "bg-[linear-gradient(var(--color-divider),var(--color-divider))] bg-[length:100%_var(--divider-width)] bg-top bg-no-repeat first:bg-none";
+
+const ROW_MIN_HEIGHT = "min-h-[max(3rem,48px)]";
+
+export const SETTINGS_CLASSES = {
+  CARD: "mx-auto w-full max-w-[40rem] px-4 sm:px-7 sm:py-1",
+  SECTION: `${HAIRLINE} py-4 sm:py-5`,
+  HEADING:
+    "mb-1 text-[length:var(--font-md)] font-semibold text-[var(--color-text)] sm:text-[length:var(--font-reading-card-title)]",
+  ROW: `${HAIRLINE} py-2.5 sm:py-3`,
+  ROW_SELF_LABELLED: `grid ${ROW_MIN_HEIGHT}`,
+  ROW_CONTENT: `flex ${ROW_MIN_HEIGHT} justify-between gap-x-4 gap-y-1 sm:gap-y-3`,
+  PLACEMENT: {
+    [ESettingsControlPlacement.FIT]: {
+      CONTENT: "flex-wrap items-center *:last:grow",
+      TEXT: "max-sm:contents",
+      LABEL: "max-sm:flex-[1000_1_auto]",
+      DESCRIPTION: "max-sm:order-last max-sm:basis-full",
+      CONTROL: "*:grow max-sm:flex max-sm:items-center sm:contents",
+      CONTROL_BESIDE: "max-sm:h-[calc(var(--font-sm)*1.6)]",
+      CONTROL_WRAPPED: "max-sm:mt-1",
+    },
+    [ESettingsControlPlacement.BESIDE]: {
+      CONTENT: "items-center",
+      TEXT: "max-sm:gap-1",
+      LABEL: "",
+      DESCRIPTION: "",
+      CONTROL: "contents",
+      CONTROL_BESIDE: "",
+      CONTROL_WRAPPED: "",
+    },
+    [ESettingsControlPlacement.BELOW]: {
+      CONTENT: "flex-col max-sm:gap-y-3",
+      TEXT: "max-sm:gap-1",
+      LABEL: "",
+      DESCRIPTION: "",
+      CONTROL: "contents",
+      CONTROL_BESIDE: "",
+      CONTROL_WRAPPED: "",
+    },
+  },
+  TEXT: "flex min-w-0 flex-[1000_1_auto] flex-col gap-0.5",
+  LABEL: "text-[length:var(--font-sm)] text-[var(--color-text)]",
+  DESCRIPTION: "w-0 min-w-full text-[length:var(--font-xs)] text-[var(--color-text-secondary)]",
+  DISABLED_LABEL: "opacity-50",
+  LINK_BUTTON:
+    "inline-flex min-h-target shrink-0 items-center whitespace-nowrap px-4 text-[length:var(--font-sm)]",
+} as const;
+
+const BAR_STYLE_NAME = "whitespace-nowrap text-center text-[length:var(--font-xs)]";
+
 export const BAR_STYLE_PICKER_CLASSES = {
-  // * below `sm` the three share the row, each thumbnail scaled to its third; from `sm` at size
-  GROUP: "flex w-full max-w-sm items-start gap-2 sm:w-auto sm:max-w-none sm:shrink-0 sm:gap-3",
-  CARD: `${FOCUS_RING_CLASS} group flex min-w-0 flex-1 cursor-pointer flex-col items-center gap-1.5 rounded-[var(--radius-sm)] p-1 sm:flex-none`,
-  PREVIEW: "block h-auto w-full sm:w-auto",
+  GROUP: "grid grid-cols-[repeat(3,minmax(min-content,1fr))] gap-2",
+  CARD: `${FOCUS_RING_CLASS} group flex min-h-target min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-[var(--radius-sm)] p-1`,
+  PREVIEW: "block h-auto w-full",
   THUMB:
-    "block w-full overflow-hidden rounded-[var(--radius-xs)] border border-[var(--color-border)] bg-[var(--color-surface)] transition-shadow duration-150 sm:w-auto",
+    "block w-full max-w-[122px] overflow-hidden rounded-[var(--radius-xs)] border border-[var(--color-border)] bg-[var(--color-surface)]",
   THUMB_SELECTED:
-    "sm:ring-2 sm:ring-[var(--color-primary)] sm:ring-offset-2 sm:ring-offset-[var(--color-surface)]",
-  NAME: "text-[length:var(--font-xs)] text-[var(--color-text-secondary)] group-hover:text-[var(--color-text)]",
-  NAME_SELECTED: "text-[length:var(--font-xs)] font-semibold text-[var(--color-text)]",
+    "sm:outline-2 sm:outline-offset-2 sm:outline-solid sm:outline-[var(--color-primary)]",
+  NAME: `${BAR_STYLE_NAME} text-[var(--color-text-secondary)] group-hover:text-[var(--color-text)]`,
+  NAME_SELECTED: `${BAR_STYLE_NAME} font-semibold text-[var(--color-primary)]`,
   INDICATOR:
     "flex size-5 items-center justify-center rounded-full border border-[var(--color-border)] sm:hidden",
   INDICATOR_SELECTED:

@@ -14,12 +14,11 @@ import type {
 import { computeCompareStats } from "./climateComparison.util";
 import { getMartonneBadge } from "./martonne.util";
 import { meanOf, toWalterLiethMonths, withMonthlyMean } from "./monthlyClimate.util";
-import { formatNumber } from "./numberFormat.util";
+import { formatDifference, formatValue as formatDisplayValue } from "./displayFormat.util";
 import { getFrostMonths } from "./walterLieth.util";
 
 const withUnit = (text: string, unit: string | null) => (unit ? `${text} ${unit}` : text);
 
-/** Frost months by the WL rule (mean min < 0 °C); null when any month's minimum is unknown. */
 function countFrostMonths(data: TComparisonTableSeries["data"]) {
   const months = toWalterLiethMonths(withMonthlyMean(data));
   const frost = months ? getFrostMonths(months) : null;
@@ -27,7 +26,6 @@ function countFrostMonths(data: TComparisonTableSeries["data"]) {
   return frost.filter((state) => state === EWalterLiethFrost.FROST).length;
 }
 
-/** Every row's raw number for one series — null when it can't be computed from the data. */
 function getMetricValues({
   data,
   altitude,
@@ -47,20 +45,31 @@ function getMetricValues({
 
 function formatValue(
   value: number | null,
-  { metric, digits }: TComparisonMetricFormat,
+  { metric, display }: TComparisonMetricFormat,
   { locale, unit }: TFormatComparisonValueOptions,
 ): TComparisonTableValue {
   if (value === null) return { text: MISSING_VALUE_LABEL };
-  // * every value with a real minus sign ("−3,6"), in the locale's decimals
-  const text = withUnit(formatNumber(value, { locale, digits, sign: ENumberSign.MINUS }), unit);
+  const formatted = formatDisplayValue(value, { metric: display, locale, sign: ENumberSign.MINUS });
+  const text = withUnit(formatted, unit);
   return metric === "martonne" ? { text, badge: getMartonneBadge(value) } : { text };
 }
 
-/**
- * The comparison table: every metric for both series and their difference, minuend −
- * subtrahend (B − A for cities, the later period for periods). A missing value reads as "—";
- * its difference is left out. The page and the export draw these rows.
- */
+function formatRowDifference(
+  [minuend, subtrahend]: readonly [number | null | undefined, number | null | undefined],
+  { display }: TComparisonMetricFormat,
+  { locale, unit }: TFormatComparisonValueOptions,
+): string | null {
+  if (
+    minuend === null ||
+    minuend === undefined ||
+    subtrahend === null ||
+    subtrahend === undefined
+  ) {
+    return null;
+  }
+  return withUnit(formatDifference({ minuend, subtrahend, metric: display, locale }), unit);
+}
+
 export function buildComparisonTable({
   seriesA,
   seriesB,
@@ -87,23 +96,12 @@ export function buildComparisonTable({
         metric: format.metric,
         a: formatValue(valuesA[format.metric], format, { locale, unit }),
         b: formatValue(valuesB[format.metric], format, { locale, unit }),
-        difference:
-          x !== null && y !== null
-            ? withUnit(
-                formatNumber(x - y, { locale, digits: format.digits, sign: ENumberSign.SIGNED }),
-                unit,
-              )
-            : null,
+        difference: formatRowDifference([x, y], format, { locale, unit }),
       };
     }),
   };
 }
 
-/**
- * The stats table: every metric for each series, a loading series' cells left empty (null), and
- * — for a pair with a minuend — the difference, minuend − the other. The page draws these rows;
- * a pair's export draws buildComparisonTable's.
- */
 export function buildStatsTable({
   series,
   minuendId,
@@ -129,13 +127,7 @@ export function buildStatsTable({
         values: values.map((entry, index) =>
           entry === null ? null : formatValue(raw[index] ?? null, format, { locale, unit }),
         ),
-        difference:
-          x !== null && x !== undefined && y !== null && y !== undefined
-            ? withUnit(
-                formatNumber(x - y, { locale, digits: format.digits, sign: ENumberSign.SIGNED }),
-                unit,
-              )
-            : null,
+        difference: formatRowDifference([x, y], format, { locale, unit }),
       };
     }),
   };

@@ -1,24 +1,26 @@
-import { EXPORT_MONTHLY_TABLE as M, EXPORT_MONTHLY_VALUES as V } from "@/constants";
+import { EXPORT_MONTHLY_TABLE as M, EXPORT_MONTHLY_VALUES as V, MONTHLY_VALUES } from "@/constants";
 import type {
   TExportChartColors,
   TExportMonthlyValuesArgs,
+  TExportRowHeaderArgs,
   TExportUnitMarkersArgs,
   TExportValuesRowsArgs,
   TMonthlyValuesRow,
+  TRowHeaders,
+  TRowHeadersArgs,
 } from "@/types";
 import { buildMonthlyValuesRows, escapeXml } from "@/utils";
+import { buildTableFrame, buildTableRule } from "./exportTable.util";
 import { buildHatchSwatch } from "./hatchExport.util";
 import { buildMarker } from "./monthlyTableExport.util";
-import { truncateToWidth } from "./textWrap.util";
+import { measureExportText } from "./textWrap.util";
 
-/** The export's unit colors — the WL red and blue, as on screen — and the values' text colour. */
 export const getValuesExportPalette = (colors: TExportChartColors) => ({
   temp: colors.wlTemp,
   prec: colors.wlPrec,
   text: colors.text,
 });
 
-/** The export's rows for these series, every value in the text colour, as on screen. */
 export const buildExportValuesRows = ({
   series,
   colors,
@@ -27,27 +29,37 @@ export const buildExportValuesRows = ({
   buildMonthlyValuesRows({
     series,
     palette: getValuesExportPalette(colors),
-    // * screen-reader names only — the export draws the units
     names: { tavg: "", prec: "" },
     locale,
   });
 
-/** A row's height: one line per series in its cells. */
+const getUnitWidth = () =>
+  Math.max(
+    ...Object.values(MONTHLY_VALUES.UNITS).map((unit) => measureExportText(unit, V.UNIT_FONT_SIZE)),
+  );
+
+export function getRowHeaders({ series, minGutter }: TRowHeadersArgs): TRowHeaders {
+  const widest = (labels: readonly string[]) =>
+    Math.max(0, ...labels.map((label) => measureExportText(label, V.VALUE_FONT_SIZE.WIDE)));
+  const full = series.map(({ label }) => label);
+  const labels =
+    widest(full) + V.ROW_HEADER.PADDING_X * 2 <= V.ROW_HEADER_MAX_WIDTH
+      ? full
+      : series.map(({ shortLabel }) => shortLabel);
+  const gutter =
+    V.ROW_HEADER.PADDING_X * 2 + getUnitWidth() + V.ROW_HEADER.UNIT_GAP + widest(labels);
+  return { labels, gutter: Math.max(minGutter, gutter) };
+}
+
 const rowHeight = (row: TMonthlyValuesRow | undefined) =>
   (row?.cells[0]?.length ?? 1) * V.LINE_HEIGHT + V.ROW_PADDING * 2;
 
-/** The table's height: its two rows. */
 export const getValuesTableHeight = (rows: readonly TMonthlyValuesRow[]) =>
   rows.reduce((sum, row) => sum + rowHeight(row), 0);
 
-/** Where the table goes under its plot: below the month labels (and the frost band). */
 export const getValuesTableTop = (plotBottom: number, monthLabelOffset: number) =>
   plotBottom + monthLabelOffset + V.GAP_ABOVE;
 
-/**
- * The values' font size: the width's own size, smaller where the longest value wouldn't fit
- * its month's column with a gap — so neighbours never run together ("−16.0−16.0").
- */
 export function fitValueFontSize(
   rows: readonly TMonthlyValuesRow[],
   monthWidth: number,
@@ -64,17 +76,9 @@ export function fitValueFontSize(
   return Math.max(V.FIT.MIN_FONT_SIZE, Math.min(preferred, Math.floor(fitting * 2) / 2));
 }
 
-/** A line's centre in a row: the row's lines stacked around its middle. */
 const lineCentre = (cy: number, line: number, lines: number) =>
   cy + (line - (lines - 1) / 2) * V.LINE_HEIGHT;
 
-/**
- * String twin of MonthlyValuesTable: a framed two-row table under a plot — the unit in its
- * color in the left gutter (in overlay with the series' markers beside it), one column per
- * month exactly under that month of the plot, A's value above B's in overlay. With row headers
- * (the standard overlay): each unit a section label over its row, the row headed by the series'
- * short labels — the legend holds the markings.
- */
 export function buildMonthlyValuesSvg({
   rows,
   span,
@@ -85,7 +89,6 @@ export function buildMonthlyValuesSvg({
   hatchPrefix,
   rowHeaders,
 }: TExportMonthlyValuesArgs) {
-  const hasSections = rowHeaders !== undefined;
   const monthCount = rows[0]?.cells.length ?? 0;
   if (monthCount === 0) return { svg: "", bottom: top };
   const monthWidth = (span.right - span.left) / monthCount;
@@ -101,27 +104,14 @@ export function buildMonthlyValuesSvg({
   const body = rows
     .map((row, r) => {
       const divider =
-        r > 0
-          ? `<line x1="${left}" y1="${rowTop}" x2="${left + width}" y2="${rowTop}" stroke="${colors.border}" stroke-width="1" />`
-          : "";
-      const section = hasSections
-        ? `<text x="${left + V.SECTIONS.PADDING_X}" y="${rowTop + V.SECTIONS.BASELINE}" font-size="${V.UNIT_FONT_SIZE}" font-weight="${V.UNIT_FONT_WEIGHT}" fill="${row.unitColor}">${escapeXml(row.unit)}</text>`
-        : "";
-      if (hasSections) rowTop += V.SECTIONS.HEIGHT;
+        r > 0 ? buildTableRule({ x1: left, y1: rowTop, x2: left + width, y2: rowTop, colors }) : "";
       const height = rowHeight(row);
       const cy = rowTop + height / 2;
-      // * the unit centred in the gutter, the overlay's markers beside it; with sections each
-      // * series' short label, level with its value line
       const centre = left + gutter / 2;
       const unitX = markers.length > 0 ? centre - V.UNIT_MARKER_GAP : centre;
       const anchor = markers.length > 0 ? "end" : "middle";
       const header = rowHeaders
-        ? rowHeaders
-            .map(
-              (label, line) =>
-                `<text x="${left + V.SECTIONS.PADDING_X}" y="${lineCentre(cy, line, rowHeaders.length) + V.BASELINE}" font-size="${fontSize}" fill="${colors.text}" style="font-variant-numeric:tabular-nums">${escapeXml(truncateToWidth(label, gutter - V.SECTIONS.PADDING_X - V.UNIT_MARKER_GAP, fontSize))}</text>`,
-            )
-            .join("")
+        ? buildRowHeader({ row, labels: rowHeaders, left, cy, fontSize, colors })
         : `<text x="${unitX}" y="${cy + V.BASELINE}" text-anchor="${anchor}" font-size="${V.UNIT_FONT_SIZE}" font-weight="${V.UNIT_FONT_WEIGHT}" fill="${row.unitColor}">${escapeXml(row.unit)}</text>${buildUnitMarkers({ row, markers, x: centre + V.UNIT_MARKER_GAP, cy, hatchPrefix })}`;
       const values = row.cells
         .map((entries, i) =>
@@ -134,16 +124,29 @@ export function buildMonthlyValuesSvg({
         )
         .join("");
       rowTop += height;
-      return divider + section + header + values;
+      return divider + header + values;
     })
     .join("");
 
   const height = rowTop - top;
-  const frame = `<rect x="${left}" y="${top}" width="${width}" height="${height}" rx="${V.RADIUS}" fill="${colors.bg}" stroke="${colors.border}" stroke-width="1" />`;
-  return { svg: frame + body, bottom: rowTop };
+  return { svg: buildTableFrame({ left, top, width, height, colors }) + body, bottom: rowTop };
 }
 
-/** An overlay row's markers beside its unit: the shape, the mm row's hatch before it. */
+function buildRowHeader({ row, labels, left, cy, fontSize, colors }: TExportRowHeaderArgs) {
+  const unitX = left + V.ROW_HEADER.PADDING_X;
+  const labelX = unitX + getUnitWidth() + V.ROW_HEADER.UNIT_GAP;
+  const unit = `<text x="${unitX}" y="${cy + V.BASELINE}" font-size="${V.UNIT_FONT_SIZE}" font-weight="${V.UNIT_FONT_WEIGHT}" fill="${row.unitColor}">${escapeXml(row.unit)}</text>`;
+  return (
+    unit +
+    labels
+      .map(
+        (label, line) =>
+          `<text x="${labelX}" y="${lineCentre(cy, line, labels.length) + V.BASELINE}" font-size="${fontSize}" fill="${colors.text}" style="font-variant-numeric:tabular-nums">${escapeXml(label)}</text>`,
+      )
+      .join("")
+  );
+}
+
 function buildUnitMarkers({ row, markers, x, cy, hatchPrefix }: TExportUnitMarkersArgs) {
   const withHatch = row.variable === "prec" && hatchPrefix !== undefined;
   const hatchWidth = withHatch ? M.MARKER_SIZE + V.UNIT_MARKER_GAP : 0;

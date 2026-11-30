@@ -9,17 +9,16 @@ import {
   pixelSelectedAvg,
   resolveCellBounds,
 } from "@/app/heat-map/_components/HeatMap.util";
+import { STATS_LEGEND_GRADIENT_STOPS } from "@/app/heat-map/_components/HeatMap.constant";
 import {
-  HEATMAP_VALUE_DIGITS,
-  STATS_LEGEND_GRADIENT_STOPS,
-} from "@/app/heat-map/_components/HeatMap.constant";
-import {
+  CSV_DECIMALS,
   DIFFERENCE_SIGN,
   EXPORT_PNG_SCALE,
   HEATMAP_EXPORT_SVG_LAYOUT,
   VARIABLE_LABELS,
 } from "@/constants";
-import { useFormatNumber } from "@/hooks/ui/useFormatNumber";
+import { EDisplayMetric } from "@/enums";
+import { useDisplayFormat } from "@/hooks/ui/useDisplayFormat";
 import type {
   THeatmapExportCell,
   THeatmapExportPayload,
@@ -29,6 +28,7 @@ import type {
 import {
   buildFilename,
   buildHeatmapExportSvg,
+  formatCsvNumber,
   downloadSvgString,
   exportTableToCsv,
   getPolygonBounds,
@@ -39,7 +39,6 @@ import {
 } from "@/utils";
 import { useTranslations } from "next-intl";
 
-/** The heat map's CSV, PNG and SVG exports — none while the region has no data. */
 export function useHeatMapExport({
   selection: { bbox, polygon },
   bindings,
@@ -55,7 +54,7 @@ export function useHeatMapExport({
   shareUrl,
 }: TUseHeatMapExportArgs): THeatMapExportHandlers {
   const t = useTranslations();
-  const formatNumber = useFormatNumber();
+  const { formatValue } = useDisplayFormat();
   const fileParts = [activeVariable, periodLabel];
 
   function handleExportCSV() {
@@ -65,13 +64,17 @@ export function useHeatMapExport({
         const lng = typeof b.lng?.value === "string" ? parseFloat(b.lng.value) : NaN;
         const value = pixelAnnualAvg(b);
         if (isNaN(lat) || isNaN(lng) || isNaN(value)) return null;
-        return [lat.toFixed(4), lng.toFixed(4), value.toFixed(2)];
+        return [
+          formatCsvNumber(lat, CSV_DECIMALS.COORDINATE),
+          formatCsvNumber(lng, CSV_DECIMALS.COORDINATE),
+          formatCsvNumber(value, CSV_DECIMALS.HEATMAP_VALUE),
+        ];
       })
       .filter((r): r is string[] => r !== null);
     exportTableToCsv(buildFilename("heatmap", fileParts, "csv"), ["lat", "lng", "value"], rows);
   }
 
-  /** Colors are resolved from the live DOM, so this only ever runs inside a click handler. */
+  /** colours are resolved from the live DOM, so this runs only inside a click handler */
   function buildPayload(): THeatmapExportPayload | null {
     const selectionBounds = bbox ?? (polygon ? getPolygonBounds(polygon) : null);
     const exportSelection: THeatmapExportSelection | null = bbox
@@ -81,8 +84,7 @@ export function useHeatMapExport({
         : null;
     if (!selectionBounds || !exportSelection) return null;
 
-    // * mirrors HeatmapLayer's own values and range, so the export's cells match the live map —
-    // * also with a month filter, while the stats and the gradient stay annual, as on the page
+    // * mirrors HeatmapLayer's values and range, so the export's cells match the live map
     const cellSize = gridDelta(gridSize);
     const getCellValue = (b: TWorldClimBoxBinding) =>
       selectedMonths.length > 0 ? pixelSelectedAvg(b, selectedMonths) : pixelAnnualAvg(b);
@@ -90,7 +92,6 @@ export function useHeatMapExport({
     const cellMin = cellValues.length > 0 ? Math.min(...cellValues) : 0;
     const cellMax = cellValues.length > 0 ? Math.max(...cellValues) : 0;
 
-    // * the light palette's colours, as every export
     const stops = readExportPalette((style) => resolveColorScale(colorScale, style));
     const cells: THeatmapExportCell[] = [];
     for (const binding of bindings) {
@@ -109,7 +110,8 @@ export function useHeatMapExport({
         stops,
       ),
     );
-    const fmt = (v: number) => `${formatNumber(v, { digits: HEATMAP_VALUE_DIGITS })} ${unit}`;
+    const fmt = (v: number) =>
+      `${formatValue(v, { metric: EDisplayMetric.HEATMAP_VALUE })} ${unit}`;
     const statRow = (labelKey: string, value: string) => ({
       label: t(labelKey),
       value,
@@ -127,7 +129,7 @@ export function useHeatMapExport({
         statRow("heatMap.stats.stdDev", `${DIFFERENCE_SIGN.NONE}${fmt(stats.stdDev)}`),
         {
           label: t("heatMap.stats.cellsAnalyzed"),
-          value: formatNumber(stats.count, { hasGrouping: true }),
+          value: formatValue(stats.count, { metric: EDisplayMetric.CELL_COUNT }),
         },
       ],
       gradientColors,

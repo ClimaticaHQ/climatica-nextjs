@@ -1,21 +1,19 @@
 import { CloseIcon } from "@/components/svg";
 import { useTranslations } from "next-intl";
 import {
+  ACTION_CLASS,
   DISMISSIBLE_MESSAGE_CLASSES as D,
   STATUS_MESSAGE_CLASSES,
   STATUS_MESSAGE_ROLES,
 } from "./StatusMessage.constant";
 import type { TStatusMessageProps } from "./StatusMessage.type";
 
-/**
- * A page's empty or error message — the one way every page shows either. With onDismiss, a
- * compact notice by its control that the reader can close.
- */
 export function StatusMessage({
   variant,
   message,
   suppressHydrationWarning,
   onDismiss,
+  action,
 }: TStatusMessageProps) {
   const t = useTranslations();
 
@@ -31,6 +29,17 @@ export function StatusMessage({
         >
           <CloseIcon />
         </button>
+      </div>
+    );
+  }
+
+  if (action !== undefined) {
+    return (
+      <div className={STATUS_MESSAGE_CLASSES[variant]}>
+        <p role={STATUS_MESSAGE_ROLES[variant]} suppressHydrationWarning={suppressHydrationWarning}>
+          {message}
+        </p>
+        <p className={ACTION_CLASS}>{action}</p>
       </div>
     );
   }

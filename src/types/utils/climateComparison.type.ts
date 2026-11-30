@@ -1,4 +1,5 @@
-/** Each statistic is null when any month it depends on is missing (shown as "—"). */
+import type { TValuePair } from "./numberFormat.type";
+
 export type TCompareStats = {
   avgTmax: number | null;
   avgTmin: number | null;
@@ -9,10 +10,9 @@ export type TCompareStats = {
 
 export type TDiffStats = {
   warmerCity: "A" | "B" | "tie";
-  tmaxDiff: number;
+  avgTmax: TValuePair;
   moreRainCity: "A" | "B" | "tie";
-  precDiff: number;
-  /** 0 = January — named in the UI's locale where shown */
+  totalPrec: TValuePair;
   hottestMonthIndex: number;
   hottestTempA: number;
   hottestTempB: number;

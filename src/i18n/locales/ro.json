@@ -1,7 +1,8 @@
 {
   "navbar": {
     "toggleMenu": "Comută meniul",
-    "settings": "Setări"
+    "settings": "Setări",
+    "about": "Despre"
   },
   "pages": {
     "climateStatistics": {
@@ -30,7 +31,7 @@
     "coordsResult": "Mergi la coordonate"
   },
   "climateStatistics": {
-    "cellResolution": "Rezoluția celulei:",
+    "cellResolution": "Rezoluția celulei",
     "stats": {
       "avgTmax": "Temp. max. medie",
       "avgTmin": "Temp. min. medie",
@@ -165,6 +166,7 @@
       "veryHumid": "Foarte umed (hasură plină): peste 100 mm, scară comprimată 1:10",
       "frost": "Bandă de îngheț: luni cu minima medie sub 0 °C"
     },
+    "wlGuideLearnMore": "Află mai multe despre această diagramă",
     "wlShading": "Umbrire",
     "wlShadingNone": "Fără",
     "mode": "Tip de grafic",
@@ -203,7 +205,8 @@
     "scrollHint": "Glisează pentru a vedea toate lunile"
   },
   "loading": {
-    "dataUpdated": "Date actualizate: {location}, {period}"
+    "dataUpdated": "Date actualizate: {location}, {period}",
+    "chart": "Se încarcă graficul"
   },
   "errors": {
     "fetchClimateData": "Eroare la preluarea datelor climatice",
@@ -211,7 +214,8 @@
     "searchUnavailable": "Căutarea orașelor nu este disponibilă momentan. Încearcă din nou în câteva momente.",
     "dataSourceUnavailable": "Serviciul de date climatice nu răspunde. Încearcă din nou în câteva momente.",
     "connection": "Serverul nu poate fi accesat. Verifică-ți conexiunea și încearcă din nou.",
-    "placeLookupFailed": "Nu s-a putut obține numele locului pentru acest punct — se afișează coordonatele lui."
+    "placeLookupFailed": "Nu s-a putut obține numele locului pentru acest punct — se afișează coordonatele lui.",
+    "reportProblem": "Semnalează o problemă"
   },
   "geolocation": {
     "notSupported": "Geolocarea nu este suportată de browserul tău",
@@ -219,18 +223,21 @@
     "permissionDenied": "Accesul la locație a fost refuzat. Permite accesul din setările browserului",
     "unavailable": "Nu s-a putut determina locația ta",
     "timeout": "Solicitarea de locație a expirat. Te rugăm să încerci din nou",
-    "unknown": "A apărut o eroare necunoscută"
+    "unknown": "A apărut o eroare necunoscută",
+    "pointLabel": "Locația mea {lat}, {lng}",
+    "yourLocation": "Locația ta"
   },
   "map": {
     "selectedFromMap": "Selectat de pe hartă",
     "pointLabel": "Punct pe hartă {lat}, {lng}",
-    "gridCell": "Celulă grilă: {size}"
+    "gridCell": "Celulă grilă: {size}",
+    "highlightedPlace": "Locul evidențiat pe hartă"
   },
   "cellSizes": {
-    "10m": "10 min (~324 km²)",
-    "5m": "5 min (~81 km²)",
-    "2_5m": "2,5 min (~20,25 km²)",
-    "30s": "30 sec (~1 km²)",
+    "10m": "10 min (~{area} km²)",
+    "5m": "5 min (~{area} km²)",
+    "2_5m": "2,5 min (~{area} km²)",
+    "30s": "30 sec (~{area} km²)",
     "onlyForPeriod": "Doar pentru Climă {period}"
   },
   "cellSizesShort": {
@@ -254,12 +261,14 @@
       "value": "{name}: {value}",
       "variablesCount": "{count, plural, one {# variabilă} few {# variabile} other {# de variabile}}",
       "allMonths": "Toate lunile",
-      "monthsCount": "{count, plural, one {# lună} few {# luni} other {# de luni}}"
+      "monthsCount": "{count, plural, one {# lună} few {# luni} other {# de luni}}",
+      "unavailable": "{name}: {reason}. Vezi de ce"
     },
     "sheet": {
       "apply": "Aplică",
       "reset": "Resetează"
-    }
+    },
+    "resolutionHelp": "Ce înseamnă rezoluțiile?"
   },
   "validation": {
     "year": {
@@ -396,13 +405,23 @@
     "sections": {
       "language": "Limbă",
       "appearance": "Aspect",
-      "chartsAndFilters": "Grafice și filtre"
+      "chartsAndFilters": "Grafice și filtre",
+      "privacy": "Confidențialitate",
+      "feedback": "Feedback"
     },
     "theme": "Temă",
     "themeOptions": {
       "light": "Luminoasă",
       "dark": "Întunecată",
       "system": "Sistem"
+    },
+    "textSize": "Dimensiunea textului",
+    "textSizeOptions": {
+      "smaller": "Mai mică",
+      "small": "Mică",
+      "default": "Implicită",
+      "large": "Mare",
+      "larger": "Mai mare"
     },
     "autoScroll": "Derulare automată la rezultate",
     "syncCity": "Sincronizează orașul selectat pe toate paginile",
@@ -428,14 +447,363 @@
     "descriptions": {
       "animations": "Tranziții line când se schimbă graficele și datele",
       "updateHighlight": "Cum este marcat un card când datele lui se actualizează",
-      "autoApplyFilters": "Modificările filtrelor se aplică imediat; dezactivat, așteaptă „Aplică filtrele”",
+      "autoApplyFilters": "Dezactivat, modificările așteaptă „Aplică filtrele”",
       "syncCity": "Orașul ales pe o pagină se deschide și pe celelalte pagini",
       "syncFilters": "Filtrele alese pe o pagină se aplică și pe celelalte pagini",
       "autoScroll": "Derulează la rezultate după ce alegi un oraș",
-      "chartBarStyle": "Cum se deosebesc orașele sau perioadele în graficele suprapuse"
+      "chartBarStyle": "Cum se deosebesc orașele sau perioadele în graficele suprapuse",
+      "analytics": "Permite Google Analytics să numere vizitele și să vadă ce pagini și funcții sunt folosite. Dacă o dezactivezi, Climatica funcționează la fel.",
+      "feedback": "Semnalează o problemă sau spune-ne ce ți-ar plăcea să vezi"
     },
     "hints": {
       "turnOnAnimations": "Pornește animațiile ca să alegi o evidențiere"
+    },
+    "analytics": "Statistici",
+    "feedback": "Trimite feedback",
+    "openFeedback": "Deschide formularul"
+  },
+  "info": {
+    "externalLink": "(se deschide într-o filă nouă)",
+    "nav": {
+      "label": "Pagini de informare",
+      "about": "Despre",
+      "guide": "Ghid de utilizare",
+      "data": "Date și metode",
+      "feedback": "Feedback",
+      "contents": "Cuprins",
+      "breadcrumb": "Te afli aici"
+    },
+    "pages": {
+      "about": {
+        "title": "Despre Climatica",
+        "description": "Date climatice pentru orice loc de pe Pământ, fără software GIS."
+      },
+      "guide": {
+        "title": "Ghid de utilizare",
+        "description": "Cum găsești un loc, cum citești diagramele, cum compari, filtrezi și exporți."
+      },
+      "data": {
+        "title": "Date și metode",
+        "description": "De unde provin valorile, ce descriu și cum se calculează indicatorii."
+      },
+      "feedback": {
+        "title": "Feedback",
+        "description": "Spune-ne ce funcționează, ce nu sau ce ți-ar plăcea să vezi. Echipa citește fiecare mesaj."
+      }
+    },
+    "sections": {
+      "howItWorks": "Cum funcționează",
+      "dataSources": "Surse de date",
+      "team": "Echipa",
+      "sourceCode": "Cod sursă și versiuni",
+      "cite": "Cum se citează",
+      "privacy": "Confidențialitate",
+      "findPlace": "Găsește un loc",
+      "walterLieth": "Citește o diagramă Walter-Lieth",
+      "compare": "Compară locuri și perioade",
+      "filters": "Filtre",
+      "export": "Exportă și distribuie",
+      "questions": "Întrebări",
+      "cellValues": "Ce descrie o valoare",
+      "resolutions": "Rezoluții spațiale",
+      "periods": "Perioade și variabile",
+      "indicators": "Indicatori climatici",
+      "references": "Bibliografie"
+    },
+    "about": {
+      "hero": {
+        "description": "Climatica îți permite să explorezi interactiv setul global de date WorldClim, prin diagrame Walter-Lieth, grafice climatice și hărți. Alege orice punct de pe uscat pentru a-i vedea normalele climatice sau vremea dintr-un singur an, compară două locuri sau două perioade ori vezi pe o hartă cum variază clima într-o regiune întreagă. Fără cont, fără nimic de instalat.",
+        "openCityClimate": "Deschide Clima orașului",
+        "readGuide": "Citește ghidul de utilizare"
+      },
+      "facts": {
+        "resolutions": "Rezoluții spațiale",
+        "resolutionsRange": "De la {finest} la {coarsest}",
+        "normals": "Normale climatice",
+        "normalsRange": "De la {first} la {last}",
+        "weatherYears": "Ani de date meteo",
+        "weatherYearsCount": "{count} de ani de date lunare",
+        "languages": "Limbi ale interfeței"
+      },
+      "howItWorks": {
+        "intro": "Fiecare valoare de pe ecran parcurge același drum, de la o arhivă globală de rastere până în browserul tău.",
+        "steps": {
+          "archive": {
+            "label": "Sursă",
+            "title": "Arhiva WorldClim",
+            "text": "Rastere lunare globale de temperatură și precipitații: normale climatice pe 30 de ani și vremea anuală obținută prin reducerea la scară a datelor CRU TS."
+          },
+          "scrapi": {
+            "label": "Serviciu",
+            "title": "SCRAPI",
+            "text": "Un API de la {university} care răspunde la întrebări despre rastere: valorile unei celule, ale unui dreptunghi sau ale unui poligon, precum și dalele de hartă care desenează o variabilă peste o regiune."
+          },
+          "climatica": {
+            "label": "Interfață",
+            "title": "Climatica",
+            "text": "Cere de la SCRAPI celulele pe care le alegi și le desenează ca diagrame, tabele și hărți, păstrând răspunsurile în cache ca întrebările repetate să fie rapide."
+          }
+        }
+      },
+      "sources": {
+        "intro": "Climatica nu păstrează date climatice proprii. Valorile, numele locurilor și hărțile provin din aceste surse.",
+        "scrapi": {
+          "text": "SCRAPI este API-ul din care Climatica citește fiecare valoare. Publică rasterele WorldClim ca date legate și răspunde la interogări despre puncte, regiuni și metadate.",
+          "author": "Creat de <link>{author}</link>",
+          "docs": "Citește documentația SCRAPI"
+        },
+        "worldclim": "Suprafețe climatice globale de înaltă rezoluție: normalele climatice și vremea lunară redusă la scară.",
+        "cruTs": "Observațiile lunare în grilă ale Climatic Research Unit, din care este redusă la scară vremea anuală WorldClim.",
+        "geonames": "Indexul geografic din spatele căutării de orașe: nume de locuri în multe limbi, coordonate și populații.",
+        "osm": "Harta de bază de sub fiecare hartă din Climatica.",
+        "visit": "Vizitează {name}"
+      },
+      "team": {
+        "roles": {
+          "development": "Design și dezvoltare",
+          "supervisionScrapi": "Coordonare; autorul SCRAPI",
+          "supervision": "Coordonare",
+          "forestManagement": "Expertiză în gestionarea pădurilor",
+          "designAdvice": "Consultanță pentru design și dezvoltare"
+        }
+      },
+      "code": {
+        "version": "Versiune",
+        "licence": "Licență",
+        "stack": "Realizat cu",
+        "repository": "Codul sursă pe GitHub",
+        "changelog": "Istoricul modificărilor"
+      },
+      "cite": {
+        "intro": "Dacă Climatica îți este de folos în lucrările tale, te rugăm să citezi:",
+        "copyCitation": "Copiază citarea",
+        "copyBibtex": "Copiază BibTeX",
+        "copied": "Copiat în clipboard",
+        "failed": "Nu s-a putut copia. Selectează textul și copiază-l manual."
+      },
+      "privacy": {
+        "account": "Nu ai nevoie de cont, iar Climatica nu te întreabă cine ești. Dacă accepți statisticile, Google Analytics stochează un identificator aleatoriu într-un cookie, ca să deosebească vizitele repetate.",
+        "storage": "Setările tale și locurile recente rămân în spațiul de stocare al acestui browser, iar limba într-un cookie. Ștergerea datelor site-ului le resetează.",
+        "location": "„Folosește locația mea” îi cere browserului poziția ta doar când apeși, și trimite doar coordonatele, pentru a obține datele lor.",
+        "feedback": "Mesajele trimise prin <feedback>formularul de feedback</feedback> ajung la echipa Climatica prin email și sunt folosite doar pentru a răspunde și a îmbunătăți aplicația.",
+        "analytics": "Climatica folosește Google Analytics doar dacă accepți, pentru a număra vizitele și a vedea ce pagini și funcții sunt folosite.",
+        "analyticsData": "Colectează paginile pe care le vezi, derularea până la finalul unei pagini, clicurile pe linkuri către alte site-uri, căutările făcute în aplicație, interacțiunile cu câmpurile de căutare, descărcările de fișiere, limba pe care o folosești în Climatica, locația ta aproximativă după adresa IP și tipul de dispozitiv și de browser. Google prelucrează aceste date.",
+        "analyticsChoice": "Dacă refuzi, nu se schimbă nimic în funcționarea Climatica. Îți poți schimba alegerea oricând din <settings>Setări</settings> sau din <cookies>Setări cookie</cookies>."
+      }
+    },
+    "guide": {
+      "findPlace": {
+        "intro": "Clima orașului, Compară orașe și Compară perioade pornesc de la un loc. Există patru moduri de a-l alege.",
+        "ways": {
+          "name": {
+            "title": "Caută după nume",
+            "text": "Scrie un oraș sau o localitate în câmpul de căutare și alege-o din listă. Numele funcționează în multe limbi."
+          },
+          "coordinates": {
+            "title": "Introdu coordonate",
+            "text": "Introdu latitudinea și longitudinea, de exemplu 46.4907, 11.3398, și alege „Mergi la coordonate”. Eticheta numește cea mai apropiată localitate."
+          },
+          "map": {
+            "title": "Dă clic pe hartă",
+            "text": "Dă clic oriunde pe uscat. Datele sunt pentru exact acel punct; eticheta numește cea mai apropiată localitate."
+          },
+          "location": {
+            "title": "Folosește locația mea",
+            "text": "Poziția browserului tău, dacă o permiți. Datele sunt pentru locul în care te afli; eticheta numește cea mai apropiată localitate."
+          }
+        }
+      },
+      "walterLieth": {
+        "intro": "O diagramă Walter-Lieth arată dintr-o privire anul unui loc: curbele de temperatură și de precipitații și suprafețele dintre ele, care deosebesc lunile umede de cele aride.",
+        "scale": "Cele două curbe împart o axă cu scară fixă, 1 °C la {ratio} mm, așa că o lună în care curba precipitațiilor coboară sub cea a temperaturii este aridă. Peste {breakpoint} mm, precipitațiile sunt comprimate de {compression} ori, ca lunile foarte ploioase să încapă în diagramă.",
+        "origin": "Heinrich Walter și Helmut Lieth au introdus diagrama pentru Klimadiagramm-Weltatlas (1960–1967), iar ecologia și biogeografia o folosesc și azi pentru a compara climatele dintr-o privire. Scara de 1 °C la {ratio} mm urmează regula lui Gaussen: o lună e secetoasă când precipitațiile în mm sunt sub dublul temperaturii în °C, exact acolo unde curba precipitațiilor coboară sub cea a temperaturii.",
+        "climates": {
+          "title": "Climate tipice",
+          "koppen": "Tip de climă Köppen–Geiger",
+          "cities": {
+            "madrid": "Madrid",
+            "london": "Londra",
+            "beijing": "Beijing",
+            "cairo": "Cairo",
+            "kyiv": "Kiev"
+          },
+          "descriptions": {
+            "madrid": "Mediteranean: vară secetoasă",
+            "london": "Oceanic: umed tot anul",
+            "beijing": "Muson: vară ploioasă, iarnă uscată și geroasă",
+            "cairo": "Deșert cald: arid tot anul",
+            "kyiv": "Continental umed: bandă lungă de îngheț"
+          },
+          "open": "Deschide în {page}",
+          "classification": "Tipurile de climă urmează clasificarea Köppen–Geiger.",
+          "mapsLink": "Hărți Köppen–Geiger (Beck et al., 2023)"
+        },
+        "limits": {
+          "title": "Limite",
+          "arid": "Perioada aridă e o regulă empirică: compară doar ploaia cu temperatura și ignoră evaporarea, vântul și solul.",
+          "cell": "Valorile sunt medii pe 30 de ani (sau un an în setul Vreme) pentru <link>celula rasterului</link>, nu pentru punctul exact.",
+          "frost": "Climatica simplifică banda de îngheț: diagrama originală deosebește lunile cu îngheț sigur (minima medie sub 0 °C) de cele cu îngheț posibil (minima absolută sub 0 °C). WorldClim nu are minime absolute, așa că se arată doar primul caz."
+        }
+      },
+      "compare": {
+        "cities": "Două locuri unul lângă altul, pentru aceeași perioadă sau același an: tabelul de statistici, ambele diagrame și diferența dintre ele.",
+        "periods": "Un loc de-a lungul normalelor climatice sau al anilor de date meteo, ca să vezi cum s-a schimbat clima sa.",
+        "layouts": {
+          "split": "Alăturat: fiecare serie în propriul panou. Extinde unul pe tot cardul când ai nevoie de detalii.",
+          "overlay": "Suprapus: seriile într-o singură diagramă, deosebite prin forma marcajelor, una dintre ele hașurată."
+        }
+      },
+      "filters": {
+        "sidebar": "Filtrele (setul de date, perioada sau anul, variabilele, rezoluția și lunile) se află în bara laterală pe ecranele late și în spatele butonului „Filtre” pe telefon. Modifică-le, apoi apasă „{apply}”.",
+        "autoApply": "În <link>Setări</link> poți activa sau dezactiva aplicarea automată: când e activată, filtrele se aplică pe măsură ce le schimbi; când e dezactivată, așteaptă „{apply}”. Poți păstra și locul și filtrele sincronizate între pagini."
+      },
+      "export": {
+        "intro": "Meniul de export de deasupra fiecărui grafic salvează ce vezi:",
+        "share": "Fiecare pagină păstrează în adresă locul, filtrele și vizualizarea, așa că, dacă copiezi URL-ul, distribui exact acea vizualizare. Imaginile exportate conțin și ele linkul."
+      },
+      "questions": {
+        "resolution": {
+          "question": "De ce se schimbă valorile când schimb rezoluția?",
+          "answer": "Fiecare valoare descrie întreaga celulă a grilei din jurul punctului tău, iar o celulă mai mare acoperă mai mult teren, adesea cu alte altitudini și peisaje. Schimbarea este de așteptat. <link>Vezi prin ce diferă rezoluțiile</link>."
+        },
+        "elevation": {
+          "question": "De ce diferă altitudinea de altitudinea oficială a locului?",
+          "answer": "Este altitudinea medie a celulei, nu cea a centrului unei localități sau a unei stații meteo. În văi și pe versanți, o celulă poate fi cu sute de metri mai sus sau mai jos decât localitatea; o rezoluție mai fină se apropie mai mult."
+        },
+        "thirtySeconds": {
+          "question": "De ce {finest} nu este disponibil pentru fiecare perioadă?",
+          "answer": "WorldClim publică rastere la {finest} doar pentru normalele sale climatice {period}. SCRAPI calculează celelalte normale din datele meteo anuale WorldClim, care merg până la {fallback}, așa că și acele perioade merg tot până acolo."
+        }
+      },
+      "moreQuestions": "N-ai găsit un răspuns? <link>Trimite-ne un mesaj</link>"
+    },
+    "data": {
+      "cell": {
+        "whole": "Fiecare valoare afișată de Climatica aparține celulei rasterului care conține punctul tău, nu punctului în sine. Harta conturează acea celulă.",
+        "mixed": "O celulă mare poate cuprinde fundul unei văi și versanții de deasupra, sau o coastă și uscatul din spatele ei. Valoarea ei este media tuturor acestora, așa că se poate să nu corespundă exact niciunui loc anume.",
+        "example": "Bolzano (normala {period}) este un bun exemplu. Orașul se află pe fundul unei văi alpine, la circa {valleyElevation} m. La {coarseGrid}, celula sa cuprinde munții din jur pe lângă fundul văii, așa că altitudinea medie a celulei este de {coarseElevation} m, iar temperatura medie anuală de {coarseTemperature} °C. La {fineGrid}, celula cuprinde doar fundul văii: {fineElevation} m și {fineTemperature} °C, mult mai aproape de oraș.",
+        "illustrationLabel": "Schema a două celule care conțin același punct. {coarse}: celula mare, printre vecinele ei. {fine}: celula mică din interiorul ei, cu punctul.",
+        "illustrationCaption": "Celulele care conțin același punct la două rezoluții (schemă, dimensiuni la ecuator).",
+        "calloutTitle": "Valorile se schimbă odată cu rezoluția — este de așteptat.",
+        "calloutText": "Fiecare perioadă se deschide la cea mai fină rezoluție disponibilă pentru ea. Alege o rezoluție mai grosieră ca să vezi media pe o suprafață mai mare.",
+        "cellLabel": "Celulă de {size} (~{area} km²)"
+      },
+      "resolutions": {
+        "intro": "Grilele WorldClim se măsoară în minute și secunde de arc. O celulă este aproape pătrată la ecuator și se îngustează spre poli.",
+        "caption": "Rezoluții spațiale, dimensiunea celulelor și disponibilitatea",
+        "resolution": "Rezoluție",
+        "area": "Suprafața la ecuator",
+        "roughly": "Aproximativ",
+        "availability": "Disponibilă pentru",
+        "areaValue": "≈ {value} km²",
+        "comparisons": {
+          "malta": "Cam cât Malta",
+          "paris": "Puțin mai mică decât Parisul",
+          "pitches": "≈ {count} terenuri de fotbal"
+        },
+        "worldclimRounding": "WorldClim rotunjește celula de {size} la ~{area} km².",
+        "everywhere": "Toate normalele climatice și toți anii de date meteo",
+        "onlyFor": "Doar normala climatică {periods}"
+      },
+      "periods": {
+        "climateIntro": "Medii pe 30 de ani ale fiecărei luni (normale climatice):",
+        "fromWorldClim": "normala WorldClim 2.1",
+        "averaged": "mediată din datele meteo anuale",
+        "climateVariables": "Variabile: {variables}. {restricted} doar pentru {period}.",
+        "weatherIntro": "Valorile lunare ale fiecărui an, {first}–{last}: CRU TS redus la scară de WorldClim.",
+        "weatherVariables": "Variabile: {variables}."
+      },
+      "indicators": {
+        "intro": "Climatica calculează trei indicatori din valorile lunare. T este temperatura medie a unei luni (media dintre maximă și minimă), iar P precipitațiile ei.",
+        "arid": {
+          "title": "Lună aridă",
+          "text": "Precipitații sub dublul temperaturii medii: curba precipitațiilor sub cea a temperaturii într-o diagramă Walter-Lieth. O lună cu exact P = 2T este considerată umedă."
+        },
+        "frost": {
+          "title": "Lună cu îngheț",
+          "text": "O temperatură minimă medie sub 0 °C, marcată de banda de îngheț de sub diagramă."
+        },
+        "martonne": {
+          "title": "Indicele de ariditate De Martonne",
+          "text": "Precipitațiile anuale (mm) împărțite la temperatura medie anuală plus 10 °C; cu cât e mai mic, cu atât e mai uscat. Nu este definit acolo unde temperatura medie anuală este de −10 °C sau mai puțin."
+        },
+        "figure": {
+          "aridBar": "O lună aridă: bara ei de precipitații e desenată în culoarea aridă, pentru că precipitațiile sunt sub dublul temperaturii medii (P < 2T).",
+          "frostLine": "O lună cu îngheț: linia temperaturii minime coboară sub 0 °C.",
+          "aridCount": "Luni aride: câte luni ale anului sunt aride.",
+          "martonne": "Indicele de ariditate De Martonne al anului, cu clasa lui."
+        }
+      }
+    },
+    "footer": {
+      "researchGroup": "Grupul de cercetare {group}",
+      "feedback": "Trimite feedback"
+    },
+    "figures": {
+      "source": "{place}, normala {period}, grilă de {grid}:"
+    },
+    "feedback": {
+      "typeLabel": "Ce ai vrea să trimiți?",
+      "types": {
+        "feedback": "Feedback",
+        "suggestion": "Sugestie",
+        "bug": "Eroare"
+      },
+      "typeDescriptions": {
+        "feedback": "Ce părere ai despre ea.",
+        "suggestion": "O idee sau o funcție care lipsește.",
+        "bug": "Ceva nu funcționează."
+      },
+      "message": "Mesaj",
+      "placeholders": {
+        "feedback": "Ce funcționează bine pentru tine și ce nu?",
+        "suggestion": "Ce ți-ar plăcea să facă Climatica?",
+        "bug": "Ce s-a întâmplat și ce te așteptai să se întâmple? Pașii până acolo ne ajută cel mai mult."
+      },
+      "messageErrors": {
+        "tooShort": "Scrie cel puțin {min} caractere.",
+        "tooLong": "Rămâi sub {max} caractere.",
+        "invalid": "Verifică acest mesaj."
+      },
+      "email": "Email",
+      "emailHint": "(opțional, dacă vrei un răspuns)",
+      "emailErrors": {
+        "invalid": "Introdu o adresă de email validă sau lasă câmpul gol."
+      },
+      "attachDetails": "Atașează detaliile tehnice",
+      "detailsIntro": "Se trimit odată cu mesajul tău:",
+      "showDetails": "Vezi ce se trimite",
+      "hideDetails": "Ascunde",
+      "details": {
+        "path": "Pagină",
+        "appVersion": "Versiunea aplicației",
+        "language": "Limba interfeței",
+        "browserAndOs": "Browser și sistem de operare",
+        "viewport": "Dimensiunea ferestrei"
+      },
+      "fullPath": "Include adresa completă a paginii",
+      "fullPathDescription": "Cu locurile și filtrele din ea",
+      "privacy": "Trimis prin e-mail echipei Climatica, folosit doar pentru a răspunde și a îmbunătăți aplicația. <link>Confidențialitate</link>",
+      "send": "Trimite",
+      "sending": "Se trimite…",
+      "issue": "<link>Deschide un issue pe GitHub</link>",
+      "sent": "Mulțumim, mesajul tău a fost trimis",
+      "sendAnother": "Trimite încă unul",
+      "error": "Mesajul nu a putut fi trimis. Încearcă din nou.",
+      "unavailable": "Formularul nu este disponibil acum. Scrie-ne la <link>{email}</link>.",
+      "honeypot": "Lasă acest câmp gol",
+      "tooFast": "Așteaptă puțin și încearcă din nou.",
+      "rateLimited": "Prea multe mesaje. Încearcă mai târziu.",
+      "rateLimitedIn": "Prea multe mesaje. Încearcă din nou peste {minutes, plural, one {# minut} few {# minute} other {# de minute}}.",
+      "invalid": "Unele câmpuri trebuie corectate. Verifică-le și încearcă din nou."
     }
+  },
+  "consent": {
+    "label": "Consimțământ pentru statistici",
+    "text": "Climatica ar vrea să folosească Google Analytics pentru a număra vizitele și a vedea ce pagini și funcții sunt folosite. Nimic nu este trimis către Google dacă nu accepți.",
+    "privacy": "Confidențialitate",
+    "accept": "Accept",
+    "reject": "Refuz",
+    "cookieSettings": "Setări cookie"
   }
 }

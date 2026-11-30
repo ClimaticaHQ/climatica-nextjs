@@ -2,9 +2,13 @@
 
 import { FilterIcon } from "@/components/svg";
 import { OptionMarker } from "@/components/UI/Dropdown/OptionMarker";
-import { EChipVariant } from "@/enums";
+import { EChipVariant, ETextScale } from "@/enums";
 import { useTranslations } from "next-intl";
-import { BAR_CHIP_CLASSES as BAR, TOGGLE_CHIP_CLASSES as TOGGLE } from "./Chip.constant";
+import {
+  BAR_CHIP_CLASSES as BAR,
+  TOGGLE_CHIP_SCALE_CLASSES,
+  TOGGLE_CHIP_CLASSES as TOGGLE,
+} from "./Chip.constant";
 import type {
   TAllFiltersChipProps,
   TChipProps,
@@ -12,10 +16,6 @@ import type {
   TValueChipProps,
 } from "./Chip.type";
 
-/**
- * A chip: a toggle (filters, years, chart variables), or — in the filter bar — a filter's value
- * or the all-filters chip, each opening a sheet.
- */
 export function Chip(props: TChipProps) {
   if (props.variant === EChipVariant.VALUE) return <ValueChip {...props} />;
   if (props.variant === EChipVariant.ALL_FILTERS) return <AllFiltersChip {...props} />;
@@ -30,10 +30,13 @@ function ToggleChip({
   markerShape,
   markerHatch,
   markerFill,
+  textScale = ETextScale.DEFAULT,
   onClick,
 }: TToggleChipProps) {
   const state = disabled
-    ? TOGGLE.DISABLED
+    ? isActive
+      ? TOGGLE.DISABLED_SELECTED
+      : TOGGLE.DISABLED
     : isLocked
       ? TOGGLE.LOCKED
       : isActive
@@ -47,7 +50,7 @@ function ToggleChip({
       disabled={disabled}
       aria-pressed={isActive}
       aria-disabled={isLocked || undefined}
-      className={`${TOGGLE.BASE} ${state}`}
+      className={`${TOGGLE.BASE} ${TOGGLE_CHIP_SCALE_CLASSES[textScale]} ${state}`}
     >
       {markerShape === undefined ? (
         label

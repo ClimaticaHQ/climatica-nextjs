@@ -7,20 +7,16 @@ import { useTranslations } from "next-intl";
 import { useCitySelection } from "./useCitySelection";
 import { useMapPointSelection } from "./useMapPointSelection";
 
-/**
- * City Climate's three ways to pick a city — search, your location, a click on the map — and
- * the one notice they share (a location or a place lookup that failed).
- */
 export function useCityClimatePicking({ city, onShown }: TUseCityClimatePickingArgs) {
   const t = useTranslations();
-  const { selectCity } = usePersistedCity();
+  const { selectCity, renameCity } = usePersistedCity();
   const { pickCity } = useCitySelection({ slot: ECitySlot.CITY, onPicked: onShown });
   const mapPoint = useMapPointSelection({
     onPicked: (point) => {
       selectCity(point);
       onShown(point);
     },
-    onResolved: selectCity,
+    onResolved: renameCity,
   });
   const { locate, isLocating, locationError, clearLocationError } = useGeolocation();
   const clearNotice = () => {
@@ -40,9 +36,12 @@ export function useCityClimatePicking({ city, onShown }: TUseCityClimatePickingA
       },
       // * your location is this page's city only — it doesn't follow to the other pages
       onLocate: () =>
-        locate((located) => {
-          selectCity(located);
-          onShown(located);
+        locate({
+          onLocated: (located) => {
+            selectCity(located);
+            onShown(located);
+          },
+          onRenamed: renameCity,
         }),
       onClearLocationError: clearNotice,
     },

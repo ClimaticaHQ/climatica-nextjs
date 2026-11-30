@@ -44,3 +44,5 @@ export type TCommonClimateParams = {
   variables: string;
   period: string;
 };
+
+export type TInfoPageKey = "about" | "guide" | "data" | "feedback";
