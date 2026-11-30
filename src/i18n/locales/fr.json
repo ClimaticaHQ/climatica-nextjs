@@ -604,7 +604,35 @@
       },
       "walterLieth": {
         "intro": "Un diagramme de Walter-Lieth montre l'année d'un lieu d'un coup d'œil : les courbes de température et de précipitations, et les surfaces entre elles qui distinguent les mois humides des mois arides.",
-        "scale": "Les deux courbes partagent un axe à échelle fixe, 1 °C pour {ratio} mm : un mois dont la courbe des précipitations passe sous celle des températures est donc aride. Au-delà de {breakpoint} mm, les précipitations sont comprimées {compression} fois pour que les mois très pluvieux tiennent encore."
+        "scale": "Les deux courbes partagent un axe à échelle fixe, 1 °C pour {ratio} mm : un mois dont la courbe des précipitations passe sous celle des températures est donc aride. Au-delà de {breakpoint} mm, les précipitations sont comprimées {compression} fois pour que les mois très pluvieux tiennent encore.",
+        "origin": "Heinrich Walter et Helmut Lieth ont introduit ce diagramme pour leur Klimadiagramm-Weltatlas (1960–1967), et l'écologie comme la biogéographie l'utilisent encore pour comparer des climats d'un coup d'œil. Son échelle de 1 °C pour {ratio} mm suit la règle de Gaussen : un mois est sec quand ses précipitations en mm sont inférieures au double de sa température en °C, exactement là où la courbe des précipitations passe sous celle des températures.",
+        "climates": {
+          "title": "Climats types",
+          "koppen": "Type de climat de Köppen–Geiger",
+          "cities": {
+            "madrid": "Madrid",
+            "london": "Londres",
+            "beijing": "Pékin",
+            "cairo": "Le Caire",
+            "kyiv": "Kyiv"
+          },
+          "descriptions": {
+            "madrid": "Méditerranéen : été sec",
+            "london": "Océanique : humide toute l'année",
+            "beijing": "Mousson : été pluvieux, hiver sec et gelé",
+            "cairo": "Désert chaud : aride toute l'année",
+            "kyiv": "Continental humide : longue bande de gel"
+          },
+          "open": "Ouvrir dans {page}",
+          "classification": "Les types de climat suivent la classification de Köppen–Geiger.",
+          "mapsLink": "Cartes de Köppen–Geiger (Beck et al., 2023)"
+        },
+        "limits": {
+          "title": "Limites",
+          "arid": "La période aride est une règle empirique : elle ne compare que la pluie et la température, sans tenir compte de l'évaporation, du vent ni du sol.",
+          "cell": "Les valeurs sont des moyennes sur 30 ans (ou une année dans le jeu Météo) pour <link>la cellule du raster</link>, pas pour le point exact.",
+          "frost": "Climatica simplifie la bande de gel : le diagramme d'origine distingue les mois de gel certain (minimum moyen inférieur à 0 °C) des mois de gel possible (minimum absolu inférieur à 0 °C). WorldClim ne fournit pas de minimums absolus, seuls les premiers sont donc indiqués."
+        }
       },
       "compare": {
         "cities": "Deux lieux côte à côte, pour la même période ou la même année : le tableau des statistiques, les deux diagrammes et la différence entre eux.",

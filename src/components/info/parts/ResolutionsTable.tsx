@@ -77,7 +77,7 @@ export function ResolutionsTable() {
           </table>
         </div>
       </Card>
-      <p className={C.SMALL}>
+      <p className={C.TEXT}>
         {t("info.data.resolutions.worldclimRounding", {
           size: arcLabel(CELL_SIZES.THIRTY_SECONDS),
           area: formatValue(CELL_AREAS[CELL_SIZES.THIRTY_SECONDS].WORLDCLIM_KM2, {

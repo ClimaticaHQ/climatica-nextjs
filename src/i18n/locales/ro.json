@@ -604,7 +604,35 @@
       },
       "walterLieth": {
         "intro": "O diagramă Walter-Lieth arată dintr-o privire anul unui loc: curbele de temperatură și de precipitații și suprafețele dintre ele, care deosebesc lunile umede de cele aride.",
-        "scale": "Cele două curbe împart o axă cu scară fixă, 1 °C la {ratio} mm, așa că o lună în care curba precipitațiilor coboară sub cea a temperaturii este aridă. Peste {breakpoint} mm, precipitațiile sunt comprimate de {compression} ori, ca lunile foarte ploioase să încapă în diagramă."
+        "scale": "Cele două curbe împart o axă cu scară fixă, 1 °C la {ratio} mm, așa că o lună în care curba precipitațiilor coboară sub cea a temperaturii este aridă. Peste {breakpoint} mm, precipitațiile sunt comprimate de {compression} ori, ca lunile foarte ploioase să încapă în diagramă.",
+        "origin": "Heinrich Walter și Helmut Lieth au introdus diagrama pentru Klimadiagramm-Weltatlas (1960–1967), iar ecologia și biogeografia o folosesc și azi pentru a compara climatele dintr-o privire. Scara de 1 °C la {ratio} mm urmează regula lui Gaussen: o lună e secetoasă când precipitațiile în mm sunt sub dublul temperaturii în °C, exact acolo unde curba precipitațiilor coboară sub cea a temperaturii.",
+        "climates": {
+          "title": "Climate tipice",
+          "koppen": "Tip de climă Köppen–Geiger",
+          "cities": {
+            "madrid": "Madrid",
+            "london": "Londra",
+            "beijing": "Beijing",
+            "cairo": "Cairo",
+            "kyiv": "Kiev"
+          },
+          "descriptions": {
+            "madrid": "Mediteranean: vară secetoasă",
+            "london": "Oceanic: umed tot anul",
+            "beijing": "Muson: vară ploioasă, iarnă uscată și geroasă",
+            "cairo": "Deșert cald: arid tot anul",
+            "kyiv": "Continental umed: bandă lungă de îngheț"
+          },
+          "open": "Deschide în {page}",
+          "classification": "Tipurile de climă urmează clasificarea Köppen–Geiger.",
+          "mapsLink": "Hărți Köppen–Geiger (Beck et al., 2023)"
+        },
+        "limits": {
+          "title": "Limite",
+          "arid": "Perioada aridă e o regulă empirică: compară doar ploaia cu temperatura și ignoră evaporarea, vântul și solul.",
+          "cell": "Valorile sunt medii pe 30 de ani (sau un an în setul Vreme) pentru <link>celula rasterului</link>, nu pentru punctul exact.",
+          "frost": "Climatica simplifică banda de îngheț: diagrama originală deosebește lunile cu îngheț sigur (minima medie sub 0 °C) de cele cu îngheț posibil (minima absolută sub 0 °C). WorldClim nu are minime absolute, așa că se arată doar primul caz."
+        }
       },
       "compare": {
         "cities": "Două locuri unul lângă altul, pentru aceeași perioadă sau același an: tabelul de statistici, ambele diagrame și diferența dintre ele.",

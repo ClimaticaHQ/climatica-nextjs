@@ -51,3 +51,19 @@ export function areScrollEdgesEqual(a: TScrollEdges, b: TScrollEdges) {
 export function scrollToSectionAfterSheetClose(id: string) {
   requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
 }
+
+export function whenRendered<T>(find: () => T | null, onFound: (found: T) => void) {
+  const found = find();
+  if (found !== null) {
+    onFound(found);
+    return () => {};
+  }
+  const observer = new MutationObserver(() => {
+    const next = find();
+    if (next === null) return;
+    observer.disconnect();
+    onFound(next);
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+  return () => observer.disconnect();
+}

@@ -124,6 +124,7 @@ deploys; after a change to what an API returns, `docker exec climatica-redis red
 | `test:python`                                         | the Solr data script's pytest suite (`.venv`)                                |
 | `cache:clear-city-search`, `cache:clear-nearest-city` | delete `city-search:*` / `nearest-city:*` (not counters)                     |
 | `bench`                                               | cold vs. cached API timings ([README](../scripts/benchmark/README.md))       |
+| `figures:climates`                                    | the Info gallery's climate snapshot, fetched through a running app's proxy   |
 
 Node's version is [`.nvmrc`](../.nvmrc), read locally and by CI; npm's is `packageManager`. The
 lock must be written by that npm: npm 10's `npm ci` rejects a lock written by npm 11 that omits an

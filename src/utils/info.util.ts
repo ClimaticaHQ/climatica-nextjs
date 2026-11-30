@@ -14,6 +14,8 @@ import {
   GRID_DELTA,
   REFERENCE_LINKS,
   ROUTES,
+  SIDEBAR_PARAMS,
+  TYPICAL_CLIMATES,
 } from "@/constants";
 import { EDisplayMetric, EFilterKey } from "@/enums";
 import type {
@@ -23,8 +25,10 @@ import type {
   TReferenceLink,
   TReferenceLinkArgs,
   TResolutionRow,
+  TTypicalClimateHrefArgs,
 } from "@/types";
 import { getFinestGridSize, isGridSizeOffered } from "./filters.util";
+import { serializeFilters } from "./filtersUrl.util";
 
 export function getInfoSectionHref(sectionId: string) {
   const page = INFO_PAGES.find(({ sections }) => sections.some(({ id }) => id === sectionId));
@@ -121,4 +125,18 @@ export function getReferenceLink({ url, title }: TReferenceLinkArgs): TReference
     return { href: getScholarSearchUrl(title), label: REFERENCE_LINKS.SCHOLAR_LABEL };
   }
   return null;
+}
+
+export function getTypicalClimateHref({ name, lat, lng }: TTypicalClimateHrefArgs) {
+  const place = new URLSearchParams({
+    [SIDEBAR_PARAMS.CITY]: name,
+    [SIDEBAR_PARAMS.LAT]: String(lat),
+    [SIDEBAR_PARAMS.LNG]: String(lng),
+  });
+  const filters = {
+    ...FILTER_DEFAULTS,
+    [EFilterKey.CLIMATE_PERIOD]: TYPICAL_CLIMATES.PERIOD,
+    [EFilterKey.GRID_SIZE]: TYPICAL_CLIMATES.GRID,
+  };
+  return `${ROUTES.CLIMATE_STATISTICS}?${serializeFilters(filters, place)}`;
 }

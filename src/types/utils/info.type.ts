@@ -31,3 +31,5 @@ export type TCellArea = {
   DISPLAY_METRIC: EDisplayMetric;
   COMPARISON: TCellAreaComparison;
 };
+
+export type TTypicalClimateHrefArgs = { name: string; lat: number; lng: number };

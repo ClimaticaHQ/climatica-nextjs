@@ -70,7 +70,7 @@ export type TWalterLiethBandBounds = {
 
 export type TWalterLiethFrameProps = Pick<
   TWalterLiethChartProps,
-  "isCompact" | "isPanel" | "headerSlots" | "footer"
+  "isCompact" | "isPanel" | "hasHeader" | "plotHeightClass" | "headerSlots" | "footer"
 > & {
   series: TWalterLiethSeriesInput;
   summary: TChartSummary | null;
@@ -82,6 +82,8 @@ export type TWalterLiethChartProps = {
   series: TWalterLiethSeriesInput;
   domain: TWalterLiethDomain;
   isCompact?: boolean;
+  hasHeader?: boolean;
+  plotHeightClass?: string | undefined;
   isPanel?: boolean;
   headerSlots?: TPanelHeaderSlots | undefined;
   footer: ReactNode;

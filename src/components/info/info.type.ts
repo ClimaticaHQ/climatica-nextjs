@@ -1,6 +1,7 @@
 import type {
   TAnnotationLayout,
   TChartProjection,
+  TChartSeries,
   TFigureAnnotation,
   TFigurePlace,
   TInfoPage,
@@ -139,4 +140,8 @@ export type TAnnotationNumberProps = {
   x: number;
   y: number;
   layout: TAnnotationLayout;
+};
+
+export type TTypicalClimateChartProps = {
+  seriesList: readonly TChartSeries[];
 };

@@ -604,7 +604,35 @@
       },
       "walterLieth": {
         "intro": "Ein Walter-Lieth-Diagramm zeigt das Jahr eines Ortes auf einen Blick: die Temperatur- und die Niederschlagskurve und die Flächen dazwischen, die feuchte von trockenen Monaten unterscheiden.",
-        "scale": "Beide Kurven teilen sich eine Achse mit festem Maßstab, 1 °C zu {ratio} mm. Ein Monat, in dem die Niederschlagskurve unter der Temperaturkurve liegt, ist also arid. Über {breakpoint} mm wird der Niederschlag um das {compression}-Fache gestaucht, damit auch sehr nasse Monate passen."
+        "scale": "Beide Kurven teilen sich eine Achse mit festem Maßstab, 1 °C zu {ratio} mm. Ein Monat, in dem die Niederschlagskurve unter der Temperaturkurve liegt, ist also arid. Über {breakpoint} mm wird der Niederschlag um das {compression}-Fache gestaucht, damit auch sehr nasse Monate passen.",
+        "origin": "Heinrich Walter und Helmut Lieth führten das Diagramm für ihren Klimadiagramm-Weltatlas (1960–1967) ein; Ökologie und Biogeografie vergleichen damit bis heute Klimate auf einen Blick. Sein Maßstab von 1 °C zu {ratio} mm folgt der Regel von Gaussen: Ein Monat gilt als trocken, wenn sein Niederschlag in mm unter dem Doppelten seiner Temperatur in °C liegt – genau dort, wo die Niederschlagskurve unter die Temperaturkurve fällt.",
+        "climates": {
+          "title": "Typische Klimate",
+          "koppen": "Klimatyp nach Köppen–Geiger",
+          "cities": {
+            "madrid": "Madrid",
+            "london": "London",
+            "beijing": "Peking",
+            "cairo": "Kairo",
+            "kyiv": "Kyjiw"
+          },
+          "descriptions": {
+            "madrid": "Mittelmeerklima: trockener Sommer",
+            "london": "Ozeanisch: ganzjährig feucht",
+            "beijing": "Monsun: nasser Sommer, trockener, frostiger Winter",
+            "cairo": "Heiße Wüste: ganzjährig arid",
+            "kyiv": "Feucht-kontinental: langes Frostband"
+          },
+          "open": "In {page} öffnen",
+          "classification": "Die Klimatypen folgen der Klassifikation nach Köppen–Geiger.",
+          "mapsLink": "Köppen–Geiger-Karten (Beck et al., 2023)"
+        },
+        "limits": {
+          "title": "Grenzen",
+          "arid": "Die aride Periode ist eine Faustregel: Sie vergleicht nur Niederschlag und Temperatur und lässt Verdunstung, Wind und Boden außer Acht.",
+          "cell": "Die Werte sind 30-jährige Mittel (oder ein Jahr im Datensatz Wetter) für <link>die Rasterzelle</link>, nicht für den genauen Punkt.",
+          "frost": "Climatica vereinfacht das Frostband: Das ursprüngliche Diagramm unterscheidet Monate mit sicherem Frost (mittleres Minimum unter 0 °C) von Monaten mit möglichem Frost (absolutes Minimum unter 0 °C). WorldClim hat keine absoluten Minima, daher wird nur Ersteres gezeigt."
+        }
       },
       "compare": {
         "cities": "Zwei Orte nebeneinander, für denselben Zeitraum oder dasselbe Jahr: die Statistiktabelle, beide Diagramme und der Unterschied zwischen ihnen.",

@@ -604,7 +604,35 @@
       },
       "walterLieth": {
         "intro": "Um diagrama de Walter-Lieth mostra o ano de um local num relance: as curvas de temperatura e de precipitação, e as áreas entre elas que distinguem os meses húmidos dos áridos.",
-        "scale": "As duas curvas partilham um eixo com escala fixa, 1 °C para {ratio} mm, pelo que um mês cuja curva de precipitação fica abaixo da de temperatura é árido. Acima de {breakpoint} mm, a precipitação é comprimida {compression} vezes para que os meses muito chuvosos ainda caibam."
+        "scale": "As duas curvas partilham um eixo com escala fixa, 1 °C para {ratio} mm, pelo que um mês cuja curva de precipitação fica abaixo da de temperatura é árido. Acima de {breakpoint} mm, a precipitação é comprimida {compression} vezes para que os meses muito chuvosos ainda caibam.",
+        "origin": "Heinrich Walter e Helmut Lieth introduziram o diagrama no seu Klimadiagramm-Weltatlas (1960–1967), e a ecologia e a biogeografia ainda o usam para comparar climas num relance. A sua escala de 1 °C para {ratio} mm segue a regra de Gaussen: um mês é seco quando a precipitação em mm é inferior ao dobro da temperatura em °C, exatamente onde a curva da precipitação desce abaixo da da temperatura.",
+        "climates": {
+          "title": "Climas típicos",
+          "koppen": "Tipo de clima de Köppen–Geiger",
+          "cities": {
+            "madrid": "Madrid",
+            "london": "Londres",
+            "beijing": "Pequim",
+            "cairo": "Cairo",
+            "kyiv": "Kiev"
+          },
+          "descriptions": {
+            "madrid": "Mediterrânico: verão seco",
+            "london": "Oceânico: húmido todo o ano",
+            "beijing": "Monção: verão chuvoso, inverno seco e gelado",
+            "cairo": "Deserto quente: árido todo o ano",
+            "kyiv": "Continental húmido: longa faixa de geada"
+          },
+          "open": "Abrir em {page}",
+          "classification": "Os tipos de clima seguem a classificação de Köppen–Geiger.",
+          "mapsLink": "Mapas de Köppen–Geiger (Beck et al., 2023)"
+        },
+        "limits": {
+          "title": "Limitações",
+          "arid": "O período árido é uma regra prática: compara apenas a chuva com a temperatura e ignora a evaporação, o vento e o solo.",
+          "cell": "Os valores são médias de 30 anos (ou um ano no conjunto Tempo) para <link>a célula da grelha</link>, não para o ponto exato.",
+          "frost": "O Climatica simplifica a faixa de geada: o diagrama original separa os meses com geada certa (mínima média abaixo de 0 °C) dos meses com geada possível (mínima absoluta abaixo de 0 °C). O WorldClim não tem mínimas absolutas, por isso só se mostra o primeiro caso."
+        }
       },
       "compare": {
         "cities": "Dois locais lado a lado, para o mesmo período ou ano: a tabela de estatísticas, os dois diagramas e a diferença entre eles.",

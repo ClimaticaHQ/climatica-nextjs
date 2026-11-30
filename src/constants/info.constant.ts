@@ -1,6 +1,6 @@
 import type { TInfoPage, TInfoSection } from "@/types";
 import { PROJECT_INFO } from "./project.constant";
-import { CLIMATE_PERIOD_LABELS, CLIMATE_PERIODS } from "./worldclim.constant";
+import { CELL_SIZES, CLIMATE_PERIOD_LABELS, CLIMATE_PERIODS } from "./worldclim.constant";
 import { ROUTES } from "./route.constant";
 import { TEAM } from "./team.constant";
 import { TIME } from "./time.constant";
@@ -91,6 +91,25 @@ export const SCROLL_SPY = {
   END_TOLERANCE_PX: 4,
   USER_SCROLL_EVENTS: ["wheel", "touchmove", "keydown", "pointerdown"],
 } as const;
+
+export const INFO_BLOCK_IDS = {
+  TYPICAL_CLIMATES: "typical-climates",
+  WALTER_LIETH_LIMITS: "walter-lieth-limits",
+} as const;
+
+export const TYPICAL_CLIMATES = {
+  PERIOD: CLIMATE_PERIODS.C1970_2000,
+  GRID: CELL_SIZES.THIRTY_SECONDS,
+  PLACES: [
+    { KEY: "madrid", LAT: 40.4168, LNG: -3.7038, KOPPEN: "Csa" },
+    { KEY: "london", LAT: 51.5074, LNG: -0.1278, KOPPEN: "Cfb" },
+    { KEY: "beijing", LAT: 39.9042, LNG: 116.4074, KOPPEN: "Dwa" },
+    { KEY: "cairo", LAT: 30.0444, LNG: 31.2357, KOPPEN: "BWh" },
+    { KEY: "kyiv", LAT: 50.4501, LNG: 30.5234, KOPPEN: "Dfb" },
+  ],
+} as const;
+
+export const KOPPEN_GEIGER_MAPS_URL = "https://doi.org/10.1038/s41597-023-02549-6";
 
 export const FIGURE_PLACES = {
   WALTER_LIETH: {

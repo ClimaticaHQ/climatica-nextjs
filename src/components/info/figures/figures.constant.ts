@@ -1,4 +1,4 @@
-import { FIGURE_PLACES, MONTH_NAMES } from "@/constants";
+import { CLIMATE_PERIOD_LABELS, FIGURE_PLACES, MONTH_NAMES, TYPICAL_CLIMATES } from "@/constants";
 import {
   EAnnotationBand,
   EChartValueAxis,
@@ -10,6 +10,7 @@ import {
 } from "@/enums";
 import type { TChartSeries, TFigureAnnotation, TFigurePlace, TMonthlyTemperature } from "@/types";
 import { getPairMarker } from "@/utils/seriesShape.util";
+import { TYPICAL_CLIMATE_MONTHS } from "./typicalClimates.constant";
 import {
   getCurvesMidpoint,
   pickAridMonths,
@@ -50,7 +51,7 @@ const SORIA_MONTHS = [
   [7.3, -0.9, 44],
 ] as const;
 
-const toMonthlyData = (months: typeof BEIJING_MONTHS | typeof SORIA_MONTHS) =>
+const toMonthlyData = (months: readonly (readonly [number, number, number])[]) =>
   months.map(([tmax, tmin, prec], index): TMonthlyTemperature => ({
     month: index + 1,
     monthName: MONTH_NAMES[index] ?? "",
@@ -172,3 +173,20 @@ export const INDICATORS_FIGURE = {
     } satisfies TFigureAnnotation,
   ],
 } as const;
+
+export const TYPICAL_CLIMATE_FIGURES = TYPICAL_CLIMATES.PLACES.map((place) => ({
+  ...place,
+  SERIES_LIST: [
+    {
+      id: place.KEY,
+      kind: ESeriesKind.CITY,
+      label: place.KEY,
+      context: CLIMATE_PERIOD_LABELS[TYPICAL_CLIMATES.PERIOD],
+      ...getPairMarker(EWalterLiethSeriesId.A),
+      data: toMonthlyData(TYPICAL_CLIMATE_MONTHS[place.KEY]),
+      altitude: null,
+      year: null,
+      state: { status: EDataStatus.READY },
+    } satisfies TChartSeries,
+  ] as const,
+}));

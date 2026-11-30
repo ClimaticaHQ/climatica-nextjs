@@ -39,6 +39,7 @@ export function WalterLiethPlot({
   layers,
   tooltip,
   isCompact,
+  plotHeightClass,
   isStatic = false,
   overlay,
   annotationBands,
@@ -66,7 +67,11 @@ export function WalterLiethPlot({
   };
 
   return (
-    <div ref={ref} data-chart-plot className={`relative ${getPlotHeightClass({ isCompact })}`}>
+    <div
+      ref={ref}
+      data-chart-plot
+      className={`relative ${plotHeightClass ?? getPlotHeightClass({ isCompact })}`}
+    >
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart
           data={rows}

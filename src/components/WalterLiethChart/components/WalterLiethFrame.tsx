@@ -11,6 +11,8 @@ export function WalterLiethFrame({
   plot,
   isCompact = false,
   isPanel = false,
+  hasHeader = true,
+  plotHeightClass,
   headerSlots,
   footer,
 }: TWalterLiethFrameProps) {
@@ -19,12 +21,12 @@ export function WalterLiethFrame({
       aria-label={ariaLabel}
       className={`m-0 min-w-0 ${isPanel ? SPLIT_PANEL_ROWS_CLASS : ""}`}
     >
-      {isPanel ? (
+      {!hasHeader ? null : isPanel ? (
         <SplitPanelHeader series={series} slots={headerSlots} />
       ) : (
         <SeriesPanelHeader series={series} summary={summary} isPending={summary === null} />
       )}
-      {plot ?? <ChartSkeleton heightClass={getPlotHeightClass({ isCompact })} />}
+      {plot ?? <ChartSkeleton heightClass={plotHeightClass ?? getPlotHeightClass({ isCompact })} />}
       {footer}
     </figure>
   );

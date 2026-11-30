@@ -163,6 +163,22 @@ export const INFO_CLASSES = {
   FOOTER_COOKIE_SETTINGS: "mt-2 inline-block",
 } as const;
 
+// * keys of info.guide.walterLieth.limits
+export const WALTER_LIETH_LIMITS = ["arid", "cell", "frost"] as const;
+
+export const TYPICAL_CLIMATES_CLASSES = {
+  BLOCK: "flex scroll-mt-20 flex-col gap-3 lg:scroll-mt-6",
+  LIST: "m-0 flex list-none flex-col divide-y divide-[var(--color-border)] p-0",
+  ITEM: "grid gap-3 py-4 first:pt-0 last:pb-0 lg:grid-cols-[68fr_32fr] lg:items-center lg:gap-6",
+  CHART:
+    "min-w-0 rounded-[var(--radius-sm)] border border-[var(--color-border)] p-2 lg:order-first",
+  PLOT: "aspect-[3/2] sm:aspect-[23/10]",
+  TEXT: "flex min-w-0 flex-col items-start gap-1",
+  NAME: `flex flex-wrap items-center gap-2 ${EMPHASIS} ${CARD_TEXT}`,
+  DESCRIPTION: `${CARD_TEXT} text-[var(--color-text-secondary)]`,
+  LINK: `${EXTERNAL_LINK_CLASS} ${EXTERNAL_LINK_TARGET_CLASS} ${CARD_TEXT}`,
+} as const;
+
 export const INFO_NAV_CLASSES = {
   PAGES_FRAME: "relative",
   PAGES: "flex flex-col gap-1",

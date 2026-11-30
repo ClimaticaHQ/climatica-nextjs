@@ -604,7 +604,35 @@
       },
       "walterLieth": {
         "intro": "Un diagrama de Walter-Lieth muestra el año de un lugar de un vistazo: las curvas de temperatura y precipitación, y las áreas entre ellas que distinguen los meses húmedos de los áridos.",
-        "scale": "Las dos curvas comparten un eje con una escala fija, 1 °C por cada {ratio} mm, de modo que un mes cuya curva de precipitación queda por debajo de la de temperatura es árido. Por encima de {breakpoint} mm, la precipitación se comprime {compression} veces para que quepan los meses muy lluviosos."
+        "scale": "Las dos curvas comparten un eje con una escala fija, 1 °C por cada {ratio} mm, de modo que un mes cuya curva de precipitación queda por debajo de la de temperatura es árido. Por encima de {breakpoint} mm, la precipitación se comprime {compression} veces para que quepan los meses muy lluviosos.",
+        "origin": "Heinrich Walter y Helmut Lieth introdujeron el diagrama en su Klimadiagramm-Weltatlas (1960–1967), y la ecología y la biogeografía lo siguen usando para comparar climas de un vistazo. Su escala de 1 °C por cada {ratio} mm sigue la regla de Gaussen: un mes es seco cuando su precipitación en mm es inferior al doble de su temperatura en °C, justo donde la curva de precipitación baja de la de temperatura.",
+        "climates": {
+          "title": "Climas típicos",
+          "koppen": "Tipo de clima de Köppen–Geiger",
+          "cities": {
+            "madrid": "Madrid",
+            "london": "Londres",
+            "beijing": "Pekín",
+            "cairo": "El Cairo",
+            "kyiv": "Kiev"
+          },
+          "descriptions": {
+            "madrid": "Mediterráneo: verano seco",
+            "london": "Oceánico: húmedo todo el año",
+            "beijing": "Monzónico: verano lluvioso, invierno seco y helado",
+            "cairo": "Desierto cálido: árido todo el año",
+            "kyiv": "Continental húmedo: larga banda de helada"
+          },
+          "open": "Abrir en {page}",
+          "classification": "Los tipos de clima siguen la clasificación de Köppen–Geiger.",
+          "mapsLink": "Mapas de Köppen–Geiger (Beck et al., 2023)"
+        },
+        "limits": {
+          "title": "Limitaciones",
+          "arid": "El período árido es una regla práctica: solo compara la lluvia con la temperatura e ignora la evaporación, el viento y el suelo.",
+          "cell": "Los valores son medias de 30 años (o un año en el conjunto Tiempo) de <link>la celda del ráster</link>, no del punto exacto.",
+          "frost": "Climatica simplifica la banda de helada: el diagrama original distingue los meses con helada segura (mínima media inferior a 0 °C) de los meses con helada posible (mínima absoluta inferior a 0 °C). WorldClim no tiene mínimas absolutas, así que solo se muestran los primeros."
+        }
       },
       "compare": {
         "cities": "Dos lugares lado a lado, para el mismo período o año: la tabla de estadísticas, los dos diagramas y la diferencia entre ellos.",

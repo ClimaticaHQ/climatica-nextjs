@@ -2,7 +2,7 @@
 
 import { PageHeader } from "@/components/PageHeader";
 import { Badge, Disclosure, InfoSectionLink } from "@/components/UI";
-import { INFO_SECTION_IDS as ID } from "@/constants";
+import { INFO_BLOCK_IDS, INFO_SECTION_IDS as ID } from "@/constants";
 import { EBadgeSize, EDisclosureSize, EInfoCardLayout } from "@/enums";
 import { useGuidePage } from "@/hooks/pages/useGuidePage";
 import { useTranslations } from "next-intl";
@@ -18,10 +18,13 @@ import {
   GUIDE_QUESTIONS,
   INFO_CLASSES as C,
   TECH_BADGE_TONE,
+  TYPICAL_CLIMATES_CLASSES as T,
+  WALTER_LIETH_LIMITS,
 } from "../info.constant";
 import { InfoCardGrid } from "../parts/InfoCardGrid";
 import { InfoList } from "../parts/InfoList";
 import { InfoSection } from "../parts/InfoSection";
+import { TypicalClimates } from "../parts/TypicalClimates";
 
 export function GuidePage() {
   const t = useTranslations();
@@ -54,6 +57,23 @@ export function GuidePage() {
             annotations={WALTER_LIETH_FIGURE.ANNOTATIONS}
             place={WALTER_LIETH_FIGURE.PLACE}
           />
+          <p className={C.TEXT}>{t("info.guide.walterLieth.origin", scaleValues)}</p>
+          <TypicalClimates />
+          <div id={INFO_BLOCK_IDS.WALTER_LIETH_LIMITS} className={T.BLOCK}>
+            <h3 className={C.SUBHEADING}>{t("info.guide.walterLieth.limits.title")}</h3>
+            <InfoList
+              items={WALTER_LIETH_LIMITS.map((key) => ({
+                key,
+                text: t.rich(`info.guide.walterLieth.limits.${key}`, {
+                  link: (chunks) => (
+                    <InfoSectionLink sectionId={ID.CELL_VALUES} className={C.LINK}>
+                      {chunks}
+                    </InfoSectionLink>
+                  ),
+                }),
+              }))}
+            />
+          </div>
         </InfoSection>
         <InfoSection id={ID.COMPARE}>
           <InfoCardGrid

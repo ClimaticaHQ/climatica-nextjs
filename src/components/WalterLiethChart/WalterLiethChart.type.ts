@@ -100,6 +100,7 @@ export type TWalterLiethPlotProps = {
   layers: readonly TWalterLiethLayerSeries[];
   tooltip: ReactElement;
   isCompact: boolean;
+  plotHeightClass?: string | undefined;
   isStatic?: boolean;
   overlay?: TChartOverlay | undefined;
   annotationBands?: TAnnotationBands | undefined;

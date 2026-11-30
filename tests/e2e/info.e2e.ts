@@ -711,3 +711,94 @@ for (const { name, viewport, isMobile } of GUIDE_VIEWPORTS) {
     });
   });
 }
+
+const DESKTOP = { width: 1280, height: 900 };
+const PHONE = { width: 390, height: 844 };
+const GALLERY_HREFS = [
+  "/climate-statistics?city=Madrid&lat=40.4168&lng=-3.7038&grid=30s",
+  "/climate-statistics?city=London&lat=51.5074&lng=-0.1278&grid=30s",
+  "/climate-statistics?city=Beijing&lat=39.9042&lng=116.4074&grid=30s",
+  "/climate-statistics?city=Cairo&lat=30.0444&lng=31.2357&grid=30s",
+  "/climate-statistics?city=Kyiv&lat=50.4501&lng=30.5234&grid=30s",
+];
+
+const climateItems = (page: Page) => page.locator("#typical-climates li[data-typical-climate]");
+const climateRows = async (page: Page) => {
+  const items = climateItems(page);
+  await expect(items).toHaveCount(5);
+  await expect(items.locator("[data-chart-plot]")).toHaveCount(5);
+  return Promise.all(
+    (await items.all()).map(async (item) => {
+      await item.scrollIntoViewIfNeeded();
+      return {
+        item: (await item.boundingBox())!,
+        plot: (await item.locator("[data-chart-plot]").boundingBox())!,
+        text: (await item.getByRole("link", { name: "Open in City Climate" }).boundingBox())!,
+      };
+    }),
+  );
+};
+
+test.describe("the Walter-Lieth section's typical climates", () => {
+  test("at 1280 px: wide landscape diagrams, the text to their right", async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await page.goto("/about/guide#typical-climates");
+    for (const { plot, text } of await climateRows(page)) {
+      expect(plot.width).toBeGreaterThanOrEqual(420);
+      expect(plot.width).toBeGreaterThan(2 * plot.height);
+      expect(text.x).toBeGreaterThan(plot.x + plot.width);
+    }
+    await expect(climateItems(page).first().locator("svg text", { hasText: /^Jan$/ })).toHaveCount(
+      1,
+    );
+  });
+
+  test("at 390 px: the text above a full-width diagram", async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto("/about/guide#typical-climates");
+    for (const { item, plot, text } of await climateRows(page)) {
+      expect(text.y + text.height).toBeLessThanOrEqual(plot.y);
+      expect(plot.width).toBeGreaterThan(item.width * 0.9);
+    }
+  });
+
+  test("each city opens in City Climate at the diagram's period and grid", async ({ page }) => {
+    await page.goto("/about/guide#typical-climates");
+    const links = climateItems(page).getByRole("link", { name: "Open in City Climate" });
+    expect(await links.evaluateAll((all) => all.map((link) => link.getAttribute("href")))).toEqual(
+      GALLERY_HREFS,
+    );
+  });
+
+  test("scrolling to the gallery highlights its section on a desktop", async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await page.goto("/about/guide");
+    await expect(sectionLink(page, "Find a place")).toHaveAttribute("aria-current", "location");
+    await page.locator("#typical-climates").scrollIntoViewIfNeeded();
+    await expect(sectionLink(page, "Read a Walter–Lieth diagram")).toHaveAttribute(
+      "aria-current",
+      "location",
+    );
+  });
+
+  test("scrolling to the gallery highlights its section on a phone", async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto("/about/guide");
+    await page.locator("#typical-climates").scrollIntoViewIfNeeded();
+    await contentsButton(page).click();
+    const sheet = page.getByRole("dialog", { name: "Contents" });
+    await expect(
+      sheet.getByRole("link", { name: "Read a Walter–Lieth diagram", exact: true }),
+    ).toHaveAttribute("aria-current", "location");
+  });
+
+  test("the Köppen–Geiger maps open in a new tab", async ({ page, context }) => {
+    await context.route("https://doi.org/**", (route) => route.fulfill({ status: 200, body: "" }));
+    await page.goto("/about/guide#typical-climates");
+    const link = page.getByRole("link", { name: /Köppen–Geiger maps \(Beck et al\., 2023\)/ });
+    await expect(link).toHaveAttribute("href", "https://doi.org/10.1038/s41597-023-02549-6");
+    await expect(link).toHaveAttribute("target", "_blank");
+    const [popup] = await Promise.all([page.waitForEvent("popup"), link.click()]);
+    expect(popup.url()).toContain("doi.org/10.1038/s41597-023-02549-6");
+  });
+});

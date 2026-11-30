@@ -604,7 +604,35 @@
       },
       "walterLieth": {
         "intro": "A Walter–Lieth diagram shows a place's year at a glance: the temperature and precipitation curves, and the areas between them that tell humid months from arid ones.",
-        "scale": "Both curves share one axis at a fixed scale, 1 °C to {ratio} mm, so a month whose precipitation curve falls below the temperature curve is arid. Above {breakpoint} mm, precipitation is compressed {compression} times so that very wet months still fit."
+        "scale": "Both curves share one axis at a fixed scale, 1 °C to {ratio} mm, so a month whose precipitation curve falls below the temperature curve is arid. Above {breakpoint} mm, precipitation is compressed {compression} times so that very wet months still fit.",
+        "origin": "Heinrich Walter and Helmut Lieth introduced the diagram for their Klimadiagramm-Weltatlas (1960–1967), and ecology and biogeography still use it to compare climates at a glance. Its scale of 1 °C to {ratio} mm follows Gaussen's rule: a month is dry when its precipitation in mm is below twice its temperature in °C, exactly where the precipitation curve drops below the temperature curve.",
+        "climates": {
+          "title": "Typical climates",
+          "koppen": "Köppen–Geiger climate type",
+          "cities": {
+            "madrid": "Madrid",
+            "london": "London",
+            "beijing": "Beijing",
+            "cairo": "Cairo",
+            "kyiv": "Kyiv"
+          },
+          "descriptions": {
+            "madrid": "Mediterranean: dry summer",
+            "london": "Oceanic: humid all year",
+            "beijing": "Monsoon: wet summer, dry frosty winter",
+            "cairo": "Hot desert: arid all year",
+            "kyiv": "Humid continental: long frost band"
+          },
+          "open": "Open in {page}",
+          "classification": "Climate types follow the Köppen–Geiger classification.",
+          "mapsLink": "Köppen–Geiger maps (Beck et al., 2023)"
+        },
+        "limits": {
+          "title": "Limits",
+          "arid": "The arid period is a rule of thumb: it compares rain with temperature only and ignores evaporation, wind and soil.",
+          "cell": "Values are 30-year averages (or one year in the Weather dataset) for <link>the raster cell</link>, not the exact point.",
+          "frost": "Climatica simplifies the frost band: the original diagram separates months with certain frost (mean minimum below 0 °C) from months with possible frost (absolute minimum below 0 °C). WorldClim has no absolute minimums, so only the first is shown."
+        }
       },
       "compare": {
         "cities": "Two places side by side, for the same period or year: the stats table, both diagrams and the difference between them.",

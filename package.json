@@ -11,6 +11,7 @@
   "private": true,
   "scripts": {
     "bench": "tsx scripts/benchmark/run.ts",
+    "figures:climates": "tsx scripts/info-figures/fetchTypicalClimates.ts",
     "build": "next build",
     "check": "npm run type-check && npm run lint && npm run format:check",
     "dev": "next dev",

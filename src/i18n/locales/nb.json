@@ -604,7 +604,35 @@
       },
       "walterLieth": {
         "intro": "Et Walter-Lieth-diagram viser året på et sted med ett blikk: temperatur- og nedbørskurven, og flatene mellom dem som skiller fuktige måneder fra tørre.",
-        "scale": "Begge kurvene deler én akse med fast skala, 1 °C til {ratio} mm, så en måned der nedbørskurven ligger under temperaturkurven, er tørr. Over {breakpoint} mm komprimeres nedbøren {compression} ganger, slik at også svært våte måneder får plass."
+        "scale": "Begge kurvene deler én akse med fast skala, 1 °C til {ratio} mm, så en måned der nedbørskurven ligger under temperaturkurven, er tørr. Over {breakpoint} mm komprimeres nedbøren {compression} ganger, slik at også svært våte måneder får plass.",
+        "origin": "Heinrich Walter og Helmut Lieth innførte diagrammet i sin Klimadiagramm-Weltatlas (1960–1967), og økologi og biogeografi bruker det fortsatt til å sammenligne klima med et blikk. Skalaen 1 °C til {ratio} mm følger Gaussens regel: en måned er tørr når nedbøren i mm er under det dobbelte av temperaturen i °C, akkurat der nedbørskurven faller under temperaturkurven.",
+        "climates": {
+          "title": "Typiske klima",
+          "koppen": "Klimatype etter Köppen–Geiger",
+          "cities": {
+            "madrid": "Madrid",
+            "london": "London",
+            "beijing": "Beijing",
+            "cairo": "Kairo",
+            "kyiv": "Kyiv"
+          },
+          "descriptions": {
+            "madrid": "Middelhavsklima: tørr sommer",
+            "london": "Oseanisk: fuktig hele året",
+            "beijing": "Monsun: våt sommer, tørr vinter med frost",
+            "cairo": "Varm ørken: tørr hele året",
+            "kyiv": "Fuktig kontinentalt: lang frostsone"
+          },
+          "open": "Åpne i {page}",
+          "classification": "Klimatypene følger Köppen–Geiger-klassifiseringen.",
+          "mapsLink": "Köppen–Geiger-kart (Beck et al., 2023)"
+        },
+        "limits": {
+          "title": "Begrensninger",
+          "arid": "Den tørre perioden er en tommelfingerregel: den sammenligner bare nedbør med temperatur og ser bort fra fordamping, vind og jord.",
+          "cell": "Verdiene er 30-årsgjennomsnitt (eller ett år i datasettet Vær) for <link>rastercellen</link>, ikke for det nøyaktige punktet.",
+          "frost": "Climatica forenkler frostsonen: det opprinnelige diagrammet skiller måneder med sikker frost (gjennomsnittlig minimum under 0 °C) fra måneder med mulig frost (absolutt minimum under 0 °C). WorldClim har ikke absolutte minimumsverdier, så bare den første vises."
+        }
       },
       "compare": {
         "cities": "To steder side om side, for samme periode eller år: statistikktabellen, begge diagrammene og forskjellen mellom dem.",

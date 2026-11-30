@@ -8,7 +8,12 @@ import { useChartModel } from "@/hooks/charts/useChartModel";
 import { useMediaQuery, useTextScale } from "@/hooks/ui";
 import { isCompleteSeries } from "@/utils";
 import { getAnnotationBands, scaleAnnotationLayout } from "@/utils/infoFigure.util";
-import { ANNOTATION_LAYOUT, FIGURE_PICTURE_CLASS } from "../info.constant";
+import {
+  ANNOTATION_LAYOUT,
+  FIGURE_PICTURE_CLASS,
+  TYPICAL_CLIMATES_CLASSES,
+} from "../info.constant";
+import type { TTypicalClimateChartProps } from "../info.type";
 import { FigureAnnotations } from "./FigureAnnotations";
 import { FIGURE_VISIBLE_SERIES, INDICATORS_FIGURE, WALTER_LIETH_FIGURE } from "./figures.constant";
 import {
@@ -80,5 +85,26 @@ export function IndicatorsFigureChart() {
         />
       </ChartDeviceContext.Provider>
     </div>
+  );
+}
+
+export function TypicalClimateChart({ seriesList }: TTypicalClimateChartProps) {
+  const model = useChartModel(seriesList);
+  const isNarrow = !useMediaQuery(SM_MEDIA_QUERY);
+  const textScale = useTextScale();
+  const series = model.series[0]?.walterLieth;
+  if (series === undefined || !isCompleteSeries(series)) return null;
+
+  return (
+    <ChartDeviceContext.Provider value={{ isTouch: false, isNarrow, textScale }}>
+      <WalterLiethChart
+        series={series}
+        domain={model.domain}
+        hasHeader={false}
+        plotHeightClass={TYPICAL_CLIMATES_CLASSES.PLOT}
+        isStatic
+        footer={null}
+      />
+    </ChartDeviceContext.Provider>
   );
 }
