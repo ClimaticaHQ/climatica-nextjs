@@ -167,7 +167,7 @@ Outside UI/:
 - PageHeader — `components/PageHeader` — every page's title and description.
 - PageLayout — `components/page` — every page's frame.
 - ScrollEdgeFades — `components/ScrollEdgeFades` — faded ends of a horizontal scroller.
-- SegmentedControl — `components/SegmentedControl` — a one-of-n switch with a sliding pill; `CONNECTED` variant: a full-width bordered radio group with a check on the selected segment and its description under it.
+- SegmentedControl — `components/SegmentedControl` — a one-of-n switch with a sliding pill; `CONNECTED` variant: a full-width bordered radio group whose highlight slides like the navbar's, with the selected option's description under it.
 - SeriesMarker — `components/SeriesMarker` — an entity's shape in graphite (circle, square, triangle, diamond, cross).
 - ThemeRoot — `components/ThemeRoot` — keeps the `dark` class in step; mounted once in AppLayout.
 

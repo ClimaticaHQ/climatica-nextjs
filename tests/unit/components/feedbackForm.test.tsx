@@ -1,13 +1,21 @@
 // @vitest-environment jsdom
 import { FeedbackForm } from "@/components/feedback";
 import type { TFeedbackPage } from "@/components/feedback/feedback.type";
+import { CONNECTED_SEGMENTS_CLASSES as C } from "@/components/SegmentedControl/SegmentedControl.constant";
 import { FEEDBACK_ISSUES_URL, FEEDBACK_TYPES } from "@/constants";
 import { EFeedbackType } from "@/enums";
 import messages from "@/i18n/locales/en.json";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+beforeEach(() => {
+  window.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+});
 afterEach(cleanup);
 
 const text = messages.info.feedback;
@@ -75,13 +83,11 @@ describe("FeedbackForm", () => {
     expect(segments.map((segment) => segment.tabIndex)).toEqual([0, -1, -1]);
   });
 
-  it("puts a check on the selected segment, its type's icon on the others", () => {
+  it("keeps each segment's own icon, the selected one included, and no check", () => {
     renderForm({ type: EFeedbackType.SUGGESTION });
     const segments = screen.getAllByRole("radio");
-    expect(
-      segments.map((segment) => segment.querySelector("[data-selected-icon]") !== null),
-    ).toEqual([false, true, false]);
-    expect(segments.every((segment) => segment.querySelector("svg") !== null)).toBe(true);
+    expect(segments.map((segment) => segment.querySelectorAll("svg").length)).toEqual([1, 1, 1]);
+    expect(segments[1]!.className).toContain(C.SELECTED);
   });
 
   it("describes the selected type under the group", () => {

@@ -3,6 +3,7 @@ import { expect, test, type Page, type Request } from "@playwright/test";
 const FORM_URL = "/about/feedback";
 const MESSAGE = "The chart stays empty after I choose a city.";
 const PARIS_URL = "/climate-statistics?lat=48.8566&lng=2.3522&city=Paris";
+const SLIDE_SETTLE_MS = 600;
 const PHONE = { width: 390, height: 844 };
 
 const typeGroup = (page: Page) =>
@@ -121,7 +122,7 @@ test.describe("the feedback form", () => {
 });
 
 test.describe("the type and the technical details", () => {
-  test("a connected group: a check on the selected segment and its description under it", async ({
+  test("a connected group: the selected segment keeps its icon, in its label's colour, and its description shows under it", async ({
     page,
   }) => {
     await page.goto(FORM_URL);
@@ -129,8 +130,13 @@ test.describe("the type and the technical details", () => {
     await expect(typeButton(page, "Feedback")).toHaveAttribute("aria-checked", "true");
     await expect(page.getByText("What you think of it.")).toBeVisible();
     await typeButton(page, "Suggestion").click();
-    await expect(typeButton(page, "Suggestion").locator("[data-selected-icon]")).toHaveCount(1);
-    await expect(typeButton(page, "Feedback").locator("[data-selected-icon]")).toHaveCount(0);
+    await expect(typeButton(page, "Suggestion").locator("svg")).toHaveCount(1);
+    await page.waitForTimeout(SLIDE_SETTLE_MS);
+    const colours = await typeButton(page, "Suggestion").evaluate((segment) => ({
+      label: getComputedStyle(segment.lastElementChild!).color,
+      icon: getComputedStyle(segment.querySelector("svg")!).color,
+    }));
+    expect(colours.icon).toBe(colours.label);
     await expect(page.getByText("An idea or a missing feature.")).toBeVisible();
     await page.keyboard.press("ArrowRight");
     await expect(typeButton(page, "Bug report")).toHaveAttribute("aria-checked", "true");
@@ -156,6 +162,95 @@ test.describe("the type and the technical details", () => {
     await expectDetailsShut(page);
     await page.getByText("Attach technical details").click();
     await expect(page.getByRole("button", { name: "Show what's sent" })).toHaveCount(0);
+  });
+});
+
+const SAMPLE_MS = 450;
+const indicatorOf = (page: Page) => typeGroup(page).locator("[data-sliding-indicator]");
+
+async function textareaTops(page: Page) {
+  return page.getByLabel("Message", { exact: true }).evaluate(
+    (textarea, duration) =>
+      new Promise<number[]>((resolve) => {
+        const tops: number[] = [];
+        const start = performance.now();
+        const sample = () => {
+          tops.push(textarea.getBoundingClientRect().top);
+          if (performance.now() - start < duration) requestAnimationFrame(sample);
+          else resolve(tops);
+        };
+        sample();
+      }),
+    SAMPLE_MS,
+  );
+}
+
+test.describe("the type selector's sliding indicator", () => {
+  for (const viewport of [{ width: 1280, height: 900 }, PHONE]) {
+    test(`at ${viewport.width} px it slides onto the chosen segment and the form below stays put`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await page.goto(FORM_URL);
+      await expect(indicatorOf(page)).toHaveCount(1);
+      const before = (await page.getByLabel("Message", { exact: true }).boundingBox())!.y;
+      for (const name of ["Suggestion", "Bug report", "Feedback"]) {
+        const [tops] = await Promise.all([textareaTops(page), typeButton(page, name).click()]);
+        expect(tops.every((top) => Math.abs(top - tops[0]!) < 0.5)).toBe(true);
+        await page.waitForTimeout(SLIDE_SETTLE_MS);
+        const segment = (await typeButton(page, name).boundingBox())!;
+        const indicator = (await indicatorOf(page).boundingBox())!;
+        for (const side of ["x", "y", "width", "height"] as const) {
+          expect(Math.abs(indicator[side] - segment[side])).toBeLessThanOrEqual(1);
+        }
+      }
+      expect((await page.getByLabel("Message", { exact: true }).boundingBox())!.y).toBeCloseTo(
+        before,
+        0,
+      );
+    });
+  }
+
+  test("the keyboard slides it too; the focus ring stays on the segment", async ({ page }) => {
+    await page.goto(FORM_URL);
+    await typeButton(page, "Feedback").focus();
+    await page.keyboard.press("End");
+    await expect(typeButton(page, "Bug report")).toBeFocused();
+    await expect(indicatorOf(page)).toHaveClass(/nav-indicator/);
+    const outline = await typeButton(page, "Bug report").evaluate((segment) => {
+      const style = getComputedStyle(segment);
+      return { width: style.outlineWidth, offset: style.outlineOffset, z: style.zIndex };
+    });
+    expect(outline).toEqual({ width: "2px", offset: "-2px", z: "10" });
+  });
+
+  test("no motion on first render, a prefilled type included", async ({ page }) => {
+    await page.goto(`${FORM_URL}?type=suggestion`);
+    await expect(indicatorOf(page)).toHaveCount(1);
+    await expect(indicatorOf(page)).not.toHaveClass(/nav-indicator/);
+    const segment = (await typeButton(page, "Suggestion").boundingBox())!;
+    const indicator = (await indicatorOf(page).boundingBox())!;
+    expect(Math.abs(indicator.x - segment.x)).toBeLessThanOrEqual(1);
+  });
+
+  test("with reduced motion it jumps: no transition anywhere", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(FORM_URL);
+    await expect(indicatorOf(page)).toHaveCount(1);
+    await typeButton(page, "Bug report").click();
+    const durations = await typeGroup(page)
+      .locator("..")
+      .evaluate((root) =>
+        [...root.querySelectorAll("*")].map(
+          (element) => getComputedStyle(element).transitionDuration,
+        ),
+      );
+    expect(durations.every((duration) => duration.split(", ").every((part) => part === "0s"))).toBe(
+      true,
+    );
+    const segment = (await typeButton(page, "Bug report").boundingBox())!;
+    const indicator = (await indicatorOf(page).boundingBox())!;
+    expect(Math.abs(indicator.x - segment.x)).toBeLessThanOrEqual(1);
   });
 });
 

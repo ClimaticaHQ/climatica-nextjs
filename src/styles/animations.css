@@ -16,6 +16,24 @@
   transition-timing-function: var(--motion-indicator-slide-easing);
 }
 
+/* * the connected segmented control: only once its indicator slides, never on first render */
+.connected-segments[data-animated="true"] .connected-segment {
+  transition-property: color, background-color, font-weight;
+  transition-duration: var(--motion-nav-indicator-slide);
+  transition-timing-function: var(--motion-indicator-slide-easing);
+}
+
+/* * half the slide each: the old text fades out, then the new one fades in as the indicator lands */
+.connected-segments[data-animated="true"] .connected-description {
+  transition-property: opacity;
+  transition-duration: calc(var(--motion-nav-indicator-slide) / 2);
+  transition-timing-function: var(--motion-indicator-slide-easing);
+}
+
+.connected-segments[data-animated="true"] .connected-description[data-shown="true"] {
+  transition-delay: calc(var(--motion-nav-indicator-slide) / 2);
+}
+
 .section-indicator {
   transition-property: transform, height;
   transition-duration: var(--motion-section-indicator-slide);

@@ -4,6 +4,7 @@ export const SLIDING_INDICATOR_SELECTORS = {
   MARKED: `[${INDICATOR_ACTIVE_ATTRIBUTE}="true"]`,
   SECTION: '[aria-current="location"]',
   SEGMENT: '[aria-pressed="true"]',
+  RADIO: '[role="radio"][aria-checked="true"]',
 } as const;
 
 export const COLLAPSIBLE_ATTRIBUTE = "data-collapsible";

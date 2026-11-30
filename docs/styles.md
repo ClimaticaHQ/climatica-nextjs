@@ -92,6 +92,13 @@ On-screen charts draw in SVG px, so they follow the scale in code: On-screen cha
   `toTargetRect` sends it where its item will be: `getFoldedRect` for a list of `Collapsible`s
   ([`UI/Collapsible`](../src/components/UI/Collapsible): rows 0fr → 1fr, `accordion` in
   animations.css), with `accordion-indicator` on the same duration and curve.
+- **Connected SegmentedControl** (the Feedback type): the same indicator, `nav-indicator`, in a
+  track that clips it (`overflow: hidden`), so the outer corners round without animating the
+  radius; the dividers and an inset focus ring draw above it. Only once it slides
+  (`data-animated` on `.connected-segments`) do the segments' label and icon colour and the label
+  weight follow on its timing, and the description fades out then in, half the slide each. Every
+  description sits in one grid cell, so the tallest reserves the line and the form below never
+  moves.
 
 ## Breakpoints
 

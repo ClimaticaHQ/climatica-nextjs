@@ -35,12 +35,19 @@ export const SEGMENTED_CONTROL_CLASSES = {
 export const SEGMENT_ICON_EM = 1.15;
 
 export const CONNECTED_SEGMENTS_CLASSES = {
-  ROOT: "flex flex-col gap-2",
-  TRACK: `${FORM_CONTROL_CLASSES.FRAME} ${FORM_CONTROL_CLASSES.BORDER_COLOR} grid auto-cols-fr grid-flow-col divide-x divide-[var(--color-border)]`,
-  SEGMENT: `${FOCUS_RING_CLASS} relative flex min-h-target min-w-0 cursor-pointer items-center justify-center gap-2 px-3 py-2 text-center transition-colors duration-150 first:rounded-l-[calc(var(--radius-sm)-1px)] last:rounded-r-[calc(var(--radius-sm)-1px)] focus-visible:z-10 max-sm:flex-col max-sm:gap-1 max-sm:px-1`,
-  IDLE: "bg-transparent text-[var(--color-text)] hover:bg-[var(--color-surface-secondary)]",
-  SELECTED: "bg-[var(--color-chip-active-bg)] font-medium text-[var(--color-primary)]",
+  ROOT: "connected-segments flex flex-col gap-2",
+  TRACK: `${FORM_CONTROL_CLASSES.FRAME} ${FORM_CONTROL_CLASSES.BORDER_COLOR} relative grid auto-cols-fr grid-flow-col divide-x divide-[var(--color-border)] overflow-hidden`,
+  INDICATOR: "pointer-events-none absolute top-0 left-0 bg-[var(--color-chip-active-bg)]",
+  INDICATOR_MOTION: "nav-indicator",
+  // * inset: the track clips anything drawn outside a segment
+  SEGMENT:
+    "connected-segment relative flex min-h-target min-w-0 cursor-pointer items-center justify-center gap-2 px-3 py-2 text-center focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-[var(--color-brand)] max-sm:flex-col max-sm:gap-1 max-sm:px-1",
+  IDLE: "text-[var(--color-text)] transition-[background-color] duration-150 hover:bg-[var(--color-surface-secondary)]",
+  SELECTED: "font-medium text-[var(--color-primary)]",
+  // * the highlight in the server's HTML, until the indicator is measured and takes over
+  SELECTED_STATIC: "bg-[var(--color-chip-active-bg)]",
   ICON: "flex shrink-0 [&_svg]:size-[1.15em]",
   LABEL: "min-w-0 hyphens-auto [overflow-wrap:anywhere]",
-  DESCRIPTION: "text-center text-[var(--color-text-secondary)]",
+  DESCRIPTIONS: "grid text-center text-[var(--color-text-secondary)]",
+  DESCRIPTION: "connected-description col-start-1 row-start-1 data-[shown=false]:opacity-0",
 } as const;
