@@ -2,6 +2,7 @@ import { expect, test, type Page, type Request } from "@playwright/test";
 
 const FORM_URL = "/about/feedback";
 const MESSAGE = "The chart stays empty after I choose a city.";
+const PARIS_URL = "/climate-statistics?lat=48.8566&lng=2.3522&city=Paris";
 const PHONE = { width: 390, height: 844 };
 
 const typeGroup = (page: Page) =>
@@ -155,6 +156,35 @@ test.describe("the type and the technical details", () => {
     await expectDetailsShut(page);
     await page.getByText("Attach technical details").click();
     await expect(page.getByRole("button", { name: "Show what's sent" })).toHaveCount(0);
+  });
+});
+
+test.describe("links to the feedback form", () => {
+  test("from the end of the questions", async ({ page }) => {
+    await page.goto("/about/guide#questions");
+    await page.getByRole("link", { name: "Send us a message" }).click();
+    await expect(page).toHaveURL(/\/about\/feedback$/);
+  });
+
+  test("from Settings, the last row", async ({ page }) => {
+    await page.goto("/settings");
+    const groups = page.locator("main section");
+    await expect(groups.last().getByRole("heading")).toHaveText("Feedback");
+    await groups.last().getByRole("link", { name: "Open the form" }).click();
+    await expect(page).toHaveURL(/\/about\/feedback$/);
+  });
+
+  test("from a failed data load, as a bug report from that page", async ({ page }) => {
+    await page.route("**/api/worldclim/pixelvaluesofapoint**", (route) =>
+      route.fulfill({ status: 502, json: { error: "WorldClim API request failed" } }),
+    );
+    await page.goto(PARIS_URL);
+    const link = page.locator("main").getByRole("link", { name: "Report a problem" });
+    await expect(link).toBeVisible({ timeout: 30_000 });
+    await link.click();
+    await expect(page).toHaveURL(/\/about\/feedback\?type=bug&from=%2Fclimate-statistics%3F/);
+    await expect(typeButton(page, "Bug report")).toHaveAttribute("aria-checked", "true");
+    await expect(detail(page, "path")).toHaveText("/climate-statistics");
   });
 });
 

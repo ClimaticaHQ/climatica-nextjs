@@ -214,7 +214,8 @@
     "searchUnavailable": "City search is unavailable right now. Try again in a moment.",
     "dataSourceUnavailable": "The climate data service isn't responding. Try again in a moment.",
     "connection": "Couldn't reach the server. Check your connection and try again.",
-    "placeLookupFailed": "Couldn't look up a place name for this point — showing its coordinates."
+    "placeLookupFailed": "Couldn't look up a place name for this point — showing its coordinates.",
+    "reportProblem": "Report a problem"
   },
   "geolocation": {
     "notSupported": "Geolocation is not supported by your browser",
@@ -405,7 +406,8 @@
       "language": "Language",
       "appearance": "Appearance",
       "chartsAndFilters": "Charts and filters",
-      "privacy": "Privacy"
+      "privacy": "Privacy",
+      "feedback": "Feedback"
     },
     "theme": "Theme",
     "themeOptions": {
@@ -450,12 +452,15 @@
       "syncFilters": "Filters you set on one page apply on the other pages too",
       "autoScroll": "Scrolls down to the results after you pick a city",
       "chartBarStyle": "How cities or periods are told apart in overlaid charts",
-      "analytics": "Lets Google Analytics count visits and see which pages and features are used. Turning it off changes nothing in how Climatica works."
+      "analytics": "Lets Google Analytics count visits and see which pages and features are used. Turning it off changes nothing in how Climatica works.",
+      "feedback": "Report a problem or tell us what you'd like to see"
     },
     "hints": {
       "turnOnAnimations": "Turn on animations to choose a highlight"
     },
-    "analytics": "Analytics"
+    "analytics": "Analytics",
+    "feedback": "Send feedback",
+    "openFeedback": "Open the form"
   },
   "info": {
     "externalLink": "(opens in a new tab)",
@@ -669,7 +674,8 @@
           "question": "Why isn't {finest} available for every period?",
           "answer": "WorldClim publishes {finest} rasters only for its {period} climate normals. SCRAPI computes the other normals from WorldClim's yearly weather data, which goes down to {fallback}, so those periods do too."
         }
-      }
+      },
+      "moreQuestions": "Didn't find an answer? <link>Send us a message</link>"
     },
     "data": {
       "cell": {

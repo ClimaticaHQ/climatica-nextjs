@@ -194,14 +194,14 @@ test.describe("Settings page on a phone", () => {
   });
 });
 
-const SECTIONS = ["Language", "Appearance", "Charts and filters"];
+const SECTIONS = ["Language", "Appearance", "Charts and filters", "Feedback"];
 const UNDESCRIBED_ROWS = ["App language", "Theme"];
 
 const settingsRows = (page: Page) =>
   page.locator("main section").evaluateAll((sections) =>
     sections.map((section) =>
       [...(section.querySelector(":scope > div")?.children ?? [])].map((row) => {
-        const controls = [...row.querySelectorAll("input, [role=group] button, [role=radio]")];
+        const controls = [...row.querySelectorAll("input, [role=group] button, [role=radio], a")];
         const describedBy = controls.map(
           (control) => control.getAttribute("aria-describedby")?.split(" ")[0],
         );
@@ -223,10 +223,10 @@ const settingsRows = (page: Page) =>
 test.describe("Settings page layout", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("one card: three sections in order, each with an h2 heading", async ({ page }) => {
+  test("one card: four sections in order, each with an h2 heading", async ({ page }) => {
     await page.goto("/settings");
     const sections = page.locator("main section");
-    await expect(sections).toHaveCount(3);
+    await expect(sections).toHaveCount(SECTIONS.length);
     await expect(sections.locator(":scope > h2")).toHaveText(SECTIONS);
     const parents = await sections.evaluateAll((elements) =>
       elements.map((section) => section.parentElement),

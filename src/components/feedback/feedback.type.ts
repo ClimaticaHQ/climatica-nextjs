@@ -15,3 +15,7 @@ export type TTechnicalDetailsBlockProps = Pick<
   | "isFullPath"
   | "toggleFullPath"
 >;
+
+export type TReportProblemLinkProps = { className?: string | undefined };
+
+export type TProblemLinkProps = TReportProblemLinkProps & { from: string };

@@ -214,7 +214,8 @@
     "searchUnavailable": "Die Ortssuche ist gerade nicht verfügbar. Versuche es gleich noch einmal.",
     "dataSourceUnavailable": "Der Klimadatendienst antwortet nicht. Versuche es gleich noch einmal.",
     "connection": "Der Server ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
-    "placeLookupFailed": "Der Ortsname für diesen Punkt konnte nicht abgerufen werden – es werden seine Koordinaten angezeigt."
+    "placeLookupFailed": "Der Ortsname für diesen Punkt konnte nicht abgerufen werden – es werden seine Koordinaten angezeigt.",
+    "reportProblem": "Problem melden"
   },
   "geolocation": {
     "notSupported": "Dein Browser unterstützt keine Geolokalisierung",
@@ -405,7 +406,8 @@
       "language": "Sprache",
       "appearance": "Darstellung",
       "chartsAndFilters": "Diagramme und Filter",
-      "privacy": "Datenschutz"
+      "privacy": "Datenschutz",
+      "feedback": "Feedback"
     },
     "theme": "Design",
     "themeOptions": {
@@ -450,12 +452,15 @@
       "syncFilters": "Auf einer Seite gewählte Filter gelten auch auf den anderen Seiten",
       "autoScroll": "Scrollt nach der Wahl einer Stadt zu den Ergebnissen",
       "chartBarStyle": "Wie Städte oder Zeiträume in überlagerten Diagrammen unterschieden werden",
-      "analytics": "Google Analytics zählt Besuche und erfasst, welche Seiten und Funktionen genutzt werden. Ausgeschaltet funktioniert Climatica genauso."
+      "analytics": "Google Analytics zählt Besuche und erfasst, welche Seiten und Funktionen genutzt werden. Ausgeschaltet funktioniert Climatica genauso.",
+      "feedback": "Melden Sie ein Problem oder sagen Sie uns, was Sie sich wünschen"
     },
     "hints": {
       "turnOnAnimations": "Schalten Sie Animationen ein, um eine Hervorhebung zu wählen"
     },
-    "analytics": "Analyse"
+    "analytics": "Analyse",
+    "feedback": "Feedback senden",
+    "openFeedback": "Formular öffnen"
   },
   "info": {
     "externalLink": "(öffnet in einem neuen Tab)",
@@ -669,7 +674,8 @@
           "question": "Warum gibt es {finest} nicht für jeden Zeitraum?",
           "answer": "WorldClim veröffentlicht {finest}-Raster nur für seine Klimanormalwerte {period}. Die übrigen Normalperioden berechnet SCRAPI aus den jährlichen Wetterdaten von WorldClim, die bis {fallback} reichen – daher reichen auch diese Zeiträume nur so weit."
         }
-      }
+      },
+      "moreQuestions": "Keine Antwort gefunden? <link>Schreiben Sie uns</link>"
     },
     "data": {
       "cell": {

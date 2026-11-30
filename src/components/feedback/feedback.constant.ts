@@ -34,6 +34,7 @@ export const FEEDBACK_CLASSES = {
   SENT_BUTTON: "inline-flex min-h-target min-w-32 items-center justify-center px-6",
   HONEYPOT: "sr-only",
   DETAIL_ROW: "contents",
+  REPORT_LINK: `${EXTERNAL_LINK_CLASS} ${EXTERNAL_LINK_TARGET_CLASS} ${SMALL_TEXT}`,
 } as const;
 
 export const FEEDBACK_TYPE_ICONS = {

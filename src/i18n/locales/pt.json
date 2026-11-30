@@ -214,7 +214,8 @@
     "searchUnavailable": "A pesquisa de cidades não está disponível de momento. Tente novamente daqui a pouco.",
     "dataSourceUnavailable": "O serviço de dados climáticos não está a responder. Tente novamente daqui a pouco.",
     "connection": "Não foi possível contactar o servidor. Verifique a sua ligação e tente novamente.",
-    "placeLookupFailed": "Não foi possível obter o nome do local para este ponto — são mostradas as suas coordenadas."
+    "placeLookupFailed": "Não foi possível obter o nome do local para este ponto — são mostradas as suas coordenadas.",
+    "reportProblem": "Comunicar um problema"
   },
   "geolocation": {
     "notSupported": "O seu navegador não suporta geolocalização",
@@ -405,7 +406,8 @@
       "language": "Idioma",
       "appearance": "Aparência",
       "chartsAndFilters": "Gráficos e filtros",
-      "privacy": "Privacidade"
+      "privacy": "Privacidade",
+      "feedback": "Comentários"
     },
     "theme": "Tema",
     "themeOptions": {
@@ -450,12 +452,15 @@
       "syncFilters": "Os filtros que escolhe numa página aplicam-se também nas outras",
       "autoScroll": "Desce até aos resultados depois de escolher uma cidade",
       "chartBarStyle": "Como as cidades ou os períodos se distinguem nos gráficos sobrepostos",
-      "analytics": "Permite ao Google Analytics contar as visitas e ver que páginas e funcionalidades são usadas. Desativá-lo não muda nada no funcionamento do Climatica."
+      "analytics": "Permite ao Google Analytics contar as visitas e ver que páginas e funcionalidades são usadas. Desativá-lo não muda nada no funcionamento do Climatica.",
+      "feedback": "Comunique um problema ou diga-nos o que gostaria de ver"
     },
     "hints": {
       "turnOnAnimations": "Ative as animações para escolher um destaque"
     },
-    "analytics": "Estatísticas"
+    "analytics": "Estatísticas",
+    "feedback": "Enviar comentários",
+    "openFeedback": "Abrir o formulário"
   },
   "info": {
     "externalLink": "(abre num novo separador)",
@@ -669,7 +674,8 @@
           "question": "Porque é que {finest} não está disponível para todos os períodos?",
           "answer": "O WorldClim publica rasters de {finest} apenas para as suas normais climáticas {period}. O SCRAPI calcula as outras normais a partir dos dados anuais de tempo do WorldClim, que vão até {fallback}, pelo que esses períodos também."
         }
-      }
+      },
+      "moreQuestions": "Não encontrou resposta? <link>Envie-nos uma mensagem</link>"
     },
     "data": {
       "cell": {

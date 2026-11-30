@@ -2,7 +2,7 @@
 
 import { PageHeader } from "@/components/PageHeader";
 import { Badge, Disclosure, InfoSectionLink } from "@/components/UI";
-import { INFO_BLOCK_IDS, INFO_SECTION_IDS as ID } from "@/constants";
+import { INFO_BLOCK_IDS, INFO_SECTION_IDS as ID, ROUTES } from "@/constants";
 import { EBadgeSize, EDisclosureSize, EInfoCardLayout } from "@/enums";
 import { useGuidePage } from "@/hooks/pages/useGuidePage";
 import { useTranslations } from "next-intl";
@@ -141,6 +141,15 @@ export function GuidePage() {
               </Disclosure>
             ))}
           </div>
+          <p className={C.TEXT}>
+            {t.rich("info.guide.moreQuestions", {
+              link: (chunks) => (
+                <Link href={ROUTES.ABOUT_FEEDBACK} className={C.LINK}>
+                  {chunks}
+                </Link>
+              ),
+            })}
+          </p>
         </InfoSection>
       </div>
     </>

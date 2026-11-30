@@ -145,7 +145,9 @@ content.
 
 `TDataState` ([`resolveDataState`](../src/utils/dataState.util.ts)): loading, then error, then
 empty, else ready. Empty carries one message per line (Compare Periods names each period without
-data). Errors show their cause's translated message (`useErrorMessage`), never the error's text.
+data). Errors show their cause's translated message (`useErrorMessage`), never the error's text,
+and a "Report a problem" link to the feedback form with this page as `from` (`ReportProblemLink`,
+also on `error.tsx`).
 
 ## Shared page hooks
 

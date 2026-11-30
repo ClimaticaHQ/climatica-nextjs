@@ -1,3 +1,4 @@
+import { ReportProblemLink } from "@/components/feedback";
 import { StatusMessage } from "@/components/UI";
 import { EDataStatus, EStatusMessageVariant } from "@/enums";
 import { useErrorMessage } from "@/hooks/pages/useErrorMessage";
@@ -20,7 +21,11 @@ export function PageStatus({ state }: TPageStatusProps) {
   }
   if (state.status === EDataStatus.ERROR) {
     return (
-      <StatusMessage variant={EStatusMessageVariant.ERROR} message={errorMessage(state.error)} />
+      <StatusMessage
+        variant={EStatusMessageVariant.ERROR}
+        message={errorMessage(state.error)}
+        action={<ReportProblemLink />}
+      />
     );
   }
   return null;

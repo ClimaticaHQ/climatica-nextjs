@@ -8,6 +8,7 @@ export const SETTINGS_SECTION_IDS = {
   APPEARANCE: "settings-appearance",
   CHARTS_AND_FILTERS: "settings-charts-and-filters",
   PRIVACY: "settings-privacy",
+  FEEDBACK: "settings-feedback",
 } as const;
 
 export const THEME_OPTIONS = [
@@ -132,6 +133,7 @@ export const SETTINGS_DESCRIPTION_IDS = {
   TEXT_SIZE: "settings-text-size-description",
   UPDATE_HIGHLIGHT: "settings-update-highlight-description",
   BAR_STYLE: "settings-chart-bar-style-description",
+  FEEDBACK: "settings-feedback-description",
 } as const;
 
 // * a band of the background, not a border: a border can't be thinner than 1 CSS px
@@ -181,6 +183,8 @@ export const SETTINGS_CLASSES = {
   LABEL: "text-[length:var(--font-sm)] text-[var(--color-text)]",
   DESCRIPTION: "w-0 min-w-full text-[length:var(--font-xs)] text-[var(--color-text-secondary)]",
   DISABLED_LABEL: "opacity-50",
+  LINK_BUTTON:
+    "inline-flex min-h-target shrink-0 items-center whitespace-nowrap px-4 text-[length:var(--font-sm)]",
 } as const;
 
 const BAR_STYLE_NAME = "whitespace-nowrap text-center text-[length:var(--font-xs)]";

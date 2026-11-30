@@ -214,7 +214,8 @@
     "searchUnavailable": "Căutarea orașelor nu este disponibilă momentan. Încearcă din nou în câteva momente.",
     "dataSourceUnavailable": "Serviciul de date climatice nu răspunde. Încearcă din nou în câteva momente.",
     "connection": "Serverul nu poate fi accesat. Verifică-ți conexiunea și încearcă din nou.",
-    "placeLookupFailed": "Nu s-a putut obține numele locului pentru acest punct — se afișează coordonatele lui."
+    "placeLookupFailed": "Nu s-a putut obține numele locului pentru acest punct — se afișează coordonatele lui.",
+    "reportProblem": "Semnalează o problemă"
   },
   "geolocation": {
     "notSupported": "Geolocarea nu este suportată de browserul tău",
@@ -405,7 +406,8 @@
       "language": "Limbă",
       "appearance": "Aspect",
       "chartsAndFilters": "Grafice și filtre",
-      "privacy": "Confidențialitate"
+      "privacy": "Confidențialitate",
+      "feedback": "Feedback"
     },
     "theme": "Temă",
     "themeOptions": {
@@ -450,12 +452,15 @@
       "syncFilters": "Filtrele alese pe o pagină se aplică și pe celelalte pagini",
       "autoScroll": "Derulează la rezultate după ce alegi un oraș",
       "chartBarStyle": "Cum se deosebesc orașele sau perioadele în graficele suprapuse",
-      "analytics": "Permite Google Analytics să numere vizitele și să vadă ce pagini și funcții sunt folosite. Dacă o dezactivezi, Climatica funcționează la fel."
+      "analytics": "Permite Google Analytics să numere vizitele și să vadă ce pagini și funcții sunt folosite. Dacă o dezactivezi, Climatica funcționează la fel.",
+      "feedback": "Semnalează o problemă sau spune-ne ce ți-ar plăcea să vezi"
     },
     "hints": {
       "turnOnAnimations": "Pornește animațiile ca să alegi o evidențiere"
     },
-    "analytics": "Statistici"
+    "analytics": "Statistici",
+    "feedback": "Trimite feedback",
+    "openFeedback": "Deschide formularul"
   },
   "info": {
     "externalLink": "(se deschide într-o filă nouă)",
@@ -669,7 +674,8 @@
           "question": "De ce {finest} nu este disponibil pentru fiecare perioadă?",
           "answer": "WorldClim publică rastere la {finest} doar pentru normalele sale climatice {period}. SCRAPI calculează celelalte normale din datele meteo anuale WorldClim, care merg până la {fallback}, așa că și acele perioade merg tot până acolo."
         }
-      }
+      },
+      "moreQuestions": "N-ai găsit un răspuns? <link>Trimite-ne un mesaj</link>"
     },
     "data": {
       "cell": {

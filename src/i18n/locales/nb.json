@@ -214,7 +214,8 @@
     "searchUnavailable": "Bysøket er ikke tilgjengelig akkurat nå. Prøv igjen om litt.",
     "dataSourceUnavailable": "Klimadatatjenesten svarer ikke. Prøv igjen om litt.",
     "connection": "Kunne ikke nå serveren. Sjekk tilkoblingen og prøv igjen.",
-    "placeLookupFailed": "Kunne ikke hente et stedsnavn for dette punktet – viser koordinatene i stedet."
+    "placeLookupFailed": "Kunne ikke hente et stedsnavn for dette punktet – viser koordinatene i stedet.",
+    "reportProblem": "Meld fra om et problem"
   },
   "geolocation": {
     "notSupported": "Geolokalisering støttes ikke av nettleseren din",
@@ -405,7 +406,8 @@
       "language": "Språk",
       "appearance": "Utseende",
       "chartsAndFilters": "Diagrammer og filtre",
-      "privacy": "Personvern"
+      "privacy": "Personvern",
+      "feedback": "Tilbakemelding"
     },
     "theme": "Tema",
     "themeOptions": {
@@ -450,12 +452,15 @@
       "syncFilters": "Filtre du velger på én side, gjelder også på de andre sidene",
       "autoScroll": "Ruller ned til resultatene når du har valgt en by",
       "chartBarStyle": "Hvordan byer eller perioder skilles fra hverandre i overlagte diagrammer",
-      "analytics": "Lar Google Analytics telle besøk og se hvilke sider og funksjoner som brukes. Slår du det av, endrer det ingenting i hvordan Climatica fungerer."
+      "analytics": "Lar Google Analytics telle besøk og se hvilke sider og funksjoner som brukes. Slår du det av, endrer det ingenting i hvordan Climatica fungerer.",
+      "feedback": "Meld fra om et problem eller fortell hva du ønsker deg"
     },
     "hints": {
       "turnOnAnimations": "Slå på animasjoner for å velge fremheving"
     },
-    "analytics": "Statistikk"
+    "analytics": "Statistikk",
+    "feedback": "Gi tilbakemelding",
+    "openFeedback": "Åpne skjemaet"
   },
   "info": {
     "externalLink": "(åpnes i en ny fane)",
@@ -669,7 +674,8 @@
           "question": "Hvorfor er ikke {finest} tilgjengelig for alle perioder?",
           "answer": "WorldClim publiserer {finest}-rastere bare for sine klimanormaler {period}. SCRAPI beregner de andre normalene fra WorldClims årlige værdata, som går ned til {fallback}, så det gjør også disse periodene."
         }
-      }
+      },
+      "moreQuestions": "Fant du ikke svaret? <link>Send oss en melding</link>"
     },
     "data": {
       "cell": {

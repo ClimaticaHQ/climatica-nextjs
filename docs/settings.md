@@ -117,7 +117,8 @@ it there's no banner, no Settings row, no Cookie settings and no GA code.
 ## Settings page
 
 `/settings` ([`useSettingsPage`](../src/hooks/pages/useSettingsPage.ts)) is one `Card`, centred and at
-most 40rem wide: Language, Appearance, Charts and filters, Privacy (with analytics only), each an h2 (`SettingsGroup`), a hairline
+most 40rem wide: Language, Appearance, Charts and filters, Privacy (with analytics only), Feedback (a link to the
+form), each an h2 (`SettingsGroup`), a hairline
 between sections. It writes the store directly, so changes apply at once. Flat: no shadows. Below
 `sm`: 1rem card padding, smaller headings, tighter rows.
 

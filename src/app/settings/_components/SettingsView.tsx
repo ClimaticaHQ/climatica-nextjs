@@ -6,6 +6,7 @@ import { ECardPadding } from "@/enums";
 import { useTranslations } from "next-intl";
 import { AppearanceSettings } from "./components/AppearanceSettings";
 import { BehaviourSettings } from "./components/BehaviourSettings";
+import { FeedbackSettings } from "./components/FeedbackSettings";
 import { LanguageSettings } from "./components/LanguageSettings";
 import { PrivacySettings } from "./components/PrivacySettings";
 import { SETTINGS_CLASSES as C } from "./Settings.constant";
@@ -24,6 +25,7 @@ export function SettingsView({ page }: TSettingsViewProps) {
           <AppearanceSettings page={page} />
           <BehaviourSettings page={page} />
           {page.analytics.isShown && <PrivacySettings page={page} />}
+          <FeedbackSettings />
         </Card>
       }
     />
