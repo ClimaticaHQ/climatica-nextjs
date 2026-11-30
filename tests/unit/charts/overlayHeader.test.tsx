@@ -5,7 +5,6 @@ import { StandardChartAxes } from "@/components/charts/StandardChartAxes";
 import { FIXED_Y_AXES } from "@/components/charts/charts.constant";
 import type { TStandardChartEntry } from "@/components/charts/charts.type";
 import { MonthlyValuesTable } from "@/components/MonthlyValuesTable";
-import { SECTION_LABEL_TEXT } from "@/components/UI/SectionLabel/SectionLabel.constant";
 import { MONTHLY_VALUES_HOVER } from "@/components/MonthlyValuesTable/MonthlyValuesTable.constant";
 import { ChartFocusContext } from "@/components/charts/chartFocus.context";
 import messages from "@/i18n/locales/en.json";
@@ -28,8 +27,7 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 
 const YEARS = ["2021", "1967", "1990", "2010", "2000"];
 const HOVERED = 5;
-// * the plot's left axis area: the header column's width, the table frame's border given back
-const AXIS = getPlotMargin(false);
+const AXIS = getPlotMargin({ isCompact: false });
 const FRAME_BORDER = 1;
 
 describe("the standard overlay's values table", () => {
@@ -40,8 +38,8 @@ describe("the standard overlay's values table", () => {
     { key: "1967", label: "1967", data: months(-5) },
   ];
   const markers = [
-    { shape: "circle", hatch: "solid", label: "2021", title: "2021" },
-    { shape: "square", hatch: "diagonal", label: "1967", title: "1967" },
+    { shape: "circle", hatch: "solid", title: "2021" },
+    { shape: "square", hatch: "diagonal", title: "1967" },
   ] as const;
   const renderTable = (onEntityFocus = vi.fn(), onActiveMonthIndexChange = vi.fn()) =>
     render(
@@ -49,7 +47,6 @@ describe("the standard overlay's values table", () => {
         <MonthlyValuesTable
           series={series}
           markers={markers}
-          hasSections
           isCompact={false}
           activeMonthIndex={null}
           onActiveMonthIndexChange={onActiveMonthIndexChange}
@@ -58,38 +55,38 @@ describe("the standard overlay's values table", () => {
       { wrapper },
     );
 
-  it("each unit a section label row over its group, in the header column only", () => {
+  it("one row per unit, its unit in the header beside the markers — no unit-only rows", () => {
     const { container } = renderTable();
     const rows = [...container.querySelectorAll("tbody tr")];
-    expect(rows.map((row) => row.getAttribute("aria-hidden"))).toEqual([
-      "true",
-      null,
-      "true",
-      null,
+    expect(rows).toHaveLength(2);
+    expect(rows.map((row) => row.getAttribute("aria-hidden"))).toEqual([null, null]);
+    const units = rows.map((row) => row.querySelector("th [aria-hidden]"));
+    expect(units.map((unit) => unit?.textContent)).toEqual(["°C", "mm"]);
+    expect(units.map((unit) => unit?.getAttribute("style"))).toEqual([
+      expect.stringContaining("color"),
+      expect.stringContaining("color"),
     ]);
-    expect(rows[0]?.querySelector("td")?.textContent).toBe("°C");
-    expect(rows[2]?.querySelector("td")?.textContent).toBe("mm");
-    // * a cell per month (the hovered month's band runs through it), all empty
-    const cells = [...(rows[0]?.querySelectorAll("td") ?? [])];
-    expect(cells).toHaveLength(1 + 12 + 1);
-    expect(cells.slice(1).every((cell) => cell.textContent === "")).toBe(true);
+    expect(rows.map((row) => row.querySelectorAll("th [role=img]").length)).toEqual([2, 2]);
+    expect(rows.map((row) => row.className.includes("border-t"))).toEqual([false, true]);
   });
 
-  it("rows are headed by short labels as text — no shapes or hatches — the name in the title", () => {
-    const { container } = renderTable();
+  it("rows are headed by the series' markers — no text — the name as accessible name and title", () => {
+    const { container, getAllByRole } = renderTable();
     const headers = [...container.querySelectorAll("tbody th [title]")];
-    expect(headers.map((header) => header.textContent)).toEqual(["2021", "1967", "2021", "1967"]);
+    expect(headers.map((header) => header.textContent)).toEqual(["", "", "", ""]);
+    expect(
+      headers.map((header) =>
+        header.querySelector("[data-series-shape]")?.getAttribute("data-series-shape"),
+      ),
+    ).toEqual(["circle", "square", "circle", "square"]);
     expect(headers.map((header) => header.getAttribute("title"))).toEqual([
       "2021",
       "1967",
       "2021",
       "1967",
     ]);
-    expect(container.querySelectorAll("tbody th svg, tbody th [data-series-shape]")).toHaveLength(
-      0,
-    );
-    // * tabular numerals, the table's type
-    expect(container.querySelector("tbody th > span")?.className).toContain("tabular-nums");
+    expect(getAllByRole("img", { name: "1967" })).toHaveLength(2);
+    expect(headers.map((header) => header.querySelectorAll("svg").length)).toEqual([1, 1, 1, 1]);
   });
 
   it("hovering or focusing a header focuses its entity — never a month", () => {
@@ -112,21 +109,18 @@ describe("the standard overlay's values table", () => {
       <MonthlyValuesTable
         series={series}
         markers={markers}
-        hasSections
         isCompact={false}
         activeMonthIndex={HOVERED}
       />,
       { wrapper },
     );
     const rows = [...container.querySelectorAll("tbody tr")];
-    // * every row — section labels included — paints the month's cell (after the header cell)
     const cells = rows.map((row) => row.children[HOVERED + 1]);
     cells.forEach((cell) =>
       expect(cell?.getAttribute("style")).toContain(`background-color: ${MONTHLY_VALUES_HOVER}`),
     );
-    // * the divider between the groups: the band's colour across the hovered month
-    expect(cells[2]?.getAttribute("style")).toContain(`border-top-color: ${MONTHLY_VALUES_HOVER}`);
-    expect(rows[2]?.children[HOVERED]?.getAttribute("style")).toBeNull();
+    expect(cells[1]?.getAttribute("style")).toContain(`border-top-color: ${MONTHLY_VALUES_HOVER}`);
+    expect(rows[1]?.children[HOVERED]?.getAttribute("style")).toBeNull();
   });
 
   it("the header column is the plot's left axis area", () => {
@@ -136,27 +130,23 @@ describe("the standard overlay's values table", () => {
     );
   });
 
-  it("values, headers and section labels in the app's shared type — no size of their own", () => {
+  it("values and header markers in the app's shared type — no size of their own", () => {
     const { container } = renderTable();
     const value = container.querySelector("tbody td[tabindex]")?.className ?? "";
-    const headerLines = container.querySelector("tbody th > span")?.className ?? "";
-    const section = container.querySelector("tbody tr td")?.className ?? "";
-    // * the stats table's size from a full chart's width; the headers' lines as tall as the values'
+    const headerLines =
+      container.querySelector("tbody th [role=img]")?.parentElement?.className ?? "";
     for (const className of [value, headerLines]) {
       expect(className).toContain("text-[length:var(--font-sm)]");
       expect(className).toContain("text-[length:var(--font-xs)]");
     }
     expect(value).toContain("font-medium");
     expect(value).toContain("py-1");
-    expect(section).toContain(SECTION_LABEL_TEXT);
-    // * only token sizes: no px font size anywhere in the table
     expect(container.innerHTML).not.toMatch(/text-\[\d+px\]/);
   });
 });
 
 describe("the plot's margins are its axes'", () => {
   type TElementProps = Record<string, unknown> & { children?: ReactNode };
-  // * every element in a tree, depth first
   const elementsOf = (node: unknown): unknown[] => {
     if (Array.isArray(node)) return node.flatMap(elementsOf);
     if (!isValidElement<TElementProps>(node)) return [];
@@ -187,12 +177,10 @@ describe("the plot's margins are its axes'", () => {
         }),
       { wrapper },
     );
-    // * no width measured yet: laid out at the minimum and scrolling, the fixed axes shown
     const types = elementsOf(result.current).flatMap((element) =>
       isValidElement(element) ? [element.type] : [],
     );
     expect(types).toContain(FixedYAxes);
-    // * scrolling: only the fixed axes draw °C and mm — the plot's own would slide out under them
     const axes = elementsOf(result.current).find(
       (element) => isValidElement(element) && element.type === StandardChartAxes,
     );
@@ -203,13 +191,13 @@ describe("the plot's margins are its axes'", () => {
 describe("the unit titles stay inside their charts", () => {
   const CHART_WIDTH = 400;
   const titleWidth = (text: string, isCompact: boolean) =>
-    estimateTextWidth(text, getUnitTitleFontSize(isCompact));
+    estimateTextWidth(text, getUnitTitleFontSize({ isCompact }));
 
   it("°C starts at the left axis, mm ends at the right one: never past the chart's edges", () => {
     for (const isCompact of [false, true]) {
       const left = getUnitTitlePlacement({ side: "left", chartWidth: CHART_WIDTH, isCompact });
       const right = getUnitTitlePlacement({ side: "right", chartWidth: CHART_WIDTH, isCompact });
-      expect(left).toMatchObject({ textAnchor: "start", x: getPlotMargin(isCompact) });
+      expect(left).toMatchObject({ textAnchor: "start", x: getPlotMargin({ isCompact }) });
       expect(right).toMatchObject({ textAnchor: "end" });
       expect(right.x - titleWidth("mm", isCompact)).toBeGreaterThanOrEqual(0);
       expect(right.x).toBeLessThanOrEqual(CHART_WIDTH);
@@ -219,7 +207,7 @@ describe("the unit titles stay inside their charts", () => {
   it("a fixed axis' frame holds its whole title beside the axis", () => {
     expect(titleWidth("°C", false)).toBeLessThanOrEqual(FIXED_Y_AXES.TITLE_ROOM);
     expect(titleWidth("mm", false)).toBeLessThanOrEqual(
-      getPlotMargin(false) + FIXED_Y_AXES.TITLE_ROOM,
+      getPlotMargin({ isCompact: false }) + FIXED_Y_AXES.TITLE_ROOM,
     );
   });
 });

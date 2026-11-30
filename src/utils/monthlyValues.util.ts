@@ -1,30 +1,24 @@
-import { MONTHLY_VALUES } from "@/constants";
+import { MONTHLY_VALUES, SERIES_DISPLAY_METRIC } from "@/constants";
 import { ENumberSign } from "@/enums";
 import type {
   TFormatMonthlyValuesValueArgs,
   TMonthlyValuesRow,
   TMonthlyValuesRowsArgs,
 } from "@/types";
-import { formatNumber } from "./numberFormat.util";
+import { formatValue } from "./displayFormat.util";
 
-/** A table value: temperature to one decimal with a real minus, precipitation whole, or "—". */
 export function formatMonthlyValuesValue({
   variable,
   value,
   locale,
 }: TFormatMonthlyValuesValueArgs) {
-  return formatNumber(value, {
+  return formatValue(value, {
+    metric: SERIES_DISPLAY_METRIC[variable],
     locale,
-    digits: MONTHLY_VALUES.DECIMALS[variable],
     sign: ENumberSign.MINUS,
   });
 }
 
-/**
- * The monthly values table's two rows — mean temperature and precipitation — with, per month,
- * one entry per series (overlay: A above B), each in the text colour — the series show by shape. The screen
- * and the export draw these rows.
- */
 export function buildMonthlyValuesRows({
   series,
   palette,

@@ -19,12 +19,13 @@ import {
   getFilterAvailability,
   getSectionFilterKeys,
   isAppliedOnSelect,
+  resolveGridSize,
 } from "@/utils/filters.util";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { FilterNote } from "./FilterSection";
 import { FilterSections } from "./FilterSections";
-import { FILTERS_SHEET_BUTTON_CLASS } from "./filters.constant";
+import { FILTERS_SHEET_BUTTON_CLASS, FILTERS_SHEET_TEXT_CLASS } from "./filters.constant";
 import { FILTER_SECTION_COMPONENTS } from "./FilterSections";
 import { FilterSectionTitleContext, FilterUnavailableActionsContext } from "./filters.context";
 import type {
@@ -34,11 +35,6 @@ import type {
   TFiltersSheetProps,
 } from "./filters.type";
 
-/**
- * The filters sheet below lg, one per page: every filter at once, one filter's section (from
- * its chip), or why a disabled chip can't be changed. Edits are a draft that each opening
- * resets; closing without Apply drops them.
- */
 export function FiltersSheet(props: TFiltersSheetProps) {
   const t = useTranslations();
   const filtersDraft = useFiltersDraft({ filters: props.filters, heatmapBbox: props.heatmapBbox });
@@ -116,7 +112,8 @@ function getSingleContent(args: TFiltersSheetContentArgs): TFiltersSheetContent 
   // * an instant pick still waits when it'd load too many heat map cells — the section says why
   const handleChange: TFilterChangeHandler = (key, value) => {
     const next = filtersDraft.withFilter(key, value);
-    if (isInstant && !isHeatmapCellLimitExceeded(heatmapBbox, next.gridSize)) {
+    const gridSize = resolveGridSize(next, props.context.view);
+    if (isInstant && !isHeatmapCellLimitExceeded(heatmapBbox, gridSize)) {
       props.onApply(next, EFilterApplyMode.QUICK);
     } else filtersDraft.setFilter(key, value);
   };
@@ -164,11 +161,7 @@ function getUnavailableInfoContent({ props, t }: TFiltersSheetContentArgs): TFil
         </Button>
       </div>
     ),
-    body: (
-      <p className="text-[length:var(--font-base)] text-[var(--color-text-secondary)]">
-        {t("chart.walterLiethFiltersExplanation")}
-      </p>
-    ),
+    body: <p className={FILTERS_SHEET_TEXT_CLASS}>{t("chart.walterLiethFiltersExplanation")}</p>,
   };
 }
 

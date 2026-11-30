@@ -1,5 +1,6 @@
 "use client";
 
+import { ReportProblemLink } from "@/components/feedback";
 import { Button } from "@/components/UI";
 import { EButtonVariant } from "@/enums";
 import Link from "next/link";
@@ -64,6 +65,7 @@ export default function ErrorPage({ error, reset }: TErrorPageProps) {
           {t("error.goHome")}
         </Link>
       </div>
+      <ReportProblemLink />
     </div>
   );
 }

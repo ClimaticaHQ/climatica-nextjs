@@ -1,3 +1,4 @@
+import { resolveGridSize } from "@/utils/filters.util";
 import { getPairMarker } from "@/utils/seriesShape.util";
 import {
   COMPARE_CITIES_SCROLL_OPTIONS,
@@ -20,12 +21,13 @@ import {
   ESeriesKind,
   EWalterLiethSeriesId,
   type EWalterLiethShading,
+  EFilterView,
 } from "@/enums";
 import { useChartModel, useComparisonChartExport } from "@/hooks/charts";
 import { useGetAltitude, useGetCompareData, useGetDatasetVersion } from "@/hooks/data";
 import { useFilters } from "@/hooks/filters";
 import { usePersistedComparisonCities } from "@/hooks/persisted";
-import { useUrlStateSync } from "@/hooks/ui";
+import { useUrlStateSync, useInitialUrlState } from "@/hooks/ui";
 import type {
   TChartMode,
   TChartSeries,
@@ -43,21 +45,20 @@ import { useDocumentTitle } from "./useDocumentTitle";
 import { useNoPeriodDataMessage } from "./useNoPeriodDataMessage";
 import { useScrollToResults } from "./useScrollToResults";
 
-/**
- * Compare Cities: two cities' series (A, then B), each picked by its own search; their stats
- * table with the difference B − A, and the difference cards under the chart.
- */
 export function useCompareCitiesPage(): TCompareCitiesPage {
   const t = useTranslations();
   const { cityA, cityB, selectCityA, selectCityB } = usePersistedComparisonCities();
-  const { dataset, climatePeriod, weatherYear, gridSize, months, variables } = useFilters();
-  const [layout, setLayout] = useState<ECompareLayout>(DEFAULT_COMPARE_LAYOUT);
+  const filters = useFilters();
+  const { dataset, climatePeriod, weatherYear, months, variables } = filters;
+  const gridSize = resolveGridSize(filters, EFilterView.COMPARE_CITIES);
+  const initial = useInitialUrlState(COMPARE_CITIES_URL_SCHEMA);
+  const [layout, setLayout] = useState<ECompareLayout>(initial.layout ?? DEFAULT_COMPARE_LAYOUT);
   const [wlShading, setWlShading] = useState<EWalterLiethShading>(
-    WALTER_LIETH_COMPARISON.DEFAULT_SHADING,
+    initial.wlShading ?? WALTER_LIETH_COMPARISON.DEFAULT_SHADING,
   );
-  const [chartMode, setChartMode] = useState<TChartMode>(DEFAULT_CHART_MODE);
+  const [chartMode, setChartMode] = useState<TChartMode>(initial.chartMode ?? DEFAULT_CHART_MODE);
   // * kept while overlay is shown, so going back to split restores it
-  const [expanded, setExpanded] = useState<TExpandedPanel>(null);
+  const [expanded, setExpanded] = useState<TExpandedPanel>(initial.expanded ?? null);
   const [visible, setVisible] = useState<TVisibleSeries | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -142,7 +143,6 @@ export function useCompareCitiesPage(): TCompareCitiesPage {
   };
   const features = {
     title: { names: [], subtitle: periodLabel },
-    // * the difference reads B − A: the second city against the first
     difference: { minuendId: EWalterLiethSeriesId.B, meaning: EDifferenceMeaning.CITIES },
     hasSidePickers: false,
     hasMonthBadge: false,

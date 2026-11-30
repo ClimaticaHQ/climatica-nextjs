@@ -13,18 +13,17 @@ import type { TChartSeriesModel } from "@/types";
 import { isCompleteSeries, getSplitPair } from "@/utils";
 import { setPairSide, swapPair } from "@/utils/pair.util";
 import { useTranslations } from "next-intl";
+import { useContext } from "react";
+import { ChartLoadingContext } from "./chartLoading.context";
 import { ChartBlocks } from "./ChartBlocks";
 import type { TChartBodyProps } from "./charts.type";
 import { getBlockContext } from "./charts.util";
 import { SidePicker } from "./SidePicker";
 
-/**
- * Two series side by side, each in its panel card with its blocks; the body's blocks below
- * both. With side pickers each panel picks its series and a swap sits between them.
- */
 export function SplitBody(props: TChartBodyProps) {
   const t = useTranslations();
   const { model, viewState, features, visible, activeMonth, syncId } = props;
+  const isLoading = useContext(ChartLoadingContext);
   const pair = getSplitPair(model, viewState);
   if (pair === null) return null;
 
@@ -89,14 +88,15 @@ export function SplitBody(props: TChartBodyProps) {
         />
       );
     }
-    return isCompleteSeries(entry.walterLieth) ? (
-      <Card
-        size={ECardSize.SM}
-        padding={ECardPadding.PANEL}
-        flashKeys={[entry.series.id]}
-        data-panel-series={entry.series.id}
-        className={SPLIT_PANEL_CARD_CLASS}
-      >
+    const card = {
+      size: ECardSize.SM,
+      padding: ECardPadding.PANEL,
+      flashKeys: [entry.series.id],
+      "data-panel-series": entry.series.id,
+      className: SPLIT_PANEL_CARD_CLASS,
+    };
+    return isLoading || isCompleteSeries(entry.walterLieth) ? (
+      <Card {...card}>
         <WalterLiethChart
           series={entry.walterLieth}
           domain={model.domain}

@@ -71,6 +71,8 @@ a hatch (or shade) on its overlay bars — assigned by its marker slot
 - **Focus context:** the non-focused entities turn plain gray (`FOCUS_CONTEXT`:
   `--color-chart-context-line`, `--color-chart-context-bar`, `--color-text-secondary` in the
   table) — no hue, no opacity.
+- **0 °C line:** `--color-chart-reference-line`, darker than the grid (`--color-border`) and
+  lighter than the axis lines in both themes ([charts.md](charts.md#standard-chart)).
 - Bar fills need no contrast ratio: every value is also in the values table and the tooltip.
 
 **Text** never takes an entity's colour: values and names are in the text colour, the entity
@@ -137,7 +139,7 @@ These hold colour literals, each one a primitive's value: `src/app/icon.svg`,
 
 ## The tests
 
-[`colorTokens.test.ts`](../tests/unit/styles/colorTokens.test.ts) fails on: a colour literal outside
+[`colorTokens.test.ts`](../tests/conventions/colorTokens.test.ts) fails on: a colour literal outside
 `tokens.css` and the allowlist (any CSS colour function, a Tailwind palette class, a named colour);
 an allowlisted colour that isn't a primitive; a primitive that isn't `#rrggbb`; a scale missing a
 step or out of lightness order; a semantic token holding a value or pointing to a non-primitive; a

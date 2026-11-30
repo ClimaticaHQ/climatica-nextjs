@@ -18,6 +18,7 @@
 - [Tech Stack](#tech-stack)
   - [External APIs](#external-apis)
 - [Documentation](#documentation)
+- [Authors and acknowledgements](#authors-and-acknowledgements)
 - [License](#license)
 
 ---
@@ -159,14 +160,13 @@ What each suite covers and how to write tests is in [docs/testing.md](docs/testi
 | Leaflet           | Interactive maps                  |
 | Recharts          | Charts                            |
 | next-intl         | Multilingual support              |
-| Solr 8            | City search                       |
+| Solr 8            | City search, nearest place        |
 | Redis 7           | Server-side caching               |
 
 ### External APIs
 
 - **WorldClim** (`https://scrapi.gsic.uva.es/apis/worldclim`): global climate and weather grids;
   bearer token `WORLDCLIM_API_KEY`, server-side only.
-- **Wikidata**: reverse geocoding (coordinates → nearest place).
 - **GeoNames**: the one-time city import into Solr.
 
 Code rules are in [AGENTS.md](AGENTS.md); `npm run check` runs type-check, lint and format.
@@ -188,6 +188,14 @@ document. Good places to start:
 | [operations.md](docs/operations.md)               | Docker, Solr, deploy          |
 
 Code rules for contributors and AI agents are in [AGENTS.md](AGENTS.md).
+
+---
+
+## Authors and acknowledgements
+
+Climatica is developed by [Andrii Kononenko](https://www.linkedin.com/in/andrii-kononenko/) in the
+GSIC-EMIC research group, Universidad de Valladolid. It began as a bachelor's thesis project and
+internship, and is open for public use under the MIT licence.
 
 ---
 

@@ -1,5 +1,6 @@
 import type {
   TCity,
+  TPlaceRename,
   TKeyValueStorage,
   TPersistedJsonStore,
   TPersistedJsonStoreArgs,
@@ -8,10 +9,7 @@ import type {
 const browserStorage = (): TKeyValueStorage | null =>
   typeof window !== "undefined" ? window.localStorage : null;
 
-/**
- * A JSON value in storage, shared by all its readers. Snapshots are cached by the raw string,
- * so an unchanged value keeps its identity (useSyncExternalStore requires that).
- */
+/** snapshots are cached by the raw string: useSyncExternalStore needs an unchanged value to keep its identity */
 export function createPersistedJsonStore<T>({
   key,
   defaultValue,
@@ -88,4 +86,12 @@ export function isCity(value: unknown): value is TCity {
     "lng" in value &&
     typeof value.lng === "number"
   );
+}
+
+/** only while the store still holds that pick: a lookup answering late never overwrites a newer pick */
+export function renameIfStillPicked(
+  store: TPersistedJsonStore<TCity>,
+  { picked, renamed }: TPlaceRename,
+): void {
+  if (store.getSnapshot().id === picked.id) store.set(renamed);
 }

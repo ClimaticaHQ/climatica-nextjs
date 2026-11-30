@@ -26,8 +26,6 @@ export function MapCanvas({
 }: TMapCanvasProps) {
   return (
     <Card padding={ECardPadding.NONE} shouldClip className="relative h-[70vh] sm:h-[520px]">
-      {/* * loading: the map dims and the progress bar runs along its top edge, like a chart card;
-          the previous cells stay until the new ones arrive */}
       <DataUpdateProgress />
       <DataUpdateFade isFullHeight>
         <MapContainer
@@ -39,6 +37,7 @@ export function MapCanvas({
           <TileLayer
             attribution={HEATMAP_MAP_CONFIG.attribution}
             url={HEATMAP_MAP_CONFIG.url}
+            referrerPolicy={HEATMAP_MAP_CONFIG.referrerPolicy}
             crossOrigin={true}
           />
 

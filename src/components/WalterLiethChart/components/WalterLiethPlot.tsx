@@ -1,5 +1,5 @@
 import { ChartUnitTitles } from "@/components/ChartUnitTitles";
-import { CHART_PLOT, WALTER_LIETH_DASH } from "@/constants";
+import { WALTER_LIETH_DASH } from "@/constants";
 import {
   CartesianGrid,
   ComposedChart,
@@ -22,35 +22,42 @@ import {
   getTouchTooltipKey,
   getTouchTooltipProps,
   getXAxisProps,
+  getChartMargin,
+  toPrecipAxisValue,
 } from "@/utils";
 import { ChartDeviceContext } from "@/components/charts/chartDevice.context";
+import { ChartOverlayLayer } from "@/components/charts/ChartOverlayLayer";
 import { MonthTapLayer } from "@/components/charts/MonthTapLayer";
 import { useContext } from "react";
 import { WalterLiethFrostBand } from "./WalterLiethFrostBand";
 import { WalterLiethHoverBand } from "./WalterLiethHoverBand";
 import { WalterLiethLayer } from "./WalterLiethLayer";
 
-/** Recharts shell: shared axes (°C left, mm right, same domain), tooltip, sync, layers. */
 export function WalterLiethPlot({
   rows,
   domain,
   layers,
   tooltip,
   isCompact,
+  plotHeightClass,
+  isStatic = false,
+  overlay,
+  annotationBands,
   frost,
   syncId,
   activeMonthIndex,
   onActiveMonthIndexChange,
 }: TWalterLiethPlotProps) {
   const { ref, width } = useElementWidth<HTMLDivElement>();
-  const { isTouch, isNarrow } = useContext(ChartDeviceContext);
+  const { isTouch, isNarrow, textScale } = useContext(ChartDeviceContext);
+  const axisSize = { isCompact, isNarrow, textScale };
   const tooltipState = { isTouch, activeMonthIndex };
   const axes = useWalterLiethAxes({
     rows,
     domain,
-    monthFormat: getMonthLabelFormat(width, isNarrow),
+    monthFormat: getMonthLabelFormat({ chartWidth: width, isNarrow, textScale }),
   });
-  const { tick, ...axisGeometry } = getAxisStyle(isCompact, isNarrow);
+  const { tick, ...axisGeometry } = getAxisStyle(axisSize);
   // * both axes share the domain: precipitation is plotted through the °C scale
   const yAxisBase = {
     domain: [domain.tempMin, domain.plotMax],
@@ -60,25 +67,33 @@ export function WalterLiethPlot({
   };
 
   return (
-    <div ref={ref} className={`relative ${getPlotHeightClass({ isCompact })}`}>
+    <div
+      ref={ref}
+      data-chart-plot
+      className={`relative ${plotHeightClass ?? getPlotHeightClass({ isCompact })}`}
+    >
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart
           data={rows}
-          margin={CHART_PLOT.MARGIN}
-          {...(syncId !== undefined ? { syncId } : {})}
-          onMouseMove={(state) =>
-            onActiveMonthIndexChange?.(resolveActiveTooltipIndex(state.activeTooltipIndex))
-          }
-          onMouseLeave={() => onActiveMonthIndexChange?.(null)}
+          margin={getChartMargin({ bands: annotationBands, textScale })}
+          // * static: a picture, so no keyboard layer — the chart takes no tab stop
+          accessibilityLayer={!isStatic}
+          {...(syncId !== undefined && !isStatic ? { syncId } : {})}
+          onMouseMove={(state) => {
+            if (!isStatic)
+              onActiveMonthIndexChange?.(resolveActiveTooltipIndex(state.activeTooltipIndex));
+          }}
+          onMouseLeave={() => {
+            if (!isStatic) onActiveMonthIndexChange?.(null);
+          }}
         >
-          {/* * horizontal only — no month lines, matching the export */}
           <CartesianGrid
             vertical={false}
             strokeDasharray={WALTER_LIETH_DASH.GRID}
             stroke="var(--color-border)"
           />
           <XAxis
-            {...getXAxisProps(isCompact)}
+            {...getXAxisProps(axisSize)}
             dataKey="position"
             type="number"
             domain={axes.monthAxis.domain}
@@ -93,8 +108,7 @@ export function WalterLiethPlot({
             yAxisId="left"
             ticks={axes.tempTicks}
             tickFormatter={axes.formatTempTick}
-            // * every °C tick — Recharts would otherwise drop some at small heights, including
-            // * the 0 °C tick that marks the shared 0 °C / 0 mm baseline
+            // * every °C tick: Recharts would otherwise drop some at small heights, 0 °C included
             interval={0}
           />
           <YAxis
@@ -106,7 +120,6 @@ export function WalterLiethPlot({
             interval="preserveStartEnd"
             tickFormatter={axes.formatPrecTick}
           />
-          {/* * the hovered month's band — the same color as the monthly values table's */}
           <Customized
             component={WalterLiethHoverBand}
             activeMonthIndex={activeMonthIndex}
@@ -114,13 +127,14 @@ export function WalterLiethPlot({
             yMax={domain.plotMax}
           />
           <ChartUnitTitles isCompact={isCompact} isNarrow={isNarrow} />
-          {/* * on touch, the tapped month's */}
-          <Tooltip
-            key={getTouchTooltipKey(tooltipState)}
-            content={tooltip}
-            cursor={false}
-            {...getTouchTooltipProps(tooltipState)}
-          />
+          {!isStatic && (
+            <Tooltip
+              key={getTouchTooltipKey(tooltipState)}
+              content={tooltip}
+              cursor={false}
+              {...getTouchTooltipProps(tooltipState)}
+            />
+          )}
           {/* * invisible: they only register the rows with each axis for tooltip and sync */}
           <Line yAxisId="left" dataKey="tavg" stroke="none" dot={false} activeDot={false} />
           <Line yAxisId="right" dataKey="precAxis" stroke="none" dot={false} activeDot={false} />
@@ -140,13 +154,25 @@ export function WalterLiethPlot({
               isCompact={isCompact}
             />
           )}
+          {overlay !== undefined && (
+            <Customized
+              component={ChartOverlayLayer}
+              render={overlay}
+              xValueOf={(month: number) =>
+                rows.find(({ monthIndex }) => monthIndex === month - 1)?.position ?? month - 1
+              }
+              temperatureAxisId="left"
+              precipitationAxisId="left"
+              toPrecipitationAxis={toPrecipAxisValue}
+            />
+          )}
         </ComposedChart>
       </ResponsiveContainer>
-      {isTouch && (
+      {isTouch && !isStatic && (
         <MonthTapLayer
           activeMonthIndex={activeMonthIndex ?? null}
           onActiveMonthIndexChange={onActiveMonthIndexChange}
-          inset={getPlotMargin(isCompact, isNarrow)}
+          inset={getPlotMargin(axisSize)}
           monthCount={rows.length}
           canScrub
         />

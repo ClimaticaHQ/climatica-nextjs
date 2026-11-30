@@ -1,8 +1,13 @@
 import type { TCity } from "../domain";
 
+export type TPlaceLookupHandlers = {
+  onFound: (city: TCity) => void;
+  onFailed?: () => void;
+};
+
+export type TPlaceRename = { picked: TCity; renamed: TCity };
+
 export type TUseMapPointSelectionArgs = {
-  /** the point, named by its coordinates until its lookup answers */
   onPicked: (city: TCity) => void;
-  /** the lookup's place, at the clicked coordinates */
-  onResolved: (city: TCity) => void;
+  onResolved: (rename: TPlaceRename) => void;
 };

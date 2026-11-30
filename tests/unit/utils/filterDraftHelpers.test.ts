@@ -25,16 +25,15 @@ describe("filter draft helpers", () => {
 
   it("areFiltersEqual compares what the URL would carry", () => {
     const withYear = setFilterValue(FILTER_DEFAULTS, EFilterKey.WEATHER_YEAR, 1990);
-    // * the year means nothing with the Climate dataset
     expect(areFiltersEqual(FILTER_DEFAULTS, withYear)).toBe(true);
     const weather = setFilterValue(withYear, EFilterKey.DATASET, "weather");
     expect(areFiltersEqual(FILTER_DEFAULTS, weather)).toBe(false);
   });
 
-  it("areFilterControlsDisabled: Walter-Lieth disables controls, the heat map dims instead", () => {
+  it("areFilterControlsDisabled: an unavailable filter disables its controls, whatever the reason", () => {
     expect(areFilterControlsDisabled(EFilterAvailability.AVAILABLE)).toBe(false);
     expect(areFilterControlsDisabled(EFilterAvailability.WALTER_LIETH)).toBe(true);
-    expect(areFilterControlsDisabled(EFilterAvailability.HEAT_MAP)).toBe(false);
+    expect(areFilterControlsDisabled(EFilterAvailability.HEAT_MAP)).toBe(true);
   });
 
   it("getAddedWeatherPeriodError rejects missing, out-of-range and duplicate years", () => {

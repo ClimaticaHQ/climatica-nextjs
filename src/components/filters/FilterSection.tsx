@@ -2,20 +2,18 @@
 
 import { SectionLabel } from "@/components/UI/SectionLabel";
 import { FILTER_UNAVAILABLE_NOTE_KEYS, FOCUS_RING_CLASS } from "@/constants";
-import { EFilterAvailability } from "@/enums";
+import { EFilterAvailability, ETextScale } from "@/enums";
 import { getFilterUnavailableLayout, isFilterUnavailableReason } from "@/utils/filters.util";
 import { useTranslations } from "next-intl";
 import { useContext } from "react";
 import {
   FILTER_NOTE_CLASSES,
-  FILTER_SECTION_DIMMED_CLASS,
   FILTER_UNAVAILABLE_ACTION_CLASS,
   FILTER_UNAVAILABLE_ACTION_LABELS,
 } from "./filters.constant";
 import { FilterSectionTitleContext, FilterUnavailableActionsContext } from "./filters.context";
 import type { TFilterNoteProps, TFilterSectionProps, TUnavailableNoteProps } from "./filters.type";
 
-/** One filter's block: its label, its controls, and why it's disabled when it is. */
 export function FilterSection({
   title,
   availability = EFilterAvailability.AVAILABLE,
@@ -24,13 +22,13 @@ export function FilterSection({
 }: TFilterSectionProps) {
   const isTitleShown = useContext(FilterSectionTitleContext);
   const layout = getFilterUnavailableLayout(availability);
-  const isDimmed = layout?.isDimmed ?? false;
   const note = <UnavailableNote availability={availability} />;
-  const classes = [className, isDimmed ? FILTER_SECTION_DIMMED_CLASS : ""].filter(Boolean);
 
   return (
-    <div className={classes.join(" ")} inert={isDimmed}>
-      {isTitleShown && title !== undefined && <SectionLabel text={title} />}
+    <div className={className}>
+      {isTitleShown && title !== undefined && (
+        <SectionLabel text={title} textScale={ETextScale.TOUCH} />
+      )}
       {layout?.isNoteFirst && note}
       {children}
       {layout !== null && !layout.isNoteFirst && note}
@@ -38,7 +36,6 @@ export function FilterSection({
   );
 }
 
-/** A short note under a filter — an explanation, a muted aside or an error — and a way out. */
 export function FilterNote({ text, variant, className, id, action }: TFilterNoteProps) {
   return (
     <>

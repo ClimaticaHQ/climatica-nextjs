@@ -1,5 +1,7 @@
 import {
   SOLR_FUZZY_EDITS,
+  SOLR_LOCATION_FIELDS,
+  SOLR_NEAREST_PLACE,
   SOLR_POPULATION_LOG,
   SOLR_QUERY_PARAMS as P,
   SOLR_RANKING,
@@ -8,22 +10,20 @@ import {
   SOLR_SPECIAL_CHARACTERS,
   SOLR_FUZZY_WORD_SEPARATOR,
 } from "@/constants";
+import type { TCoordinates } from "@/types";
 import { parseLocale } from "./locale.util";
 
-/** Edits a word of this many characters may have in the typo-tolerant clause: 0, 1 or 2. */
 export function getFuzzyEdits(word: string): number {
   const length = [...word].length;
   return SOLR_FUZZY_EDITS.find(({ minLength }) => length >= minLength)?.edits ?? 0;
 }
 
-/** A word as a fuzzy term: escaped, then `~N` when it's long enough to allow edits. */
 export function toFuzzyTerm(word: string): string {
   const escaped = word.replace(SOLR_SPECIAL_CHARACTERS, "\\$&");
   const edits = getFuzzyEdits(word);
   return edits > 0 ? `${escaped}~${edits}` : escaped;
 }
 
-/** The fuzzy clause's text: every word, split on whitespace and hyphens, as a fuzzy term. */
 export function toFuzzyText(text: string): string {
   return text
     .split(SOLR_FUZZY_WORD_SEPARATOR)
@@ -34,13 +34,6 @@ export function toFuzzyText(text: string): string {
 
 const populationBoost = (weight: number) => `product(${weight},${SOLR_POPULATION_LOG})`;
 
-/**
- * The /cities query: two clauses on every search name of a city, either of which may match.
- * An exact/prefix match (whole names, names typed halfway, the reader's label in their locale)
- * scores its relevance plus a tier above any typo match, plus population; a typo-only match
- * (names within one or two edits) scores its closeness plus a smaller population boost. Every
- * ranking rule is sent here, so the handler's defaults don't shape the order.
- */
 export function buildSolrQueryParams(query: string, lang: string): URLSearchParams {
   const text = query.trim();
   const uiLocale = parseLocale(lang);
@@ -71,4 +64,36 @@ export function buildSolrQueryParams(query: string, lang: string): URLSearchPara
     [P.FUZZY_TEXT]: toFuzzyText(text),
     [P.FUZZY_QF]: [`${NAMES}^${FUZZY_NAMES}`, NAMES_PREFIX].join(" "),
   });
+}
+
+export function buildNearestPlaceParams({ lat, lng }: TCoordinates): URLSearchParams {
+  const { RADIUS_KM, EARTH_RADIUS_KM, KM_PER_DEGREE, MAX_LNG_DELTA, COORDINATE_DECIMALS } =
+    SOLR_NEAREST_PLACE;
+  const { LAT, LNG } = SOLR_LOCATION_FIELDS;
+  const fixed = (value: number) => value.toFixed(COORDINATE_DECIMALS);
+  const latDelta = RADIUS_KM / KM_PER_DEGREE;
+  const cosLat = Math.cos((lat * Math.PI) / 180);
+  const lngDelta = Math.min(MAX_LNG_DELTA, latDelta / Math.max(cosLat, Number.EPSILON));
+  const distance = `hsin(${EARTH_RADIUS_KM},true,${LAT},${LNG},${fixed(lat)},${fixed(lng)})`;
+
+  const params = new URLSearchParams({
+    defType: "lucene",
+    q: "*:*",
+    // * geonameid: the same answer for two places at the same distance, whatever the index order
+    sort: `${distance} asc, geonameid asc`,
+    rows: "1",
+  });
+  params.append(
+    "fq",
+    `{!cache=false}${LAT}:[${fixed(lat - latDelta)} TO ${fixed(lat + latDelta)}]`,
+  );
+  params.append(
+    "fq",
+    `{!cache=false}${LNG}:[${fixed(lng - lngDelta)} TO ${fixed(lng + lngDelta)}]`,
+  );
+  params.append(
+    "fq",
+    `{!frange u=${RADIUS_KM} cache=false cost=${SOLR_NEAREST_PLACE.POST_FILTER_COST}}${distance}`,
+  );
+  return params;
 }

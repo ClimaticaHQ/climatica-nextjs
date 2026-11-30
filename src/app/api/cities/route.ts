@@ -1,11 +1,25 @@
-import { API_ERRORS, CACHE_TTL, TIME } from "@/constants";
+import {
+  API_ERRORS,
+  CACHE_STATUS,
+  CACHE_TTL,
+  DEFAULT_LOCALE,
+  LOCALES,
+  TIME,
+  UPSTREAM_SOURCES,
+} from "@/constants";
 import { logger } from "@/libs/Logger";
-import { checkRateLimit, REDIS_STRATEGIES } from "@/libs/redis";
+import { checkRateLimit, PopularityCache, REDIS_STRATEGIES } from "@/libs/redis";
 import { RedisClient } from "@/libs/redis/client";
-import { SolrService, WikidataService } from "@/libs/services";
-import type { TCity, TCoordinates } from "@/types";
-import { apiErrorResponse, getClientIp, rateLimitResponse } from "@/utils";
-import { type NextRequest, NextResponse } from "next/server";
+import { SolrService } from "@/libs/services";
+import type { TCity, TNearestCityParams, TTimedUpstream } from "@/types";
+import {
+  apiErrorResponse,
+  cachedJsonResponse,
+  getClientIp,
+  rateLimitResponse,
+  timeUpstream,
+} from "@/utils";
+import type { NextRequest } from "next/server";
 import { parseCoordinates } from "../@utils";
 
 export async function GET(request: NextRequest) {
@@ -17,72 +31,74 @@ export async function GET(request: NextRequest) {
 
   logger.info(`[Cities] GET called: q="${q}", lang="${lang}"`);
 
-  if (!q || q.length < 2) return NextResponse.json([]);
+  if (!q || q.length < 2) return cachedJsonResponse([], { status: CACHE_STATUS.BYPASS });
 
   const coords = parseCoordinates(q);
-  return coords ? searchByCoordinates(coords) : searchByText(q, lang);
+  // * only a supported language: any other would split the cache without changing the answer
+  const placeLang = LOCALES.includes(lang) ? lang : DEFAULT_LOCALE;
+  return coords ? searchByCoordinates({ ...coords, lang: placeLang }) : searchByText(q, lang);
 }
 
-async function searchByCoordinates(coords: TCoordinates) {
-  const cacheKey = REDIS_STRATEGIES.nearestCity.buildKey(coords);
+async function searchByCoordinates(params: TNearestCityParams) {
+  const cacheKey = REDIS_STRATEGIES.nearestCity.buildKey(params);
   const cached = await RedisClient.get(cacheKey);
   if (cached) {
     logger.info(`[Cities] Cache HIT for key: ${cacheKey}`);
-    return NextResponse.json(cached);
+    return cachedJsonResponse(cached, { status: CACHE_STATUS.HIT });
   }
   logger.info(`[Cities] Cache MISS for key: ${cacheKey}`);
 
-  let city: TCity | null;
+  let lookup: TTimedUpstream<TCity | null>;
   try {
-    city = await WikidataService.findNearestCityByCoordinates(coords.lat, coords.lng);
+    lookup = await timeUpstream(UPSTREAM_SOURCES.SOLR, () => SolrService.findNearestCity(params));
   } catch (error) {
     logger.error(`[Cities] Reverse geocoding failed: ${String(error)}`);
     return apiErrorResponse(API_ERRORS.REVERSE_GEOCODING_UNAVAILABLE);
   }
 
-  const result = city ? [city] : [];
+  const result = lookup.result ? [lookup.result] : [];
   if (result.length > 0) {
     await RedisClient.set(cacheKey, result, REDIS_STRATEGIES.nearestCity.ttl);
   }
-  return NextResponse.json(result);
+  return cachedJsonResponse(result, { status: CACHE_STATUS.MISS, upstream: lookup.timing });
 }
 
 async function searchByText(q: string, lang: string) {
   const strategy = REDIS_STRATEGIES.citySearch;
-  const cacheKey = strategy.buildKey({ query: q, lang });
+  const entry = strategy.buildEntry({ query: q, lang });
+  const cacheKey = entry.key;
+  // * a short query is stored briefly and never counts as popular
+  const isShortQuery = q.length < 4;
 
   const cached = await RedisClient.get(cacheKey);
   if (cached) {
     logger.info(`[Cities] Cache HIT for key: ${cacheKey}`);
-    return NextResponse.json(cached);
+    if (!isShortQuery) await PopularityCache.recordHit(entry);
+    return cachedJsonResponse(cached, { status: CACHE_STATUS.HIT });
   }
   logger.info(`[Cities] Cache MISS for key: ${cacheKey}`);
 
-  let results: TCity[];
+  let search: TTimedUpstream<TCity[]>;
   try {
-    results = await SolrService.searchCities(q, lang);
+    search = await timeUpstream(UPSTREAM_SOURCES.SOLR, () => SolrService.searchCities(q, lang));
   } catch {
     // * SolrService has logged the cause; an outage is an error, not an empty list
     return apiErrorResponse(API_ERRORS.CITY_SEARCH_UNAVAILABLE);
   }
+  const results = search.result;
   logger.info(`[Cities] Solr returned ${results.length} results`);
 
   if (results.length > 0) {
-    const isShortQuery = q.length < 4;
-
     if (isShortQuery) {
       await RedisClient.set(cacheKey, results, strategy.shortTtl);
       logger.info(
         `[Cities] Cached ${results.length} results with short TTL ${CACHE_TTL.CITY_SEARCH_SHORT}s`,
       );
     } else {
-      const counterKey = strategy.buildCounterKey({ query: q, lang });
-      const count = await RedisClient.incrementCounter(counterKey, strategy.ttl);
-      const ttl = count >= strategy.popularThreshold ? strategy.popularTtl : strategy.ttl;
-      await RedisClient.set(cacheKey, results, ttl);
-      logger.info(`[Cities] Cached ${results.length} results with TTL ${ttl}s`);
+      await PopularityCache.store(entry, results);
+      logger.info(`[Cities] Cached ${results.length} results`);
     }
   }
 
-  return NextResponse.json(results);
+  return cachedJsonResponse(results, { status: CACHE_STATUS.MISS, upstream: search.timing });
 }

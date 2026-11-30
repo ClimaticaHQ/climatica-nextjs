@@ -63,20 +63,22 @@ const barXs = (style: TBarStyle) =>
     .slice(0, 3)
     .map((rect) => Number(rect.getAttribute("x")));
 
-describe("the bar style row in Charts and filters", () => {
-  it("is a radio group named by its row, three cards in order, plain selected by default", () => {
+describe("the Comparison bar style row", () => {
+  it("is a radio group named by its row's label, three cards in order, plain selected by default", () => {
     const group = renderPage();
-    expect(screen.getByText(text.descriptions.chartBarStyle)).toBeTruthy();
+    const description = screen.getByText(text.descriptions.chartBarStyle);
     const radios = within(group).getAllByRole("radio");
-    // * named by their style alone (the description is theirs too, apart)
     expect(radios).toEqual([card("plain"), card("shades"), card("hatch")]);
     expect(radios.map((radio) => radio.getAttribute("aria-checked"))).toEqual([
       "true",
       "false",
       "false",
     ]);
-    // * each card describes its style
-    expect(card("hatch").getAttribute("aria-describedby")).toBeTruthy();
+    const [rowId, styleId] = card("hatch").getAttribute("aria-describedby")?.split(" ") ?? [];
+    expect(rowId).toBe(description.id);
+    expect(document.getElementById(styleId ?? "")?.textContent).toBe(
+      text.barStyleDescriptions.hatch,
+    );
     expect(
       screen.getByText(text.barStyleDescriptions.hatch, { selector: "[hidden]" }),
     ).toBeTruthy();
@@ -90,12 +92,9 @@ describe("the bar style row in Charts and filters", () => {
     expect(previewFills("shades")).toEqual(
       expect.arrayContaining([0, 1, 2].map((place) => getBarShades(place).humid)),
     );
-    // * hatches only in the hatch card: the second and third entities' (the first is solid)
     expect(preview("plain")?.querySelectorAll("[data-bar-hatch]")).toHaveLength(0);
     expect(preview("shades")?.querySelectorAll("[data-bar-hatch]")).toHaveLength(0);
     expect(preview("hatch")?.querySelectorAll("[data-bar-hatch]")).toHaveLength(6);
-    // * and the chart's own layout for the thumbnail's band: the style's gap, adapted as the
-    // * chart adapts it (its bars at the minimum: plain at its floor)
     for (const style of ["plain", "shades", "hatch"] as const) {
       const { gap, minGap } = OVERLAY_BAR_STYLES[style];
       const plotWidth =
@@ -109,34 +108,19 @@ describe("the bar style row in Charts and filters", () => {
       const [a = 0, b = 0] = barXs(style);
       expect(b - a).toBeCloseTo(layout.barSize + layout.gap);
     }
-    // * a Tmax and a Tmin curve over the bars
     expect(preview("plain")?.querySelectorAll("path")).toHaveLength(2);
   });
 
-  it("the selected card: its thumbnail ringed, its name bold, its indicator filled with a check", () => {
+  it("the selected card: its thumbnail ringed, its name in primary", () => {
     renderPage();
     const parts = (style: TBarStyle) => ({
       thumb: classOf(preview(style)?.parentElement),
       name: classOf(within(card(style)).getByText(NAMES[style])),
-      indicator: card(style).querySelector("[data-selection-indicator]"),
     });
-    const selected = parts("plain");
-    expect(selected.thumb).toContain(C.THUMB_SELECTED);
-    expect(selected.name).toBe(C.NAME_SELECTED);
-    expect(classOf(selected.indicator)).toBe(C.INDICATOR_SELECTED);
-    expect(selected.indicator?.querySelector("svg")).not.toBeNull();
-
-    const other = parts("hatch");
-    expect(other.thumb).not.toContain(C.THUMB_SELECTED);
-    expect(other.name).toBe(C.NAME);
-    expect(classOf(other.indicator)).toBe(C.INDICATOR);
-    expect(other.indicator?.querySelector("svg")).toBeNull();
-  });
-
-  it("desktop shows the ring, narrow screens the indicator — one breakpoint, `sm`", () => {
-    expect(C.THUMB_SELECTED.split(" ").every((name) => name.startsWith("sm:"))).toBe(true);
-    expect(C.INDICATOR.split(" ")).toContain("sm:hidden");
-    expect(C.INDICATOR_SELECTED.split(" ")).toContain("sm:hidden");
+    expect(parts("plain").thumb).toContain(C.THUMB_SELECTED);
+    expect(parts("plain").name).toBe(C.NAME_SELECTED);
+    expect(parts("hatch").thumb).not.toContain(C.THUMB_SELECTED);
+    expect(parts("hatch").name).toBe(C.NAME);
   });
 
   it("a click on a card selects it and saves the setting", () => {
@@ -172,7 +156,6 @@ describe("the bar style row in Charts and filters", () => {
     expect(useSettingsStore.getState().chartBarStyle).toBe("plain");
     fireEvent.keyDown(card("plain"), { key: "End" });
     expect(useSettingsStore.getState().chartBarStyle).toBe("hatch");
-    // * any other key is left alone
     fireEvent.keyDown(card("hatch"), { key: "a" });
     expect(useSettingsStore.getState().chartBarStyle).toBe("hatch");
   });

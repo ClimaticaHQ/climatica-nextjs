@@ -9,14 +9,9 @@ import {
 import { EDifferenceMeaning, ESeriesKind, EWalterLiethSeriesId } from "@/enums";
 import type { TChartSeries, TPeriodsChart, TUseClimatePeriodsChartArgs } from "@/types";
 import { computeCompareStats, resolveDataState, sortByYear } from "@/utils";
-import { differenceOf } from "@/utils/monthlyClimate.util";
 import { useTranslations } from "next-intl";
 import { useNoPeriodDataMessage } from "./useNoPeriodDataMessage";
 
-/**
- * Compare Periods with Climate: periods A and B of the city, titled by the city with "A vs B"
- * under it; the stats table's difference reads later − earlier; the trend cards under the chart.
- */
 export function useClimatePeriodsChart(
   args: TUseClimatePeriodsChartArgs,
 ): TPeriodsChart<TPeriodTrend | null> {
@@ -36,7 +31,6 @@ export function useClimatePeriodsChart(
     emptyMessages: missing.length > 0 ? missing : [t("climateComparison.noDataPeriods")],
   });
 
-  // * in the page's order, by each period's start year; A and B keep their own markers
   const sides = sortByYear(
     [
       { id: EWalterLiethSeriesId.A, label: labelA, data: dataA, period: periodA },
@@ -58,8 +52,20 @@ export function useClimatePeriodsChart(
   }));
   const statsA = dataA ? computeCompareStats(dataA) : null;
   const statsB = dataB ? computeCompareStats(dataB) : null;
-  const tmaxDiff = statsA && statsB ? differenceOf(statsB.avgTmax, statsA.avgTmax) : null;
-  const precDiff = statsA && statsB ? differenceOf(statsB.totalPrec, statsA.totalPrec) : null;
+  const trend =
+    statsA &&
+    statsB &&
+    statsA.avgTmax !== null &&
+    statsB.avgTmax !== null &&
+    statsA.totalPrec !== null &&
+    statsB.totalPrec !== null
+      ? {
+          tmax: { minuend: statsB.avgTmax, subtrahend: statsA.avgTmax },
+          prec: { minuend: statsB.totalPrec, subtrahend: statsA.totalPrec },
+          labelA,
+          labelB,
+        }
+      : null;
 
   return {
     series,
@@ -84,7 +90,7 @@ export function useClimatePeriodsChart(
         period: [labelA, labelB].join(DATA_UPDATE_NAMES_SEPARATOR),
       }),
     },
-    details: tmaxDiff !== null && precDiff !== null ? { tmaxDiff, precDiff, labelA, labelB } : null,
+    details: trend,
     titleDetails: `${labelA} vs ${labelB}`,
   };
 }

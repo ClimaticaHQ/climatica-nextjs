@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 vi.mock("@/libs/Logger", () => ({ logger: { info: vi.fn(), error: vi.fn() } }));
 vi.mock("@/libs/redis/client", () => ({
-  RedisClient: { get: vi.fn(), set: vi.fn(), incrementCounter: vi.fn() },
+  RedisClient: { get: vi.fn(), set: vi.fn(), expire: vi.fn(), incrementCounter: vi.fn() },
 }));
 vi.mock("@/libs/redis", async (importOriginal) => importOriginal());
 vi.mock("@/libs/Env", () => ({ env: { WORLDCLIM_API_KEY: "test-key" } }));
@@ -42,6 +42,8 @@ describe("GET /api/worldclim/resource — cache hit", () => {
 
     const res = await GET(makeRequest("id=Cell&iri=http%3A%2F%2Fexample.com%2FCell"));
     expect(await res.json()).toEqual(cached);
+    expect(res.headers.get("X-Cache")).toBe("HIT");
+    expect(res.headers.get("Server-Timing")).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(RedisClient.set).not.toHaveBeenCalled();
   });
@@ -55,6 +57,8 @@ describe("GET /api/worldclim/resource — cache miss", () => {
 
     const res = await GET(makeRequest("id=Cell&iri=http%3A%2F%2Fexample.com%2FCell"));
     expect(await res.json()).toEqual(apiData);
+    expect(res.headers.get("X-Cache")).toBe("MISS");
+    expect(res.headers.get("Server-Timing")).toMatch(/^worldclim;dur=\d+\.\d$/);
     expect(fetchMock).toHaveBeenCalledOnce();
     expect(RedisClient.set).toHaveBeenCalled();
   });
@@ -114,6 +118,23 @@ describe("GET /api/worldclim/resource — popular resource", () => {
   });
 });
 
+describe("GET /api/worldclim/resource — popularity on a hit", () => {
+  it("counts a hit and extends the entry once it reaches popularThreshold", async () => {
+    vi.mocked(RedisClient.get).mockResolvedValue({ cached: true });
+    vi.mocked(RedisClient.incrementCounter).mockResolvedValue(
+      REDIS_STRATEGIES.worldclimResource.popularThreshold,
+    );
+    const fetchMock = stubFetch({});
+
+    await GET(makeRequest("id=Cell&iri=popular"));
+    expect(RedisClient.expire).toHaveBeenCalledWith(
+      "worldclim-resource:id=Cell&iri=popular",
+      REDIS_STRATEGIES.worldclimResource.popularTtl,
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
 describe("GET /api/worldclim/resource — upstream failure", () => {
   beforeEach(() => vi.mocked(RedisClient.get).mockResolvedValue(null));
 
@@ -125,6 +146,8 @@ describe("GET /api/worldclim/resource — upstream failure", () => {
       const res = await GET(makeRequest("id=Cell"));
       expect(res.status).toBe(API_ERRORS.WORLDCLIM_UNAVAILABLE.status);
       expect(await res.json()).toEqual({ error: API_ERRORS.WORLDCLIM_UNAVAILABLE.message });
+      expect(res.headers.get("X-Cache")).toBeNull();
+      expect(res.headers.get("Server-Timing")).toBeNull();
       expect(RedisClient.set).not.toHaveBeenCalled();
       expect(RedisClient.incrementCounter).not.toHaveBeenCalled();
     },

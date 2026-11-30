@@ -1,0 +1,55 @@
+/* a tap target of at least 44px below lg (WCAG 2.5.5), at every text size */
+@utility touch-target {
+  @media (width < 64rem) {
+    position: relative;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: calc(
+        -1 *
+          min(
+            var(--touch-room-top, 44px),
+            max(max(0px, 44px - 100%) / 2, max(0px, 44px - 100%) - var(--touch-room-bottom, 44px))
+          )
+      );
+      bottom: calc(
+        -1 *
+          min(
+            var(--touch-room-bottom, 44px),
+            max(max(0px, 44px - 100%) / 2, max(0px, 44px - 100%) - var(--touch-room-top, 44px))
+          )
+      );
+      left: calc(-1 * min(var(--touch-room-x, 44px), max(0px, 44px - 100%) / 2));
+      right: calc(-1 * min(var(--touch-room-x, 44px), max(0px, 44px - 100%) / 2));
+    }
+  }
+}
+
+@utility touch-gap-* {
+  --touch-room-top: max(calc(--spacing(--value(number)) / 2), calc(--value(number) * 2px));
+  --touch-room-bottom: max(calc(--spacing(--value(number)) / 2), calc(--value(number) * 2px));
+  --touch-room-x: max(calc(--spacing(--value(number)) / 2), calc(--value(number) * 2px));
+}
+
+@utility touch-gap-x-* {
+  --touch-room-x: max(calc(--spacing(--value(number)) / 2), calc(--value(number) * 2px));
+}
+
+@utility touch-gap-y-* {
+  --touch-room-top: max(calc(--spacing(--value(number)) / 2), calc(--value(number) * 2px));
+  --touch-room-bottom: max(calc(--spacing(--value(number)) / 2), calc(--value(number) * 2px));
+}
+
+@utility min-h-target {
+  min-height: max(2.75rem, 44px);
+}
+
+@utility min-w-target {
+  min-width: max(2.75rem, 44px);
+}
+
+@utility size-target {
+  width: max(2.75rem, 44px);
+  height: max(2.75rem, 44px);
+}

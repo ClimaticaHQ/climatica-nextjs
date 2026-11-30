@@ -5,7 +5,9 @@ behaviour in a real browser, pytest for the Solr data script.
 
 ## Vitest
 
-Config: [`vitest.config.mjs`](../vitest.config.mjs); `tests/unit/**/*.test.{ts,tsx}`.
+Config: [`vitest.config.mjs`](../vitest.config.mjs); `tests/unit/**/*.test.{ts,tsx}`, and
+`tests/conventions/**/*.test.{ts,tsx}` — the tests guarding the protected conventions
+(AGENTS.md), changed only when the user's request names that change.
 
 - **Node by default;** a file that renders opts into jsdom with `// @vitest-environment jsdom` on
   its first line.
@@ -51,9 +53,31 @@ a non-JSON body: each must give the error status and no Redis write
 
 Config: [`playwright.config.ts`](../playwright.config.ts); `tests/e2e/*.e2e.ts`.
 
-- One Chromium project ("Desktop Chrome", from lg up), one worker, serial.
-- Reuses a dev server on `PORT` or starts one. The Docker services and a real
-  `WORLDCLIM_API_KEY` are needed: tests load real data through the proxy.
+- Two Chromium projects ("Desktop Chrome", from lg up), one worker, serial: `chromium` (every
+  file but `analytics.e2e.ts`) and `analytics` (only it).
+- Reuses a dev server on `PORT` or starts one, with `NEXT_PUBLIC_GA_ID` empty. The `analytics`
+  project gets its own `next dev` on 3001, built with a test ID (`E2E_GA_ID`) into
+  `.next-analytics` (`NEXT_DIST_DIR`): the ID is inlined at build time, and a second dev server
+  can't share `.next`. Its tests answer every Google request themselves; no request leaves the
+  machine. The Docker services and a real `WORLDCLIM_API_KEY` are needed: tests load real data
+  through the proxy.
+- The main server gets `SMTP_HOST=localhost`, `SMTP_PORT=1025`, so the feedback form shows;
+  `feedback.e2e.ts` answers its `POST /api/feedback` itself (`page.route`): no mail is sent, and
+  Mailpit isn't needed. A reused dev server needs `SMTP_HOST` in `.env` (as in `.example.env`).
+- **Real gtag.js (opt-in):** the tests tagged `@real-gtag` load gtag.js from Google and capture
+  every hit it would send: one page view per path, no query string, hash or place, English page
+  names in German too. `npm run test:e2e:analytics` runs them (`E2E_REAL_GTAG=1`); the default
+  run and CI skip them (`grepInvert`), and it starts only the analytics server. Run them before
+  a release. Each records its page views in the report (annotation `page_views`). Google's
+  script isn't kept in the repository.
+- The dev servers Playwright starts run without Turbopack's file cache (`NEXT_DEV_FILE_CACHE=off`,
+  next.config.ts): it grows across sessions (120 GB seen in `.next/dev/cache/turbopack`), and on
+  a bloated one a long run stalls the server — pages that never hydrate, reloads that never
+  load. A reused dev server keeps its cache: if a run slows down, stop it and delete that folder.
+- `npm run test:e2e:prod` runs the same suite on a fresh production build (`next build`, then
+  `next start` on 3100, never reused): what dev can't show — layout shift, hydration, prerendered
+  and streamed pages, effects run once. Before a release, or for a first-load change. The dev
+  server on 3000 can keep running. `npm run preview` builds and serves the same way, by hand.
 - Screenshot and trace on failure; 1 retry on CI. Files testing races (navigation, URL state) set
   `retries: 0`, so a flaky pass can't hide a bug.
 

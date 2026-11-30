@@ -7,7 +7,6 @@ import type { TChartMode } from "@/types";
 import { useTranslations } from "next-intl";
 import type { TChartModeSwitchProps } from "./ChartModeSwitch.type";
 
-/** Walter-Lieth / Standard — writes the `chart` param; the page follows it. */
 export function ChartModeSwitch({ value }: TChartModeSwitchProps) {
   const t = useTranslations();
   const { setChartMode } = useChartModeUrl();
@@ -19,6 +18,7 @@ export function ChartModeSwitch({ value }: TChartModeSwitchProps) {
 
   return (
     <SegmentedControl
+      isIconOnlyBelowSm
       label={t("chart.mode")}
       options={options}
       value={value}

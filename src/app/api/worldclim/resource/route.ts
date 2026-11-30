@@ -1,9 +1,21 @@
-import { API_ERRORS, TIME, WORLDCLIM_UPSTREAM_BASE } from "@/constants";
+import {
+  API_ERRORS,
+  CACHE_STATUS,
+  TIME,
+  UPSTREAM_SOURCES,
+  WORLDCLIM_UPSTREAM_BASE,
+} from "@/constants";
 import { logger } from "@/libs/Logger";
-import { checkRateLimit, REDIS_STRATEGIES } from "@/libs/redis";
+import { checkRateLimit, PopularityCache, REDIS_STRATEGIES } from "@/libs/redis";
 import { RedisClient } from "@/libs/redis/client";
-import { apiErrorResponse, getClientIp, rateLimitResponse } from "@/utils";
-import { type NextRequest, NextResponse } from "next/server";
+import {
+  apiErrorResponse,
+  cachedJsonResponse,
+  getClientIp,
+  rateLimitResponse,
+  timeUpstream,
+} from "@/utils";
+import type { NextRequest } from "next/server";
 import { fetchWorldClimJson } from "../../@utils";
 
 export async function GET(request: NextRequest) {
@@ -13,25 +25,24 @@ export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams.toString();
   const url = `${WORLDCLIM_UPSTREAM_BASE}/resource?${searchParams}`;
 
-  const strategy = REDIS_STRATEGIES.worldclimResource;
-  const cacheKey = strategy.buildKey(searchParams);
+  const entry = REDIS_STRATEGIES.worldclimResource.buildEntry(searchParams);
 
-  const cached = await RedisClient.get<unknown>(cacheKey);
-  if (cached) return NextResponse.json(cached);
+  const cached = await RedisClient.get<unknown>(entry.key);
+  if (cached) {
+    await PopularityCache.recordHit(entry);
+    return cachedJsonResponse(cached, { status: CACHE_STATUS.HIT });
+  }
 
-  const result = await fetchWorldClimJson(url);
+  const { result, timing } = await timeUpstream(UPSTREAM_SOURCES.WORLDCLIM, () =>
+    fetchWorldClimJson(url),
+  );
   // * a failure is answered but never cached, so the next request tries upstream again
   if (!result.ok) {
     logger.error(`[WorldClim] resource ${searchParams} failed: ${result.reason}`);
     return apiErrorResponse(API_ERRORS.WORLDCLIM_UNAVAILABLE);
   }
 
-  const count = await RedisClient.incrementCounter(
-    strategy.buildCounterKey(searchParams),
-    strategy.ttl,
-  );
-  const ttl = count >= strategy.popularThreshold ? strategy.popularTtl : strategy.ttl;
-  await RedisClient.set(cacheKey, result.data, ttl);
+  await PopularityCache.store(entry, result.data);
 
-  return NextResponse.json(result.data);
+  return cachedJsonResponse(result.data, { status: CACHE_STATUS.MISS, upstream: timing });
 }

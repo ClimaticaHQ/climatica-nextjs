@@ -1,7 +1,8 @@
 "use client";
 
 import { Chip } from "@/components/UI/Chip";
-import { EFilterKey } from "@/enums";
+import { FILTER_CHIP_ROW_CLASS } from "../filters.constant";
+import { EFilterKey, ETextScale } from "@/enums";
 import {
   areFilterControlsDisabled,
   getVariableOptionStates,
@@ -12,7 +13,6 @@ import { useTranslations } from "next-intl";
 import { FilterNote, FilterSection } from "../FilterSection";
 import type { TFilterSectionRenderProps } from "../filters.type";
 
-/** Variable chips; the last selected one stays on (locked). */
 export function VariablesFilter({
   values,
   context,
@@ -27,9 +27,10 @@ export function VariablesFilter({
 
   return (
     <FilterSection title={t("sidebar.sections.variables")} availability={availability}>
-      <div className="flex flex-wrap gap-2">
+      <div className={FILTER_CHIP_ROW_CLASS}>
         {getVariableOptionStates(values, context).map((option) => (
           <Chip
+            textScale={ETextScale.TOUCH}
             key={option.value}
             label={t(`sidebar.variables.${option.value}`)}
             isActive={value.includes(option.value)}

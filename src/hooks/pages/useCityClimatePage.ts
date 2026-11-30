@@ -1,3 +1,4 @@
+import { resolveGridSize } from "@/utils/filters.util";
 import { getPairMarker } from "@/utils/seriesShape.util";
 import {
   CITY_CLIMATE_SCROLL_OPTIONS,
@@ -14,7 +15,7 @@ import {
   DEFAULT_CHART_MODE,
   VARIABLE_LABELS,
 } from "@/constants";
-import { EChartBlock, EDataStatus, ESeriesKind, EWalterLiethSeriesId } from "@/enums";
+import { EChartBlock, EDataStatus, ESeriesKind, EWalterLiethSeriesId, EFilterView } from "@/enums";
 import { useChartModel, useSingleChartExport } from "@/hooks/charts";
 import {
   useGetAltitude,
@@ -24,7 +25,7 @@ import {
 } from "@/hooks/data";
 import { useFilters } from "@/hooks/filters";
 import { usePersistedCity } from "@/hooks/persisted";
-import { useUrlStateSync } from "@/hooks/ui";
+import { useUrlStateSync, useInitialUrlState } from "@/hooks/ui";
 import type { TChartMode, TChartSeries, TChartSubtitle, TVisibleSeries } from "@/types";
 import { getLocationName, resolveDataState } from "@/utils";
 import { useLocale, useTranslations } from "next-intl";
@@ -34,17 +35,15 @@ import { useDocumentTitle } from "./useDocumentTitle";
 import { useNoPeriodDataMessage } from "./useNoPeriodDataMessage";
 import { useScrollToResults } from "./useScrollToResults";
 
-/**
- * City Climate: one city's series, picked by search, location or a click on the map; stat
- * cards for the month filter above its chart; the raw export.
- */
 export function useCityClimatePage(): TCityClimatePage {
   const t = useTranslations();
   const locale = useLocale();
   const { city, selectCity } = usePersistedCity();
   const filters = useFilters();
-  const { dataset, climatePeriod, weatherYear, gridSize, variables } = filters;
-  const [chartMode, setChartMode] = useState<TChartMode>(DEFAULT_CHART_MODE);
+  const { dataset, climatePeriod, weatherYear, variables } = filters;
+  const gridSize = resolveGridSize(filters, EFilterView.CLIMATE_STATISTICS);
+  const initial = useInitialUrlState(CLIMATE_STATISTICS_URL_SCHEMA);
+  const [chartMode, setChartMode] = useState<TChartMode>(initial.chartMode ?? DEFAULT_CHART_MODE);
   const [visible, setVisible] = useState<TVisibleSeries | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -79,7 +78,7 @@ export function useCityClimatePage(): TCityClimatePage {
   });
 
   const isWalterLieth = chartMode === "walter-lieth";
-  // * Walter-Lieth plots every month: the stats then cover every month too (the filter stays)
+  // * Walter-Lieth plots every month, so the stats cover every month too (the filter stays)
   const selectedMonths = isWalterLieth || !Array.isArray(filters.months) ? null : filters.months;
   const subtitle: TChartSubtitle =
     dataset === DATASETS.CLIMATE ? { dataset, climatePeriod } : { dataset, weatherYear };
@@ -92,7 +91,6 @@ export function useCityClimatePage(): TCityClimatePage {
     isLoading: climate.isLoading,
     error: climate.error,
     hasData: data !== null,
-    // * only a climate period can lack data at a resolution; none while a refetch runs
     emptyMessages:
       dataset === DATASETS.CLIMATE && !isFetching
         ? [noPeriodData(CLIMATE_PERIOD_LABELS[climatePeriod], gridSize)]
@@ -119,7 +117,6 @@ export function useCityClimatePage(): TCityClimatePage {
     hasSidePickers: false,
     hasMonthBadge: true,
     hasRawExport: true,
-    // * one place: its stat cards and the chart's stats bar, no stats table
     hiddenBlocks: [EChartBlock.STATS_TABLE],
   };
   const summary =
@@ -151,7 +148,6 @@ export function useCityClimatePage(): TCityClimatePage {
     update: {
       series: {
         [DATA_UPDATE_SINGLE_SERIES]: data,
-        // * none in Walter-Lieth (every month): switching chart type is never an update
         [FILTERED_STATS_SERIES]: isWalterLieth ? null : (summary?.stats ?? null),
       },
       isFetching,

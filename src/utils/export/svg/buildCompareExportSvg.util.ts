@@ -2,7 +2,7 @@ import {
   COMPARE_EXPORT_SVG_LAYOUT as L,
   COMPARE_WL_EXPORT_LAYOUT as W,
   EXPORT_FONT_FAMILY,
-  EXPORT_COMPARISON_TABLE,
+  EXPORT_TABLE,
   EXPORT_LEGEND,
   EXPORT_MONTHLY_TABLE,
   WALTER_LIETH_DIAGRAM,
@@ -11,9 +11,8 @@ import {
   EXPORT_UNITS,
   MISSING_VALUE_LABEL,
   OVERLAY_BAR_STYLES,
-  VALUE_DIGITS,
 } from "@/constants";
-import { EChartBody, ECompareLayout, EWalterLiethSeriesId } from "@/enums";
+import { EChartBody, ECompareLayout, EDisplayMetric, EWalterLiethSeriesId } from "@/enums";
 import type {
   TCompareExportPayload,
   TCompareWalterLiethBody,
@@ -26,16 +25,16 @@ import type {
 import {
   buildMonthlyTableRows,
   getEntityBarSwatch,
-  getMarkerPath,
   getSwatchBarStyle,
   getMonthlyTableVariables,
+  getPrecipitationTicks,
+  getStandardTempAxis,
   getSeriesLegendItems,
 } from "@/utils";
-import { estimateTextWidth } from "./textWrap.util";
 import { buildHatchPatternDefs } from "./hatchExport.util";
-import { formatNumber } from "../../numberFormat.util";
+import { formatValue } from "../../displayFormat.util";
 import { buildFooterTextLines } from "../shared/footerLines.util";
-import { buildGridAndAxes, computeNiceAxisTicks, escapeXml } from "./buildExportSvg.util";
+import { buildGridAndAxes, buildZeroLine, escapeXml } from "./buildExportSvg.util";
 import {
   buildCompareWalterLiethBody,
   buildWeatherYearsWalterLiethBody,
@@ -49,18 +48,16 @@ import {
   getExportBarLayout,
 } from "./compareChartParts.util";
 import { buildComparisonTableSvg } from "./comparisonTableExport.util";
+import { buildExportTableSvg } from "./exportTable.util";
 import {
   buildExportValuesRows,
   buildMonthlyValuesSvg,
+  getRowHeaders,
   getValuesTableTop,
 } from "./monthlyValuesExport.util";
 import { buildMonthlyTableSvg } from "./monthlyTableExport.util";
 import { createLinearScale, monthBandX } from "./scales.util";
 
-/**
- * The swatch style of the export's entities — its standard overlay's, by the screen's rule
- * (getSwatchBarStyle): the bar style while precipitation is drawn, the shape alone otherwise.
- */
 const getExportSwatchStyle = (payload: TCompareExportPayload) =>
   getSwatchBarStyle({
     mode: "standard",
@@ -77,117 +74,64 @@ function buildHeader(payload: TCompareExportPayload, colors: TExportChartColors)
   `;
 }
 
-/** The bordered stats table, one column per series — the export counterpart to the page's StatsTable. */
-function buildStatsTable(payload: TCompareExportPayload, colors: TExportChartColors): string {
+function buildStatsTable(payload: TCompareExportPayload, colors: TExportChartColors) {
   const { series, labels } = payload;
   const hasAltitude = series.some((s) => s.altitude !== null);
   const { locale } = labels;
-  // * a value in the locale's digits with its unit, "—" when unknown
-  const withUnit = (value: number | null, unit: string, digits = 0) =>
-    value === null ? MISSING_VALUE_LABEL : `${formatNumber(value, { locale, digits })} ${unit}`;
+  const withUnit = (value: number | null, unit: string, metric: EDisplayMetric) =>
+    value === null ? MISSING_VALUE_LABEL : `${formatValue(value, { metric, locale })} ${unit}`;
 
   const rows: TCompareExportStatsRow[] = [
     {
       label: labels.statsLabels.avgTmax,
-      format: (s) => withUnit(s.stats.avgTmax, EXPORT_UNITS.TEMP, VALUE_DIGITS.TEMP),
+      format: (s) => withUnit(s.stats.avgTmax, EXPORT_UNITS.TEMP, EDisplayMetric.TEMPERATURE),
     },
     {
       label: labels.statsLabels.avgTmin,
-      format: (s) => withUnit(s.stats.avgTmin, EXPORT_UNITS.TEMP, VALUE_DIGITS.TEMP),
+      format: (s) => withUnit(s.stats.avgTmin, EXPORT_UNITS.TEMP, EDisplayMetric.TEMPERATURE),
     },
     {
       label: labels.statsLabels.totalPrec,
-      format: (s) => withUnit(s.stats.totalPrec, EXPORT_UNITS.PREC),
+      format: (s) => withUnit(s.stats.totalPrec, EXPORT_UNITS.PREC, EDisplayMetric.PRECIPITATION),
     },
     {
       label: labels.statsLabels.aridMonths,
-      format: (s) => formatNumber(s.stats.aridMonths, { locale }),
+      format: (s) =>
+        formatValue(s.stats.aridMonths, { metric: EDisplayMetric.MONTH_COUNT, locale }),
     },
   ];
   if (hasAltitude) {
     rows.push({
       label: labels.statsLabels.altitude,
-      format: (s) =>
-        withUnit(s.altitude !== null ? Math.round(s.altitude) : null, EXPORT_UNITS.ALTITUDE),
+      format: (s) => withUnit(s.altitude, EXPORT_UNITS.ALTITUDE, EDisplayMetric.ELEVATION),
     });
   }
   rows.push({
     label: labels.statsLabels.martonne,
     format: (s) => {
-      const value = formatNumber(s.stats.martonneIndex, {
+      const value = formatValue(s.stats.martonneIndex, {
+        metric: EDisplayMetric.MARTONNE,
         locale,
-        digits: VALUE_DIGITS.MARTONNE,
       });
       const suffix = s.martonneClassLabel ? ` (${s.martonneClassLabel})` : "";
       return `${value}${suffix}`;
     },
   });
 
-  const tableWidth = L.width - L.paddingX * 2;
-  const labelColWidth = 150;
-  const dataColWidth = (tableWidth - labelColWidth) / series.length;
-  const y0 = L.statsY;
-  const tableHeight = L.statsHeaderRowHeight + rows.length * L.statsRowHeight;
-  const colX = (i: number) => L.paddingX + labelColWidth + dataColWidth * i;
-
-  const border = `<rect x="${L.paddingX}" y="${y0}" width="${tableWidth}" height="${tableHeight}" fill="none" stroke="${colors.border}" stroke-width="1" />`;
-
-  const vDividers = [
-    `<line x1="${L.paddingX + labelColWidth}" y1="${y0}" x2="${L.paddingX + labelColWidth}" y2="${y0 + tableHeight}" stroke="${colors.border}" stroke-width="1" />`,
-    ...series.slice(1).map((_, i) => {
-      const x = colX(i + 1);
-      return `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0 + tableHeight}" stroke="${colors.border}" stroke-width="1" />`;
-    }),
-  ].join("");
-
-  const hDividers = rows
-    .map((_, i) => {
-      const y = y0 + L.statsHeaderRowHeight + L.statsRowHeight * i;
-      return `<line x1="${L.paddingX}" y1="${y}" x2="${L.paddingX + tableWidth}" y2="${y}" stroke="${colors.border}" stroke-width="1" />`;
-    })
-    .join("");
-
-  const headerRow = series
-    .map((s, i) => {
-      const cx = colX(i) + dataColWidth / 2;
-      const cy = y0 + L.statsHeaderRowHeight / 2 + 4;
-      // * the series' shape before its name, as in the page's table head
-      const markerX = cx - estimateTextWidth(s.label, L.statsHeaderFontSize) / 2 - L.statsMarkerGap;
-      const d = getMarkerPath({
-        shape: s.shape,
-        cx: markerX,
-        cy: cy - L.statsMarkerSize / 2,
-        size: L.statsMarkerSize,
-      });
-      return `<path d="${d}" fill="${colors.seriesMarker}" /><text x="${cx}" y="${cy}" text-anchor="middle" font-size="${L.statsHeaderFontSize}" font-weight="700" fill="${colors.text}">${escapeXml(s.label)}</text>`;
-    })
-    .join("");
-
-  const dataRows = rows
-    .map((row, ri) => {
-      const rowY = y0 + L.statsHeaderRowHeight + L.statsRowHeight * ri;
-      const labelText = `<text x="${L.paddingX + 10}" y="${rowY + L.statsRowHeight / 2 + 4}" font-size="12" fill="${colors.textSecondary}">${escapeXml(row.label)}</text>`;
-      const valueTexts = series
-        .map((s, i) => {
-          const cx = colX(i) + dataColWidth / 2;
-          const cy = rowY + L.statsRowHeight / 2 + 4;
-          return `<text x="${cx}" y="${cy}" text-anchor="middle" font-size="13" font-weight="600" fill="${colors.text}">${escapeXml(row.format(s))}</text>`;
-        })
-        .join("");
-      return labelText + valueTexts;
-    })
-    .join("");
-
-  return border + vDividers + hDividers + headerRow + dataRows;
+  return buildExportTableSvg({
+    columns: series.map(({ label, shape }) => ({ label, shape })),
+    rows: rows.map(({ label, format }) => ({ label, cells: series.map(format) })),
+    top: L.statsY,
+    left: L.paddingX,
+    width: L.width - L.paddingX * 2,
+    colors,
+  });
 }
 
-/** The standard overlay's legend — the same items ChartLegend shows for it. */
 function buildLegend(payload: TCompareExportPayload, colors: TExportChartColors, y: number) {
   return buildExportLegend({
     items: getSeriesLegendItems({
       labels: { ...payload.labels.seriesLabels, ...payload.labels.aridityLegend },
-      // * an export has no chips: the legend names every series, by shape and its bars as the
-      // * bar style draws them
       series: payload.series.map(({ label, shape, hatch, place }) => ({
         key: label,
         label,
@@ -222,25 +166,22 @@ function renderFooterLines(
     .join("\n");
 }
 
-/**
- * The standard overlay chart in the WL overlay's geometry: the same plot box, °C / mm above
- * the axes, no month axis title, the legend the same gap below the months.
- */
 function buildStandardChartBody(
   payload: TCompareExportPayload,
   colors: TExportChartColors,
   top: number,
 ): TCompareWalterLiethBody {
-  const plotLeft = W.overlayPlotMarginX;
-  const plotRight = L.width - W.overlayPlotMarginX;
+  const rowHeaders = getRowHeaders({
+    series: payload.series,
+    minGutter: W.overlayPlotMarginX - L.paddingX,
+  });
+  const plotLeft = payload.comparison ? L.paddingX + rowHeaders.gutter : W.overlayPlotMarginX;
+  const plotRight = L.width - plotLeft;
   const chartBottom = top + W.overlayPlotHeight;
-  const tempScale = createLinearScale(
-    payload.scales.tempMin,
-    payload.scales.tempMax,
-    chartBottom,
-    top,
-  );
-  const precScale = createLinearScale(0, payload.rightMax, chartBottom, top);
+  const tempAxis = getStandardTempAxis({ scales: payload.scales, isNarrow: false });
+  const tempScale = createLinearScale(...tempAxis.domain, chartBottom, top);
+  const precTicks = getPrecipitationTicks(payload.rightMax);
+  const precScale = createLinearScale(0, precTicks.at(-1) ?? 0, chartBottom, top);
   const monthCount = payload.series[0]?.data.length ?? WALTER_LIETH_DIAGRAM.MONTHS_PER_YEAR;
   const monthBands = Array.from({ length: monthCount }, (_, i) => {
     const band = monthBandX(i, plotRight - plotLeft, monthCount);
@@ -248,9 +189,14 @@ function buildStandardChartBody(
   });
   const barStyle = OVERLAY_BAR_STYLES[payload.barStyle];
   const barLayout = getExportBarLayout(monthBands, payload.series.length, payload.barStyle);
-  // * two-series comparisons: the values table under the plot (weather years keep theirs
-  // * below the chart)
-  const strip = buildOverlayValues({ payload, colors, plotLeft, plotRight, chartBottom });
+  const strip = buildOverlayValues({
+    payload,
+    colors,
+    plotLeft,
+    plotRight,
+    chartBottom,
+    rowHeaders,
+  });
   const legend = buildLegend(
     payload,
     colors,
@@ -269,11 +215,12 @@ function buildStandardChartBody(
       plotRight,
       top,
       chartBottom,
-      computeNiceAxisTicks(payload.rightMax),
+      precTicks,
       (tick) => tick,
-      undefined,
+      tempAxis.ticks,
       EXPORT_AXES_STYLE,
     ),
+    buildZeroLine({ scales: payload.scales, tempScale, plotLeft, plotRight }),
     barStyle.hasHatch ? `<defs>${buildHatchPatternDefs(L.hatchPrefix, colors.bg)}</defs>` : "",
     buildGroupedBars(payload, precScale, monthBands, chartBottom, {
       barStyle: payload.barStyle,
@@ -297,13 +244,13 @@ function buildStandardChartBody(
   return { body, bottom: legend.bottom };
 }
 
-/** The standard overlay's values table — both series, A's value above B's. */
 function buildOverlayValues({
   payload,
   colors,
   plotLeft,
   plotRight,
   chartBottom,
+  rowHeaders,
 }: TOverlayValuesArgs) {
   if (!payload.comparison) return null;
   return buildMonthlyValuesSvg({
@@ -321,22 +268,15 @@ function buildOverlayValues({
       ...getEntityBarSwatch(getExportSwatchStyle(payload), hatch, place),
       color: colors.seriesMarker,
     })),
-    // * as on screen: each unit a section label, the rows headed by short labels (the legend
-    // * holds the markings)
-    rowHeaders: payload.series.map(({ shortLabel }) => shortLabel),
+    rowHeaders: rowHeaders.labels,
     hatchPrefix: L.hatchPrefix,
     span: { left: plotLeft, right: plotRight },
-    // * the table spans the content width: its gutters are the plot margins inside the padding
-    gutter: W.overlayPlotMarginX - L.paddingX,
+    gutter: rowHeaders.gutter,
     top: getValuesTableTop(chartBottom, T.MONTH_LABEL_OFFSET),
     colors,
   });
 }
 
-/**
- * The chart body the page shows: WL (split or overlay), standard split, or standard overlay —
- * for weather years, of the years drawn (`payload` holds only those).
- */
 function buildChartBody(payload: TCompareExportPayload, colors: TExportChartColors, top: number) {
   const { comparison, weatherYears } = payload;
   if (weatherYears?.chartMode === "walter-lieth") {
@@ -353,17 +293,11 @@ function buildChartBody(payload: TCompareExportPayload, colors: TExportChartColo
     : buildStandardChartBody(payload, colors, top);
 }
 
-/**
- * The monthly table under the chart, as on the page: every series, or only the expanded split
- * panel's; WL's two variables, or the standard chart's chips.
- */
 function buildTable(payload: TCompareExportPayload, colors: TExportChartColors, top: number) {
   const { comparison } = payload;
   const series = payload.series.flatMap((series, i) => {
-    // * two-series comparisons are always [A, B]
     const id = i === 0 ? EWalterLiethSeriesId.A : EWalterLiethSeriesId.B;
     if (comparison?.expanded && comparison.expanded !== id) return [];
-    // * the precipitation row's swatch: the series' bars as the bar style draws them
     const marker = {
       shape: series.shape,
       ...getEntityBarSwatch(getExportSwatchStyle(payload), series.hatch, series.place),
@@ -389,27 +323,21 @@ function buildTable(payload: TCompareExportPayload, colors: TExportChartColors, 
   });
 }
 
-/**
- * What sits between the header and the chart: a two-series comparison's table (the page's,
- * complete even when a panel is expanded), or the weather years' stats table.
- */
 function buildTopTable(payload: TCompareExportPayload, colors: TExportChartColors) {
   const { comparison } = payload;
-  if (!comparison) {
-    return { svg: buildStatsTable(payload, colors), chartTop: L.chartTop };
-  }
-  const table = buildComparisonTableSvg({
-    table: comparison.table,
-    labels: comparison.labels.table,
-    top: L.statsY,
-    left: L.paddingX,
-    width: L.width - L.paddingX * 2,
-    colors,
-  });
-  return { svg: table.svg, chartTop: table.bottom + EXPORT_COMPARISON_TABLE.GAP_BELOW };
+  const table = comparison
+    ? buildComparisonTableSvg({
+        table: comparison.table,
+        labels: comparison.labels.table,
+        top: L.statsY,
+        left: L.paddingX,
+        width: L.width - L.paddingX * 2,
+        colors,
+      })
+    : buildStatsTable(payload, colors);
+  return { svg: table.svg, chartTop: table.bottom + EXPORT_TABLE.GAP_BELOW };
 }
 
-/** For weather years, the payload with only the series the screen draws (pair or shown years). */
 function getDrawnPayload(payload: TCompareExportPayload): TCompareExportPayload {
   const { weatherYears } = payload;
   if (!weatherYears) return payload;
@@ -434,13 +362,9 @@ export function buildCompareExportSvg(
     shareUrl: payload.shareUrl,
     layout: L,
   });
-  // * every body sets its own height (panels, strips, legend rows); the footer follows it
-  // * the stats table keeps every year; the chart and its monthly table only the years drawn
   const top = buildTopTable(payload, colors);
   const drawn = getDrawnPayload(payload);
   const chartBody = buildChartBody(drawn, colors, top.chartTop);
-  // * the standard weather-years overlay keeps its monthly table below it; the rest carry their
-  // * values in each panel or under the overlay
   const table = hasTableBelow(payload)
     ? buildTable(drawn, colors, chartBody.bottom + EXPORT_MONTHLY_TABLE.GAP_ABOVE)
     : { svg: "", bottom: chartBody.bottom };

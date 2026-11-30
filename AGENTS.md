@@ -16,6 +16,20 @@ Rules for working in this repository. The explanations are in docs/ (start at do
 - No magic strings or numbers: name them as constants.
 - Debug by hypothesis: 1–3 causes, the most likely first.
 
+## Protected conventions
+
+These define the charts. A task never changes them or the tests that guard them
+(`tests/conventions/`), unless the user's own request names that exact change. If a task seems to
+need it, stop and ask instead. Snapshot updates (`-u`) are never run without showing the visual
+diff and asking. Export baselines will be added later as real-browser Playwright tests.
+
+- **Walter–Lieth diagram:** its colours, fills and patterns (humid hatching, arid dots, very
+  humid solid fill, frost band); the 10 °C = 20 mm scale and the 1:10 compression above 100 mm.
+- **Semantic chart colours:** Tmax red, Tmin blue, humid blue / arid amber bars; no entity
+  colours — series are told apart by marker shape.
+- **Colours** come from the MD2 colour system tokens only.
+- **Axis tick rules,** and the stats bar's metrics and their definitions.
+
 ## Commands
 
 - `npm run dev` — dev server (http://localhost:3000)
@@ -23,6 +37,8 @@ Rules for working in this repository. The explanations are in docs/ (start at do
 - `npm run check` — type-check + lint + format:check (`npm run format` writes)
 - `npm run test` — Vitest
 - `npm run test:e2e` — Playwright (needs the Docker services; reuses a running dev server or starts one)
+- `npm run test:e2e:prod` — the same on a fresh production build, port 3100 (first load, hydration, CLS)
+- `npm run preview` — build and serve on 3100
 
 Before reporting a task as done: `npm run check`, `npm run test`, `npm run build`, `npm run test:e2e`.
 
@@ -32,13 +48,14 @@ Before reporting a task as done: `npm run check`, `npm run test`, `npm run build
   - docs/architecture.md — structure, data flow, page pattern, shared UI
   - docs/url-state.md — URL state, URL hooks, canonical and legacy params, navbar cache
   - docs/filters.md — filter config, sections, containers, draft, availability
-  - docs/backend.md — API routes, Redis, Solr, WorldClim, Wikidata, error handling
+  - docs/backend.md — API routes, Redis, Solr, WorldClim, nearest place, error handling
   - docs/localization-i18n.md — locales, translations, adding a language
   - docs/operations.md — Docker, env variables, Solr reindex, scripts, CI and deploy
   - docs/testing.md — Vitest, Playwright, test conventions
   - docs/pages.md — the page hook, PageLayout, the four pages, adding a page or a page block
   - docs/charts.md — series, kind rules, the chart model, chart section and blocks, exports
   - docs/colors.md — colour layers, entities by shape, bars by aridity, contrast, adding a colour
+  - docs/styles.md — typography.css, the rem type scale, the text size setting in charts, what stays in px, breakpoints
   - docs/climate-indices.md — Walter-Lieth geometry and rules, arid / frost months, De Martonne
   - docs/export.md — export menu, SVG builders, export palette, PNG, raw data, heat map image
   - docs/city-search.md — city search: labels vs search names, analysis, the two clauses, ranking, limits
@@ -84,7 +101,7 @@ All env vars are validated in `src/libs/Env.ts`. Never read `process.env` or `im
   - The last-page-params store is written only by useLastPageParamsSync and read only by useNavbarNavigation at click time. Pages read the URL, never the store.
 - **State (docs/architecture.md, docs/settings.md)**
   - TanStack Query for server state; the URL for filters and page view state; useState for UI-only state (open, hover, drafts).
-  - Zustand (src/stores/) only for client state that isn't page state: settingsStore (every preference but the language), lastPageParamsStore, navigationIntentStore, datasetSelectionStore (the inactive dataset's selection per scope, written only by useFilterNavigation, read only by useFiltersDraft). Persisted cities use persistedLocationStores.
+  - Zustand (src/stores/) only for client state that isn't page state: settingsStore (every preference but the language), lastPageParamsStore, navigationIntentStore, datasetSelectionStore (the inactive dataset's selection per scope, written only by useFilterNavigation, read only by useFiltersDraft), consentBannerStore (Cookie settings reopening the consent banner). Persisted cities and the analytics choice use createPersistedJsonStore (persistedLocationStores, analyticsConsentStore).
   - Never store derived data in state.
 - **Page pattern (docs/pages.md, docs/charts.md)**
   - A page is a page hook in src/hooks/pages/ (everything that differs between pages), a one-line container calling it, and a view filling PageLayout.
@@ -95,7 +112,9 @@ All env vars are validated in `src/libs/Env.ts`. Never read `process.env` or `im
 
 - A component gets its own file if it's reused or encapsulates meaningful logic or markup. Single-use wrappers that only forward props or add a class are inlined into their caller.
 - Organise by role, not platform: desktop and mobile differences are props or breakpoints of one component.
-- Aim for ~100 lines per component and ~30 per function; don't split into pieces that mean nothing on their own.
+- Components with logic (state, effects, hooks, computations, event handling): ~100 lines at most.
+- Composition-only components (linear JSX assembling existing components and constants, no logic beyond simple conditional rendering): ~200 lines at most. Their logic lives in a hook.
+- Functions: ~30 lines. Don't split into pieces that mean nothing on their own.
 - Shared UI primitives in src/components/UI/<ComponentName>/.
 - One folder per feature (e.g. src/components/filters/), flat component files, one `<feature>.type.ts` and one `<feature>.constant.ts`. A sub-area gets its own only when large.
 - index.ts only at feature level and for shared UI primitives.
@@ -114,22 +133,30 @@ Search these first; the code is the reference for their props. In src/components
 
 - Badge — `UI/Badge` — a non-interactive label in a tint set (Martonne, cell count, year).
 - BottomSheet — `UI/BottomSheet` — a modal sheet from the bottom edge (with useSheetHistory).
-- Button — `UI/Button` — the app's button.
+- Button — `UI/Button` — the app's button; with `href`, a link that looks like one; `LINK` variant: an action in a text link's look.
 - Chip — `UI/Chip` — every chip: toggle, filter value, all filters.
 - ChipScroller — `UI/ChipScroller` — a row of chips scrolling sideways with faded ends.
+- Collapsible — `UI/Collapsible` — content folding open and shut (rows 0fr → 1fr), inert while shut.
+- Disclosure — `UI/Disclosure` — a question and its answer, closed until opened (details / summary).
 - DotLabel — `UI/DotLabel` — a label, with an entity's shape when it names one.
 - Dropdown — `UI/Dropdown` — the app's select; OptionMarker (`UI/Dropdown/OptionMarker`) is an entity's shape before a label.
 - ExportMenu — `UI/ExportMenu` — the CSV / PNG / SVG / raw export menu.
+- InfoSectionLink — `UI/InfoSectionLink` — a contextual link to an Info page section, by its id.
 - MiniMap — `UI/MiniMap` — a small Leaflet map of one or more locations.
 - PageWrapper — `UI/PageWrapper` — a page's content width and padding.
 - PairLayout — `UI/PairLayout` — "A, swap, B": two sides with a control between.
 - Popover — `UI/Popover` — a trigger and a floating panel.
 - SectionLabel — `UI/SectionLabel` — a small uppercase section title.
+- SidePanel — `UI/SidePanel` — the left panel from lg (the filters, the Info navigation).
+- SlidingIndicator — `UI/SlidingIndicator` — one pill or bar sliding to a list's active item (with useSlidingIndicator).
 - StatCell — `UI/StatCell` — one stat of a stats bar.
 - StatusMessage — `UI/StatusMessage` — a page's empty or error message, or a closable notice.
+- StepSlider — `UI/StepSlider` — a slider over named steps, applied on release (the text size).
 - SwapButton — `UI/SwapButton` — an icon button exchanging two sides.
 - ToggleSwitch — `UI/ToggleSwitch` — a labelled on / off switch.
-- Skeletons — `UI/ChartSkeleton`, `MapSkeleton`, `SidebarSkeleton`, `StatCardsSkeleton`, `TableSkeleton`, `TopbarSkeleton` — loading placeholders.
+- Skeletons — `UI/ChartSkeleton` (a plot waiting for its data, in the plot's own height class), `MapSkeleton`, `SidebarSkeleton`, `TopbarSkeleton` — loading placeholders.
+- TextField — `UI/TextField` — a labelled text input or textarea with a hint and an error.
+- TextPlaceholder — `UI/TextPlaceholder` — a value not loaded yet, in its line's height.
 
 Outside UI/:
 
@@ -140,7 +167,7 @@ Outside UI/:
 - PageHeader — `components/PageHeader` — every page's title and description.
 - PageLayout — `components/page` — every page's frame.
 - ScrollEdgeFades — `components/ScrollEdgeFades` — faded ends of a horizontal scroller.
-- SegmentedControl — `components/SegmentedControl` — a one-of-n switch with a sliding pill.
+- SegmentedControl — `components/SegmentedControl` — a one-of-n switch with a sliding pill; `CONNECTED` variant: a full-width bordered radio group whose highlight slides like the navbar's, with the selected option's description under it.
 - SeriesMarker — `components/SeriesMarker` — an entity's shape in graphite (circle, square, triangle, diamond, cross).
 - ThemeRoot — `components/ThemeRoot` — keeps the `dark` class in step; mounted once in AppLayout.
 
@@ -202,14 +229,17 @@ return SIZE_LABELS.find(({ maxBytes }) => bytes < maxBytes)?.label;
 
 ## Comments
 
-- Comments explain why, not what; never restate the code.
-- No narration or section-divider comments.
-- Comment only non-obvious decisions, workarounds (with their reason) and public APIs whose behaviour isn't clear from types and names.
+- By default code has no comments: names, types and small functions say what it does.
+- A comment only for what a reader would otherwise "fix" or forget: a workaround for a browser, framework or library behaviour, a deliberate ordering or timing, a constraint from an external service, a protected convention.
+- Such a comment is one short line saying why, never what.
+- Never a comment restating a name or a type: enum members, constants, props, JSDoc on obvious functions, section dividers, a line repeating the next one.
+- Prefer extracting non-obvious code into a function or hook whose name states its purpose over commenting it.
 - Remove outdated comments in every file you touch.
 
 ## i18n
 
 - Never hardcode user-facing strings: use next-intl (`useTranslations`).
+- Never format a displayed number by hand: use `useDisplayFormat` (or `formatValue` / `formatDifference` in utils) with an `EDisplayMetric`; precision lives only in `DISPLAY_PRECISION` (docs/localization-i18n.md).
 - A change to keys updates all 10 locale files in the same change, with natural phrasing in each language.
 - Restructuring keys is allowed: update every usage and every locale, and remove keys that become unused.
 
@@ -223,12 +253,13 @@ Tailwind v4. Components are styled with Tailwind classes; CSS custom properties 
 - Components use semantic tokens (`--color-*`) only: never a primitive, a hex / rgb() / hsl() / oklch() value, a Tailwind palette class (`bg-green-100`, `text-white`) or a named colour. TS passes tokens as `"var(--color-…)"` strings.
 - Charts use semantic colours only; an entity is told apart by its shape (seriesShape.util, by position), never a colour.
 - Files that can't read CSS (favicon, static logo, OG image, global-error) are an explicit allowlist, and their values must be primitives.
-- tests/unit/styles/colorTokens.test.ts enforces these.
+- tests/conventions/colorTokens.test.ts enforces these.
 
 ### Style files
 
 - Global CSS lives in src/styles/, split by concern and imported by global.css, which holds only the imports (Tailwind first):
   - tokens.css — custom properties: colours, spacing, radii, shadows, z-index, both themes, @theme mappings
+  - typography.css — the root font size and every text size token, in rem (docs/styles.md)
   - animations.css — keyframes, transitions, motion-off and reduced-motion rules
   - utilities.css — custom @utility and @custom-variant definitions (create it when it has content)
   - base.css — element-level base styles
